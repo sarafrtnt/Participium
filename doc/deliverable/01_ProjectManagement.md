@@ -55,8 +55,8 @@ La scomposizione dei deliverable (PBS) è stata guidata dalla necessità di crea
 
 #### Assunzioni e Vincoli Tecnologici
 1.  **Controllo Dati GeoSpaziali:** Si è assunta l'integrazione di **OpenStreetMap** tramite librerie open-source. Questa scelta garantisce l'assenza di costi di licenza e l'indipendenza da provider proprietari, in linea con la filosofia open-source di Participium.
-2.  **Gestione Dati Geografici:** Il database (I3) è ipotizzato come relazionale (PostgreSQL) con estensione che permetta di manipolare i dati geografici. È un'assunzione critica per gestire in modo performante le query spaziali (es. calcolo delle segnalazioni entro un raggio specifico) fondamentali per la mappa di Torino.
-3. **Conformità normativa:** Il progetto include deliverable dedicati alla gestione della privacy (D9) e ai requisiti di accessibilità (D3), assumendo il rispetto delle normative europee sulla protezione dei dati e sull’accessibilità dei servizi digitali pubblici.
+2.  **Gestione Dati Geografici:** Il database (I3) è ipotizzato come relazionale con estensione che permetta di manipolare i dati geografici. Questa assunzione serve a gestire in modo performante le query spaziali (es. calcolo delle segnalazioni entro un raggio specifico) e manipolare la mappa in maniera efficiente.
+3. **Conformità normativa:** Il progetto include deliverable dedicati alla gestione della privacy (D9) e ai requisiti di accessibilità (D3), assumendo il rispetto delle normative sulla protezione dei dati e sull’accessibilità dei servizi digitali pubblici.
 4.  **Architettura basata su API:** L'adozione di uno standard **Swagger (D5)** è finalizzata alla futura estensibilità del sistema, permettendo l'integrazione di servizi terzi o lo sviluppo di interfacce alternative (es. chatbot o app mobile native).
 
 ---
@@ -91,20 +91,32 @@ La scomposizione dei deliverable (PBS) è stata guidata dalla necessità di crea
 
 ---
 
-### Rationale e Strategia di Decomposizione
+### Decisioni e Motivazioni della Struttura
 
-La WBS è organizzata per domini tecnici (Infrastruttura, Backend, Frontend) e fasi del ciclo di vita ben definiti. Questa struttura permette di assegnare pacchetti a figure specializzate (DevOps, Full-stack, UI/UX) e isolare la fase di validazione e collaudo. Tale separazione garantisce un controllo indipendente dal processo di sviluppo.
+La WBS è stata organizzata suddividendo il lavoro in base alle principali componenti del sistema (Infrastruttura, Backend e Frontend). Questa scelta non risponde soltanto all’esigenza di distribuire le attività tra le diverse competenze del team, ma mira anche a garantire la separazione tra lo sviluppo delle funzionalità principali e le successive fasi di verifica.
 
+---
 
+### Scelte Architetturali e Organizzative
 
-#### Assunzioni Architetturali e Organizzative
-* **Sviluppo Parallelo (API-First):** Si assume che la definizione del contratto delle API preceda la scrittura del codice. Ciò permette lo sviluppo dei frontend (ad esempio tramite mocking dei dati), riducendo la dipendenza tra team backend e frontend.
-* **Separazione dei Frontend (S1, S2):** Le interfacce per cittadini e amministratori sono trattate distintamente. Questa scelta  deriva dalla necessità di gestire in modo separato i requisiti di accessibilità per il portale pubblico e le attività di amministrazione della console di gestione.
+**Focus sulla progettazione delle API**  
+Una decisione progettuale rilevante è stata definire il contratto delle API come attività prioritaria. Questo approccio consente di disaccoppiare frontend e backend: il team frontend può infatti procedere in parallelo utilizzando dati simulati, senza dover attendere l’implementazione completa della logica nel lato backend. Ciò permette di ridurre i tempi complessivi di sviluppo e migliorare la parallelizzazione delle attività.
 
-#### Dipendenze Chiave
-1.  **Infrastruttura:** Il setup di Cloud, Docker e delle pipeline CI/CD è indispensabile a ogni attività di sviluppo per garantire test e deploy continui.
-2.  **Vincolo Geospaziale:** L'implementazione del database e della logica cartografica è vincolante per la finalizzazione dei frontend, in quanto ne definisce la struttura dati portante.
-3.  **Stabilità per il Rilascio:** Il collaudo finale e la redazione della manualistica sono subordinati alla stabilità funzionale dei moduli software (S1-S8) e  rappresentano la chiusura logica del progetto prima della consegna.
+**Specializzazione delle interfacce**  
+Sebbene il sistema sia concepito come un’unica piattaforma integrata, i frontend destinati ai cittadini (S1) e agli amministratori (S2) sono stati trattati come moduli distinti. Questa scelta deriva dalla differenza emersa nei requisiti: da un lato la necessità di garantire elevati livelli di accessibilità e semplicità d’uso per i cittadini, dall’altro la presenza di funzionalità di monitoraggio e gestione più avanzate richieste dal personale comunale.
+
+---
+
+### Dipendenze Chiave 
+
+**1. Infrastruttura come base del sistema**  
+La configurazione dell’ambiente cloud e delle pipeline di CI/CD rappresenta il primo passo necessario per lo sviluppo del sistema. Questa infrastruttura permette di automatizzare test e deploy, rendendo possibile un processo di sviluppo basato su integrazione continua e aggiornamenti frequenti.
+
+**2. Gestione dei dati geospaziali**  
+Data la natura del progetto, l’implementazione del database geospaziale e della relativa logica cartografica è una componente centrale. Questa parte definisce la struttura dei dati geografici su cui si basano le funzionalità di visualizzazione e analisi delle mappe nel frontend.
+
+**3. Condizioni per il rilascio**  
+Il collaudo finale e la preparazione della documentazione utente possono essere effettuati solo dopo che tutti i moduli del sistema (S1–S8) hanno raggiunto una sufficiente stabilità. Questa fase serve a verificare il corretto funzionamento complessivo del sistema prima della consegna al Comune.
 
 
 ---
