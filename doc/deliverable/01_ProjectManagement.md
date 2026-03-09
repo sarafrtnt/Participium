@@ -21,11 +21,11 @@
 | I2 | SetUp del Docker | Infrastruttura | Gestione di Docker (Kubernetes)  |
 | I3 |  Database | Infrastruttura | Gestione Informazioni e coordinate geografiche |
 | I4 | Archivio Foto e Documenti | Infrastruttura | Storage per le immagini caricate (max 3 per segnalazione). |
-| I5 | Pipeline CI/CD  | Infrastruttura | Script di automazione per build, test e deploy (es. GitHub Actions o GitLab CI). |
+| I5 | Pipeline CI/CD  | Infrastruttura | Script di automazione per build, test e deploy |
 | I6 | Monitoraggio Guasti | Infrastruttura | Sistema di monitoraggio  e gestione log per la manutenzione. |
 | I7 | Sicurezza e Protezione | Infrastruttura | Sistemi di difesa per proteggere i dati e prevenire accessi non autorizzati (Firewall, gestione dei certificati, crittografia) |
 | I8 | Backup e Piano di Recupero | Infrastruttura | Procedure automatizzate di backup giornaliero del database e dello storage immagini. |
-| I9 | Integrazione dei Servizi Esterni di gestione mappe | Infrastruttura | Configurazione dell'accesso ai tile di OpenStreetMap  | 
+| I9 | Integrazione dei Servizi Esterni di gestione mappe | Infrastruttura | Configurazione dell'accesso alle mappe di OpenStreetMap  | 
 
 ## Documentazione
 
