@@ -237,5 +237,5 @@ Le azioni di mitigazione influenzano la pianificazione in tre modi principali:
 - la mitigazione del rischio R7 e R1,R5 richiede un investimento maggiore nella fase di progettazione architettonica iniziale, includendo sistemi di caching e protocolli di crittografia.
 
 ## Tabella dei rischi
-![](../data/img/TabRischi.png)
+![immagine](../../data/img/TabRischi.png)
 
