@@ -204,18 +204,18 @@ Risk level thresholds (by exposure):
 | R4 | Segnalazioni in stato di attesa per tempi eccessivi | Tecnico | 4 | 3 | 12 | Alto | Sistema di notifiche automatiche per ogni cambio di stato e monitoraggio dei tempi medi di risoluzione tramite statistiche private (S1,S6, S7) |
 | R5 | Vulnerabilità e data breach | Sicurezza/Privacy |  2 | 5 | 10 | Medio | Analisi del codice sorgente, test del software (I7, S4) |
 | R6 | Accesso non autorizzato alle statistiche private | Sicurezza | 1 | 4 | 4 | Basso | Controllo degli accessi basato sui ruoli  e logging di ogni accesso alle dashboard amministrative (I7, S4) |
-| R8 | Problemi di invio e ricezione notifiche | Tecnico | 3 | 4 | 12 | Alto | Utilizzo di servizi email professionali, monitoraggio dei log di invio delle notifiche e implementazione di notifiche in-app persistenti (S7)|
-| R9 |Perdita dati|Tecnico|3|3|9|Medio| Previsti backup per il ripristino (I8)|
-|R10|Bugs|Tecnico|4|4|16|Alto|Prevista fase di testing (D6)|
-|R11|Requisiti non stabili| Requisiti | 3| 4 |12| Alto| MVP chiaro, roadmap definita (D1, D3)|
-|R12|Costi cloud superiori alle attese| Organizzativo Economico| 3|4|12|Alto|Limiti di fatturazione, test (D1, I1)|
-|R13| Team non ben assortito| Organizzativo |2|4|8|Medio|Definizione dettagliata dei ruoli (D1)|
-|R14|Componenti sviluppati separatamente non sono integrabili| Operativo|3|5|15|Alto|Definizione chiara di infrastruttura e API (D4, S3)|
-|R15|Personale non sufficientemente specializzato (Tempi di sviluppo più lunghi)|Organizzativo|2|4|8|Medio|Richiesto nuovo personale/formazione (D1) e proroga rilascio|
-|R16|Librerie terze non più supportate | Esterno/Terze parti|1|5|5|Basso|Scelta di API a lunga stabilità, implementazione di meccanismi di caching dei tile. (OpenStreetMap) (D5, S5, I9)
-|R17|Utenti con competenze digitali molto variabili | Esterno |4|2|8|Medio| Previsto più tempo per lo sviluppo di interfacce chiare e manuali utente (D8)
-|R18|Bassa adozione degli utenti | Esterno |2|2|4|Basso| Manuali utente (D8, D3)
-|R19|Comunicazione con lo stakeholder | Organizzativo |4|3|12|Alto| Aggiornamenti periodici con lo stakeholder e presentazione decisioni al team di sviluppo (D2)
+| R7 | Problemi di invio e ricezione notifiche | Tecnico | 3 | 4 | 12 | Alto | Utilizzo di servizi email professionali, monitoraggio dei log di invio delle notifiche e implementazione di notifiche in-app persistenti (S7)|
+| R8 |Perdita dati|Tecnico|3|3|9|Medio| Previsti backup per il ripristino (I8)|
+|R9|Bugs|Tecnico|4|4|16|Alto|Prevista fase di testing (D6)|
+|R10|Requisiti non stabili| Requisiti | 3| 4 |12| Alto| MVP chiaro, roadmap definita (D1, D3)|
+|R11|Costi cloud superiori alle attese| Organizzativo Economico| 3|4|12|Alto|Limiti di fatturazione, test (D1, I1)|
+|R12| Team non ben assortito| Organizzativo |2|4|8|Medio|Definizione dettagliata dei ruoli (D1)|
+|R13|Componenti sviluppati separatamente non sono integrabili| Operativo|3|5|15|Alto|Definizione chiara di infrastruttura e API (D4, S3)|
+|R14|Personale non sufficientemente specializzato (Tempi di sviluppo più lunghi)|Organizzativo|2|4|8|Medio|Richiesto nuovo personale/formazione (D1) e proroga rilascio|
+|R15|Librerie terze non più supportate | Esterno/Terze parti|1|5|5|Basso|Scelta di API a lunga stabilità, implementazione di meccanismi di caching dei tile. (OpenStreetMap) (D5, S5, I9)
+|R16|Utenti con competenze digitali molto variabili | Esterno |4|2|8|Medio| Previsto più tempo per lo sviluppo di interfacce chiare e manuali utente (D8)
+|R17|Bassa adozione degli utenti | Esterno |2|2|4|Basso| Manuali utente (D8, D3)
+|R18|Comunicazione con lo stakeholder | Organizzativo |4|3|12|Alto| Aggiornamenti periodici con lo stakeholder e presentazione decisioni al team di sviluppo (D2)
 
 
 
@@ -234,4 +234,7 @@ Le azioni di mitigazione influenzano la pianificazione in tre modi principali:
 - per gestire il rischio R3, è necessario anticipare lo sviluppo del modulo destinato agli uffici comunali, effettuando test utente precoci per assicurarsi che il flusso di approvazione sia rapido e intuitivo;
 - il rischio R2 impone di inserire nel diagramma di Gantt una fase dedicata di stress testing prima del rilascio pubblico, con un margine di tempo per ottimizzare le performance del database e della visualizzazione su mappa;
 - la mitigazione del rischio R7 e R1,R5 richiede un investimento maggiore nella fase di progettazione architettonica iniziale, includendo sistemi di caching e protocolli di crittografia.
+
+## Tabella dei rischi
+![](../data/img/TabRischi.png)
 
