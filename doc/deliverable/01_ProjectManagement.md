@@ -143,6 +143,26 @@ Risk level thresholds (by exposure):
 ## Risks table
 | ID | Risk | Category | P | I | P×I | Level | Mitigation / Response strategy |
 |:---|:-----|:---------|--:|--:|----:|:------|:-------------------------------|
-|  |      |          |   |   |     |       |                                |
+| R1 | Gestione della privacy degli utenti (registrati e anonimi) | Sicurezza/Privacy | 2 | 5 | 10 | Medium | Crittografia dei dati e implementazione di permessi di visualizzazione |
+| R2 | Sovraccarico del server | Tecnico | 3 | 5 | 15 | High | Stress test e analisi log di carico |
+| R3 | Controllo delle segnalazioni degli utenti | Tecnico | 5 | 3 | 15 | High | Filtri automatici delle segnalizioni e possibilità per gli operatori di respingere la richiesta con motivazione |
+| R4 | Segnalazioni in stato di attesa per tempi eccessivi | Tecnico | 4 | 3 | 12 | High | Sistema di notifiche automatiche per ogni cambio di stato e monitoraggio dei tempi medi di risoluzione tramite statistiche private |
+| R5 | Vulnerabilità e data breach | Sicurezza/Privacy |  2 | 5 | 10 | Medium | Analisi del codice sorgente, test del software |
+| R6 | Accesso non autorizzato alle statistiche private | Sicurezza | 1 | 4 | 4 | Low | Controllo degli accessi basato sui ruoli  e logging di ogni accesso alle dashboard amministrative |
+| R7 | Interruzione del servizio OpenStreetMap | Tecnico | 2 | 5 | 10 | Medium | Implementazione di meccanismi di caching dei tile |
+| R8 | Invio e ricezione notifiche | Tecnico | 3 | 4 | 12 | High | Utilizzo di servizi email professionali, monitoraggio dei log di invio delle notifiche e implementazione di notifiche in-app persistenti |
 
+### Note
+*R3*: in questa sezione abbiamo voluto integrare la gestione del controllo delle segnalazioni degli utenti. La gestione spazia dal controllo dei contenuti condivisi dagli utenti (se essi sono consoni alle regole di utilizzo e rientrino nel numero massimo consentito), al controllo della divulgazione involontaria di dati sensibili nei messaggi, spam e infine all'affidabilità del prodotto al fine di aumentare la fiducia degli utenti nei confronti del Comune di Torino.
+
+*R8*: in questa sezione abbiamo voluto incorporare tutte i rischi legati alla comunicazione. In particolare: all'invio della mail per la verifica dell'indirizzo email, alla gestione delle notifiche di aggiornamento dello stato della segnalazione e notifiche dovute al servizio di messaggistica diretta.
+
+## Rischi Critici
+I rischi più critici per il progetto sono il sovraccarico del sistema (R2), la gestione dei contenuti (R3) e i tempi di risposta burocratici (R4). Questi sono prioritari poiché colpiscono direttamente i principi di *Comunicazione* e *Supporto operativo* del progetto.
+
+## Impatto sul progetto
+Le azioni di mitigazione influenzano la pianificazione in tre modi principali:
+- per gestire il rischio R3, è necessario anticipare lo sviluppo del modulo destinato agli uffici comunali, effettuando test utente precoci per assicurarsi che il flusso di approvazione sia rapido e intuitivo;
+- il rischio R2 impone di inserire nel diagramma di Gantt una fase dedicata di stress testing prima del rilascio pubblico, con un margine di tempo per ottimizzare le performance del database e della visualizzazione su mappa;
+- la mitigazione del rischio R7 e R1,R5 richiede un investimento maggiore nella fase di progettazione architettonica iniziale, includendo sistemi di caching e protocolli di crittografia.
 
