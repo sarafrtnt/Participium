@@ -133,7 +133,6 @@ Il collaudo finale e la preparazione della documentazione utente possono essere 
 | R15 | Finalizzazione manuali e guide utente | 2 | R12 | W30 | W31 | Yes | Yes |
 
 ## Critical path
-`X → X → X → ...`
 ```
 R1 → R2 → R3 → R4 → R8 → R9 → R12 → R15
 ```
@@ -163,6 +162,8 @@ R15 Manuali e Chiusura                                                 ██
 
                                            █ = percorso critico   ░ = non critica
 ```
+### Immagine diagramma di Gantt
+![immagine](../../data/img/gantt_defDef.png)
 ### Grafo delle dipendenze (percorso critico evidenziato)
 ```
 ┌─────── R5 [2w] █ ──────┐
