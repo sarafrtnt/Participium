@@ -143,22 +143,36 @@ Risk level thresholds (by exposure):
 ## Risks table
 | ID | Risk | Category | P | I | P×I | Level | Mitigation / Response strategy |
 |:---|:-----|:---------|--:|--:|----:|:------|:-------------------------------|
-| R1 | Gestione della privacy degli utenti (registrati e anonimi) | Sicurezza/Privacy | 2 | 5 | 10 | Medium | Crittografia dei dati e implementazione di permessi di visualizzazione |
-| R2 | Sovraccarico del server | Tecnico | 3 | 5 | 15 | High | Stress test e analisi log di carico |
-| R3 | Controllo delle segnalazioni degli utenti | Tecnico | 5 | 3 | 15 | High | Filtri automatici delle segnalizioni e possibilità per gli operatori di respingere la richiesta con motivazione |
-| R4 | Segnalazioni in stato di attesa per tempi eccessivi | Tecnico | 4 | 3 | 12 | High | Sistema di notifiche automatiche per ogni cambio di stato e monitoraggio dei tempi medi di risoluzione tramite statistiche private |
-| R5 | Vulnerabilità e data breach | Sicurezza/Privacy |  2 | 5 | 10 | Medium | Analisi del codice sorgente, test del software |
-| R6 | Accesso non autorizzato alle statistiche private | Sicurezza | 1 | 4 | 4 | Low | Controllo degli accessi basato sui ruoli  e logging di ogni accesso alle dashboard amministrative |
-| R7 | Interruzione del servizio OpenStreetMap | Tecnico | 2 | 5 | 10 | Medium | Implementazione di meccanismi di caching dei tile |
-| R8 | Invio e ricezione notifiche | Tecnico | 3 | 4 | 12 | High | Utilizzo di servizi email professionali, monitoraggio dei log di invio delle notifiche e implementazione di notifiche in-app persistenti |
+| R1 | Gestione della privacy degli utenti (registrati e anonimi) | Sicurezza/Privacy | 3 | 5 | 15 | Alto | Crittografia dei dati e implementazione di permessi di visualizzazione (D9)|
+| R2 | Sovraccarico del server | Tecnico | 3 | 5 | 15 | Alto | Stress test e analisi log di carico (I1, I3, I4)|
+| R3 | Controllo delle segnalazioni degli utenti | Tecnico | 5 | 3 | 15 | Alto | Filtri automatici delle segnalizioni e possibilità per gli operatori di respingere la richiesta con motivazione (I4) |
+| R4 | Segnalazioni in stato di attesa per tempi eccessivi | Tecnico | 4 | 3 | 12 | Alto | Sistema di notifiche automatiche per ogni cambio di stato e monitoraggio dei tempi medi di risoluzione tramite statistiche private (S1,S6, S7) |
+| R5 | Vulnerabilità e data breach | Sicurezza/Privacy |  2 | 5 | 10 | Medio | Analisi del codice sorgente, test del software (I7, S4) |
+| R6 | Accesso non autorizzato alle statistiche private | Sicurezza | 1 | 4 | 4 | Basso | Controllo degli accessi basato sui ruoli  e logging di ogni accesso alle dashboard amministrative (I7, S4) |
+| R8 | Problemi di invio e ricezione notifiche | Tecnico | 3 | 4 | 12 | Alto | Utilizzo di servizi email professionali, monitoraggio dei log di invio delle notifiche e implementazione di notifiche in-app persistenti (S7)|
+| R9 |Perdita dati|Tecnico|3|3|9|Medio| Previsti backup per il ripristino (I8)|
+|R10|Bugs|Tecnico|4|4|16|Alto|Prevista fase di testing (D6)|
+|R11|Requisiti non stabili| Requisiti | 3| 4 |12| Alto| MVP chiaro, roadmap definita (D1, D3)|
+|R12|Costi cloud superiori alle attese| Organizzativo Economico| 3|4|12|Alto|Limiti di fatturazione, test (D1, I1)|
+|R13| Team non ben assortito| Organizzativo |2|4|8|Medio|Definizione dettagliata dei ruoli (D1)|
+|R14|Componenti sviluppati separatamente non sono integrabili| Operativo|3|5|15|Alto|Definizione chiara di infrastruttura e API (D4, S3)|
+|R15|Personale non sufficientemente specializzato (Tempi di sviluppo più lunghi)|Organizzativo|2|4|8|Medio|Richiesto nuovo personale/formazione (D1) e proroga rilascio|
+|R16|Librerie terze non più supportate | Esterno/Terze parti|1|5|5|Basso|Scelta di API a lunga stabilità, implementazione di meccanismi di caching dei tile. (OpenStreetMap) (D5, S5, I9)
+|R17|Utenti con competenze digitali molto variabili | Esterno |4|2|8|Medio| Previsto più tempo per lo sviluppo di interfacce chiare e manuali utente (D8)
+|R18|Bassa adozione degli utenti | Esterno |2|2|4|Basso| Manuali utente (D8, D3)
+|R19|Comunicazione con lo stakeholder | Organizzativo |4|3|12|Alto| Aggiornamenti periodici con lo stakeholder e presentazione decisioni al team di sviluppo (D2)
+
+
 
 ### Note
 *R3*: in questa sezione abbiamo voluto integrare la gestione del controllo delle segnalazioni degli utenti. La gestione spazia dal controllo dei contenuti condivisi dagli utenti (se essi sono consoni alle regole di utilizzo e rientrino nel numero massimo consentito), al controllo della divulgazione involontaria di dati sensibili nei messaggi, spam e infine all'affidabilità del prodotto al fine di aumentare la fiducia degli utenti nei confronti del Comune di Torino.
 
-*R8*: in questa sezione abbiamo voluto incorporare tutte i rischi legati alla comunicazione. In particolare: all'invio della mail per la verifica dell'indirizzo email, alla gestione delle notifiche di aggiornamento dello stato della segnalazione e notifiche dovute al servizio di messaggistica diretta.
+*R8*: in questa sezione abbiamo voluto incorporare tutti i rischi legati alla comunicazione. In particolare: all'invio della mail per la verifica dell'indirizzo email, alla gestione delle notifiche di aggiornamento dello stato della segnalazione e notifiche dovute al servizio di messaggistica diretta. 
+
+*R16*: in questa sezione abbiamo incorporato tutti i rischi relativi all'uso delle librerie terze. In particolare prevediamo l'uso di OpenStreetMap, il quale ha librerie a lunga stablità, cioè che mantengono la retrocompatibilità. Inoltre prevediamo l'uso di meccanismi di caching dei tile per ovviare al possibile sovraccarico di richieste alle API con conseguente interruzione del servizio.
 
 ## Rischi Critici
-I rischi più critici per il progetto sono il sovraccarico del sistema (R2), la gestione dei contenuti (R3) e i tempi di risposta burocratici (R4). Questi sono prioritari poiché colpiscono direttamente i principi di *Comunicazione* e *Supporto operativo* del progetto.
+I rischi più critici per il progetto sono il sovraccarico del sistema (R2), la gestione dei contenuti (R3), i tempi di risposta burocratici (R4), gravi bugs che potrebbero rendere impossibile l'utilizzo del software per gli utenti (R10) e componenti software impossibilitate a interagire tra loro (R14). Questi sono prioritari poiché colpiscono direttamente i principi di *Comunicazione* e *Supporto operativo* del progetto. Inoltre queste modifiche potrebbero avere un impatto sulla *timeline del progetto* e richiedere una revisione del design dell’applicazione.
 
 ## Impatto sul progetto
 Le azioni di mitigazione influenzano la pianificazione in tre modi principali:
