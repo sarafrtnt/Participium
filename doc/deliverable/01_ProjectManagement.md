@@ -63,7 +63,7 @@ Il modo in cui sono stati selezionati e suddivisi i prodotti della PBS è deriva
 | 2.2 | Sviluppo logica API Gateway e documentazione Swagger | S3, D5 |
 | **3.0** | **Configurazione Infrastruttura e Piattaforma** | **I1, I2, I5, I7, I9** |
 | 3.1 | Setup ambienti Cloud, Docker e pipeline CI/CD | I1, I2, I5 |
-| 3.2 | Integrazione servizi mappe  e sicurezza | I9, I7 |
+| 3.2 | Integrazione servizi mappe e sicurezza | I9, I7 |
 | **4.0** | **Sviluppo Backend e Livello Dati** | **S4, S5, S6, S7, S8, I3, I4** |
 | 4.1 | Implementazione Database geospaziale e storage informazioni/foto | I3, I4 |
 | 4.2 | Sviluppo moduli Accesso, Mappe e Logica Segnalazioni | S4, S5, S6 |
@@ -113,17 +113,72 @@ Il collaudo finale e la preparazione della documentazione utente possono essere 
 # Gantt, dependencies, and critical path
 
 ## Activity table
+
 | ID | Activity | Duration | Dependencies | Start | End | Critical | Milestone |
 |:---|:---------|:---------|:-------------|:------|:----|:------|:---------|
-| R# |          |          |              |       |     |       |          |
-
+| R1 | Avvio progetto, analisi dei rischi e pianificazione | 2 | -- | W1 | W2 | Yes | No |
+| R2 | Analisi dei requisiti | 4 | R1 | W3 | W6 | Yes | Yes |
+| R3 | Definizione architettura tecnica, UX, schema dati | 4 | R2 | W7 | W10 | Yes | No |
+| R4 | Sviluppo logica API Gateway e documentazione Swagger | 3 | R3 | W11 | W13 | Yes | Yes |
+| R5 | Setup Cloud, Docker e pipeline CI/CD | 2 | R3 | W11 | W12 | No | No |
+| R6 | Integrazione servizi mappe e sicurezza | 2 | R5 | W13 | W14 | No | No |
+| R7 | DB Geospaziale e storage | 3 | R3, R5 | W13 | W15 | Yes | No |
+| R8 | Backend Mappe e Segnalazioni | 6 | R4, R7 | W16 | W21 | Yes | No |
+| R9 | Backend Messaggistica e Statistiche | 4 | R8 | W22 | W25 | No | No |
+| R10 | Frontend Portale Cittadini | 6 | R4 | W14 | W19 | Yes | No |
+| R11 | Frontend Console Admin/Operatori | 6 | R4 | W14 | W19 | No | No |
+| R12 | Esecuzione piano di test | 4 | R9, R10 | W26 | W29 | Yes | Yes |
+| R13 | Definizione privacy e Licenze Open Source | 2 | R2 | W26 | W27 | No | No |
+| R14 | Monitoraggio, Log e Procedure Backup | 2 | R5, R12 | W30 | W31 | No | No |
+| R15 | Finalizzazione manuali e guide utente | 2 | R12 | W30 | W31 | Yes | Yes |
 
 ## Critical path
 `X → X → X → ...`
-
-
+```
+R1 → R2 → R3 → R4 → R8 → R9 → R12 → R15
+```
 
 ---
+### Diagramma di Gantt
+```
+                                          M1   M2   M3   M4   M5   M6   M7   M8
+                                           │    │    │    │    │    │    │    │
+                                           1···5····10···15···20···25···30···32
+                                           ────────────────────────────────────
+R1  Pianificazione                         ██
+R2  Analisi dei requisiti                    ████
+R3  Architettura, UX e Dati                      ████
+R4  API Gateway e Swagger                            ███
+R5  Setup Cloud e CI/CD                              ██
+R6  Servizi mappe e sicurezza                          ░░
+R7  DB Geospaziale e storage                         ███
+R10 Frontend Portale Cittadini                         ░░░░░░
+R11 Frontend Console Operatori                         ░░░░░░
+R8  Backend Mappe e Segnalazioni                         ██████
+R9  Backend Messaggi e Stat.                                   ████
+R12 Esecuzione piano di test                                       ████
+R13 Privacy e Open Source                                          ░░
+R14 Monitoraggio e Backup                                              ░░
+R15 Manuali e Chiusura                                                 ██
+
+                                           █ = percorso critico   ░ = non critica
+```
+### Grafo delle dipendenze (percorso critico evidenziato)
+```
+┌─────── R5 [2w] █ ──────┐
+                      │                        │
+R1 ━━► R2 ━━► R3 ━━► ━┿━━► R4 ━━► R7 [3w] █ ━━►R8 [6w] █ ━━► R9 [4w] █ ──┐
+              │       │                                                  │
+              └─ R13 ─┘       ┌─ R6  [2w] ░ ─────────────────────────────┤
+                              ├─ R10 [6w] ░ ─────────────────────────────┤
+                              └─ R11 [6w] ░ ─────────────────────────────┤
+                                                                         │
+          R15 ◄━━ R14 ◄━━ R12 [4w] █ ◄━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━───┘
+           ┃               ┃
+        Finis           Testing
+        
+━━ percorso critico (slack = 0)    ── non critico (slack > 0)
+```
 
 # Risk Management
 
