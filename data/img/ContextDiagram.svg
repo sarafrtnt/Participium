@@ -1,0 +1,62 @@
+<svg width="881" height="681" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#ffffff"><defs><style>
+  text {
+    fill: #212529;
+    font-family: Helvetica Neue, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+  }
+
+  marker, text {
+    fill-opacity: 1;
+  }
+
+  * {
+    overflow: visible;
+  }
+</style></defs><svg x="330" y="320" width="160" height="100" class="Participium" fill="#FFFFFF"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="#000000" fill="#FFFFFF" class="sc-kAyceB jdCGlV"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">Participium</text></g></svg><svg x="80" y="160" width="80" height="140" class="Cittadino" fill="#FFFFFF"><g><rect width="100%" height="100%" fill="none"></rect><g stroke="#000000" stroke-width="2"><circle cx="40" cy="25" r="15" stroke="#FFFFFF" fill="#FFFFFF" class="sc-iGgWBj wKOlU"></circle><line x1="40" y1="40" x2="40" y2="80" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line><line x1="10" y1="50" x2="70" y2="50" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line><line x1="40" y1="80" x2="10" y2="110" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line><line x1="40" y1="80" x2="70" y2="110" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line></g><text x="40" y="130" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">Cittadino</text></g></svg><svg x="20" y="320" width="80" height="140" class="Amministratore" fill="#FFFFFF"><g><rect width="100%" height="100%" fill="none"></rect><g stroke="#000000" stroke-width="2"><circle cx="40" cy="25" r="15" stroke="#FFFFFF" fill="#FFFFFF" class="sc-iGgWBj wKOlU"></circle><line x1="40" y1="40" x2="40" y2="80" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line><line x1="10" y1="50" x2="70" y2="50" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line><line x1="40" y1="80" x2="10" y2="110" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line><line x1="40" y1="80" x2="70" y2="110" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line></g><text x="40" y="130" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">Amministratore</text></g></svg><svg x="80" y="460" width="80" height="140" class="Uffici Comunali" fill="#FFFFFF"><g><rect width="100%" height="100%" fill="none"></rect><g stroke="#000000" stroke-width="2"><circle cx="40" cy="25" r="15" stroke="#FFFFFF" fill="#FFFFFF" class="sc-iGgWBj wKOlU"></circle><line x1="40" y1="40" x2="40" y2="80" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line><line x1="10" y1="50" x2="70" y2="50" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line><line x1="40" y1="80" x2="10" y2="110" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line><line x1="40" y1="80" x2="70" y2="110" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line></g><text x="40" y="130" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">Uffici Comunali</text></g></svg><svg x="370" y="50" width="160" height="100" class="Servizio Notifiche" fill="#FFFFFF"><g><rect width="100%" height="100%" stroke="#000000" fill="#FFFFFF" class="sc-fqkvVR kLhlms"></rect><text x="50%" y="16" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">Servizio Notifiche</text><text x="50%" y="32" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">External System</text></g></svg><svg x="610" y="160" width="200" height="100" class="Servizio Autenticazione" fill="#FFFFFF"><g><rect width="100%" height="100%" stroke="#000000" fill="#FFFFFF" class="sc-fqkvVR kLhlms"></rect><text x="50%" y="16" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">Servizio Autenticazione</text><text x="50%" y="32" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">External System</text></g></svg><svg x="190" y="20" width="80" height="140" class="Visitatore" fill="#FFFFFF"><g><rect width="100%" height="100%" fill="none"></rect><g stroke="#000000" stroke-width="2"><circle cx="40" cy="25" r="15" stroke="#FFFFFF" fill="#FFFFFF" class="sc-iGgWBj wKOlU"></circle><line x1="40" y1="40" x2="40" y2="80" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line><line x1="10" y1="50" x2="70" y2="50" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line><line x1="40" y1="80" x2="10" y2="110" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line><line x1="40" y1="80" x2="70" y2="110" stroke="#FFFFFF" class="sc-imWYAI horyRs"></line></g><text x="40" y="130" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">Visitatore</text></g></svg><svg x="700" y="290" width="160" height="100" class="Servizio Mappe" fill="#FFFFFF"><g><rect width="100%" height="100%" stroke="#000000" fill="#FFFFFF" class="sc-fqkvVR kLhlms"></rect><text x="50%" y="16" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">Servizio Mappe</text><text x="50%" y="32" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">External System</text></g></svg><svg x="640" y="440" width="160" height="100" class="Servizio E-mail" fill="#FFFFFF"><g><rect width="100%" height="100%" stroke="#000000" fill="#FFFFFF" class="sc-fqkvVR kLhlms"></rect><text x="50%" y="16" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">Servizio E-mail</text><text x="50%" y="32" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">External System</text></g></svg><svg x="320" y="560" width="240" height="100" class="Servizio Archiviazione Cloud" fill="#FFFFFF"><g><rect width="100%" height="100%" stroke="#000000" fill="#FFFFFF" class="sc-fqkvVR kLhlms"></rect><text x="50%" y="16" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">Servizio Archiviazione Cloud</text><text x="50%" y="32" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" style="fill: rgb(0, 0, 0);">External System</text></g></svg><svg x="160" y="230" width="170" height="140" class="" fill="#ffffff"><g><path id="textpath-dc7f59e9-918d-499f-8b34-336f8109436a" d="
+        M 0 -10
+        L 170 130
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" style="fill: rgb(0, 0, 0);"><textPath xlink:href="#textpath-dc7f59e9-918d-499f-8b34-336f8109436a" startOffset="50%"></textPath></text><polyline points="0 0,170 140" stroke-width="1" stroke="#000000" fill="none" class="sc-aXZVg iPaIhB"></polyline></g></svg><svg x="100" y="370" width="230" height="20" class="" fill="#ffffff"><g><path id="textpath-99b47e49-4b70-44b4-9bda-72bcff01d10e" d="
+        M 0 10
+        L 230 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" style="fill: rgb(0, 0, 0);"><textPath xlink:href="#textpath-99b47e49-4b70-44b4-9bda-72bcff01d10e" startOffset="50%"></textPath></text><polyline points="0 20,230 0" stroke-width="1" stroke="#000000" fill="none" class="sc-aXZVg iPaIhB"></polyline></g></svg><svg x="160" y="395" width="170" height="135" class="" fill="#ffffff"><g><path id="textpath-e7466216-3170-4c4e-abae-9580a269b235" d="
+        M 0 125
+        L 170 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" style="fill: rgb(0, 0, 0);"><textPath xlink:href="#textpath-e7466216-3170-4c4e-abae-9580a269b235" startOffset="50%"></textPath></text><polyline points="0 135,170 0" stroke-width="1" stroke="#000000" fill="none" class="sc-aXZVg iPaIhB"></polyline></g></svg><svg x="230" y="160" width="100" height="185" class="" fill="#ffffff"><g><path id="textpath-c5a09656-5439-43ae-b560-fff52f26dba9" d="
+        M 0 -10
+        L 100 175
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" style="fill: rgb(0, 0, 0);"><textPath xlink:href="#textpath-c5a09656-5439-43ae-b560-fff52f26dba9" startOffset="50%"></textPath></text><polyline points="0 0,100 185" stroke-width="1" stroke="#000000" fill="none" class="sc-aXZVg iPaIhB"></polyline></g></svg><svg x="410" y="150" width="40" height="170" class="" fill="#ffffff"><g><path id="textpath-0ff633a3-1ff7-494c-a906-6156abc476ec" d="
+        M 40 -10
+        L 0 160
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(20, 85)
+            rotate(180)
+            translate(-20, -85)
+          " style="fill: rgb(0, 0, 0);"><textPath xlink:href="#textpath-0ff633a3-1ff7-494c-a906-6156abc476ec" startOffset="50%"></textPath></text><polyline points="40 0,0 170" stroke-width="1" stroke="#000000" fill="none" class="sc-aXZVg iPaIhB"></polyline></g></svg><svg x="490" y="210" width="120" height="160" class="" fill="#ffffff"><g><path id="textpath-596f30b9-f198-4393-b3b8-97f6393842b4" d="
+        M 120 -10
+        L 0 150
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(60, 80)
+            rotate(180)
+            translate(-60, -80)
+          " style="fill: rgb(0, 0, 0);"><textPath xlink:href="#textpath-596f30b9-f198-4393-b3b8-97f6393842b4" startOffset="50%"></textPath></text><polyline points="120 0,0 160" stroke-width="1" stroke="#000000" fill="none" class="sc-aXZVg iPaIhB"></polyline></g></svg><svg x="490" y="340" width="210" height="30" class="" fill="#ffffff"><g><path id="textpath-650f2f80-fed9-44c1-84cd-8a80e4acbc98" d="
+        M 210 -10
+        L 0 20
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(105, 15)
+            rotate(180)
+            translate(-105, -15)
+          " style="fill: rgb(0, 0, 0);"><textPath xlink:href="#textpath-650f2f80-fed9-44c1-84cd-8a80e4acbc98" startOffset="50%"></textPath></text><polyline points="210 0,0 30" stroke-width="1" stroke="#000000" fill="none" class="sc-aXZVg iPaIhB"></polyline></g></svg><svg x="490" y="370" width="150" height="120" class="" fill="#ffffff"><g><path id="textpath-f6d88fdd-3c5c-47e6-992c-92b84f39476b" d="
+        M 150 110
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(75, 60)
+            rotate(180)
+            translate(-75, -60)
+          " style="fill: rgb(0, 0, 0);"><textPath xlink:href="#textpath-f6d88fdd-3c5c-47e6-992c-92b84f39476b" startOffset="50%"></textPath></text><polyline points="150 120,0 0" stroke-width="1" stroke="#000000" fill="none" class="sc-aXZVg iPaIhB"></polyline></g></svg><svg x="410" y="420" width="30" height="140" class="" fill="#ffffff"><g><path id="textpath-0133803b-32de-4b9a-9f92-74aebae82da2" d="
+        M 30 130
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(15, 70)
+            rotate(180)
+            translate(-15, -70)
+          " style="fill: rgb(0, 0, 0);"><textPath xlink:href="#textpath-0133803b-32de-4b9a-9f92-74aebae82da2" startOffset="50%"></textPath></text><polyline points="30 140,0 0" stroke-width="1" stroke="#000000" fill="none" class="sc-aXZVg iPaIhB"></polyline></g></svg></svg>
