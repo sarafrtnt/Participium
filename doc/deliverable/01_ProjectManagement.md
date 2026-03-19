@@ -57,9 +57,9 @@ Il modo in cui sono stati selezionati e suddivisi i prodotti della PBS è deriva
 |:-------|:-------------|:-------------------------|
 | **1.0** | **Gestione Progetto e Definizione Requisiti** | **D1, D2, D3** |
 | 1.1 | Avvio progetto, analisi dei rischi e pianificazione  | D1, D2 |
-| 1.2 | Elicitazione requisiti e progettazione UX/Accessibilità | D3 |
+| 1.2 | Analisi requisiti | D3 |
 | **2.0** | **Progettazione Architetturale e Design API** | **D4, D5, S3** |
-| 2.1 | Definizione architettura tecnica e schema dati  | D4 |
+| 2.1 | Definizione architettura tecnica, UX eschema dati | D4 |
 | 2.2 | Sviluppo logica API Gateway e documentazione Swagger | S3, D5 |
 | **3.0** | **Configurazione Infrastruttura e Piattaforma** | **I1, I2, I5, I7, I9** |
 | 3.1 | Setup ambienti Cloud, Docker e pipeline CI/CD | I1, I2, I5 |
