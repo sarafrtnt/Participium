@@ -13,7 +13,7 @@
 | STK-09 | Visitatore     | Accede alle statische pubbliche senza autenticarsi           |    Utente | Accessibilità, Usabilità              |
 | STK-10 | Associazioni per la tutela delle Disabilità    | Tutelano cittadini con disabilità o specifiche necessità.      |    Ente di Controllo | Accessibilità, Efficacia nella segnalazione       |
 | STK-11 | Associazioni Ambientaliste   | Monitorano il rispetto e la tutela dell'ambiente   |    Ente di Controllo | Trasparenza sui dati relativi alle segnalazioni, Tempistiche di risoluzione delle segnalazioni   |
-| STK-12 | Personale Uffici Tecnici  | Gestiscono le procedure di intervento in base alle segnalazioni ricevute   |    Ente Esterno | Correttezza sui dati relativi alle segnalazioni  |
+| STK-12 | Personale Uffici Tecnici  | Gestisce le procedure di intervento in base alle segnalazioni ricevute   |    Ente Esterno | Correttezza sui dati relativi alle segnalazioni  |
 
 
 ### Giustificazione e Priorità degli Stakeholder
@@ -74,27 +74,28 @@ Inoltre, il sistema scambia dati e token di sicurezza con il Servizio di Autenti
 
 | ID    | Persona/Role | User story (As a… I want… so that…) |
 |:------|:-------------|:------------------------------------|
-| **US-01** | Cittadino | Come cittadino, voglio creare un account e verificare la mia email così da poter accedere alle funzioni di inserimento e interazione protetta. |
-| **US-02** | Cittadino (PER-01, PER-05) | Come cittadino registrato, voglio inviare una segnalazione (mappa, titolo, descrizione, categoria e max 3 foto) così da notificare ufficialmente un problema al Comune in modo rapido. |
-| **US-03** | Visitatore (PER-04) | Come utente (anche non registrato), voglio visualizzare le segnalazioni sulla mappa così da capire istantaneamente quali problemi interessano una determinata zona. |
-| **US-04** | Cittadino (PER-06, PER-05) | Come cittadino, voglio filtrare le segnalazioni per categoria e stato nella vista tabellare **così da** identificare solo gli ostacoli relativi alle barriere architettoniche. |
-| **US-05** | Cittadino (PER-03) | Come cittadino, voglio poter scambiare messaggi diretti con l'operatore sulla pagina di dettaglio così da fornire chiarimenti rapidi senza dover telefonare in ufficio. |
-| **US-06** | Cittadino (PER-02) | Come cittadino, voglio poter contrassegnare la mia segnalazione come anonima così da proteggere la mia privacy nelle visualizzazioni pubbliche del portale. |
-| **US-07** | Cittadino (PER-01) | Come cittadino, voglio ricevere notifiche (in-app ed email opzionali) sui cambi di stato così da monitorare l'evoluzione del problema senza dover controllare manualmente il sito. |
-| **US-08** | Cittadino (PER-03) | Come cittadino registrato, voglio poter "seguire" segnalazioni caricate da altri così da ricevere aggiornamenti su problemi che interessano il mio quartiere. |
-| **US-09** | Cittadino (PER-03) | Come cittadino, voglio poter esportare i risultati della ricerca filtrata in formato CSV così da analizzare i dati offline o condividerli. |
-| **US-10** | Cittadino (PER-02) | Come cittadino, voglio poter gestire le mie preferenze (notifiche email, foto profilo, username) così da personalizzare la mia esperienza d'uso. |
-| **US-11** | Visitatore (PR-04) | Come visitatore, voglio consultare statistiche pubbliche su trend e categorie così da valutare oggettivamente l'impegno del Comune nella risoluzione dei problemi urbani. |
+| **US-01** | Cittadino (PER-01, PER-02, PER-03, PER-05) | Come cittadino registrato, voglio creare un account e verificare la mia email così da poter inviare e monitorare report |
+| **US-02** | Cittadino  (PER-01, PER-02, PER-03, PER-05) | Come cittadino registrato, voglio inviare una segnalazione (mappa, titolo, descrizione, categoria e max 3 foto) così da notificare ufficialmente un problema al Comune in modo rapido. |
+| **US-03** | Cittadino (PER-03) | Come cittadino registrato, voglio poter scambiare messaggi diretti con l'operatore comunale sulla pagina di dettaglio così da fornire chiarimenti rapidi. |
+| **US-04** | Cittadino (PER-02) | Come cittadino registrato, voglio poter contrassegnare la mia segnalazione come anonima così da proteggere la mia privacy nelle visualizzazioni pubbliche del portale. |
+| **US-05** | Cittadino (PER-01) | Come cittadino registrato, voglio ricevere notifiche (in-app ed email opzionali) sui cambi di stato così da monitorare l'evoluzione del problema senza dover controllare manualmente il sito. |
+| **US-06** | Cittadino (PER-03) | Come cittadino registrato, voglio poter "seguire" segnalazioni caricate da altri così da ricevere aggiornamenti su problemi che sono di mio interesse |
+| **US-07** | Cittadino (PER-01, PER-02, PER-03, PER-05) | Come cittadino, voglio poter gestire le mie preferenze (notifiche email, foto profilo, username) così da personalizzare la mia esperienza d'uso. |
+| **US-08** | Visitatore (PER-06, PER-05, PER-04) | Come cittadino registrato, voglio filtrare le segnalazioni per categoria e stato nella vista tabellare così da identificare le segnalazioni in base alla categoria di mio interesse. |
+| **US-09** | Visitatore (PER-03, PER-04) | Come cittadino, voglio poter esportare i risultati della ricerca filtrata in formato CSV così da analizzare i dati offline o condividerli. |
+| **US-10** | Visitatore (PER-04) | Come utente (anche non registrato), voglio visualizzare le segnalazioni sulla mappa così da capire istantaneamente quali problemi interessano una determinata zona. |
+| **US-11** | Visitatore (PER-04) | Come visitatore, voglio consultare statistiche pubbliche su trend e categorie così da valutare l'impegno del Comune nella risoluzione dei problemi urbani. |
 | **US-12** | Operatore Comunale (PER-07) | Come operatore, voglio revisionare le nuove segnalazioni in una coda dedicata così da approvare solo quelle conformi e scartare i duplicati o i contenuti inappropriati. |
 | **US-13** | Operatore Comunale (PER-07) | Come operatore, voglio poter respingere una segnalazione con una motivazione esplicita così da informare il cittadino sul perché la sua richiesta non è stata accettata. |
 | **US-14** | Operatore Comunale (PER-07) | Come operatore, voglio aggiornare lo stato di una segnalazione (In Progress, Resolved, ecc.) così da informare automaticamente tutti gli interessati sui progressi dell'intervento. |
 | **US-15** | Operatore Comunale (PER-07) | Come operatore, voglio assegnare una segnalazione approvata all'ufficio tecnico competente così da avviare operativamente la gestione del problema. |
 | **US-16** | Amministratore (PER-08) | Come amministratore, voglio gestire i ruoli e i permessi degli account così da garantire che solo il personale autorizzato acceda alle funzioni di gestione interna. |
-| **US-17** | Amministratore (PER-08) | Come amministratore, voglio accedere ad analisi avanzate (es. top segnalanti, statistiche per stato/tipologia) così da* monitorare l'efficienza complessiva del sistema. |
+| **US-17** | Amministratore (PER-08) | Come amministratore, voglio accedere ad analisi avanzate così da monitorare l'efficienza complessiva del sistema. |
 | **US-18** | Amministratore (PER-08) | Come amministratore, voglio poter configurare i parametri del sistema (es. modificare le categorie di segnalazione) così da adattare la piattaforma alle nuove necessità comunali. |
 
 ---
 
+Nella specifica delle funzionalità accessibili al cittadino sono state incluse tutte quelle che sono concesse al visitatore. Questo giustifica il fatto che nella specifica dei ruoli/persone alcune funzionalità associate al Visitatore sono condivisi con persone che sono a tutti gli effetti cittadini registrati.
 
 # 6) Functional Requirements (FR)
 
