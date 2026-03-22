@@ -95,4 +95,11 @@ Add one narrative for each use case shown in the diagram.
 
 | UC ID | REQ ID |
 | :---- | :----- |
-| UC-XX | FR-XX  |
+| UC-01 | FR-04  |
+| UC-01 | FR-05  |
+| UC-02 | FR-05  |
+| UC-02 | FR-06  |
+| UC-02 | FR-07  |
+| UC-03 | FR-12  |
+| UC-04 | FR-01  |
+| UC-05 | FR-XX  |
