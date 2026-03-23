@@ -81,13 +81,13 @@ Add one narrative for each use case shown in the diagram.
 | Level                   | User goal                   |
 | Intention in Context    | Accedere al sistema         |
 | Primary actor           | Utente non registrato       |
-| Supporting actors       | Servizio di autenticazione  |
+| Supporting actors       | -                           |
 | Stakeholders' interests | STK-01: segnalare problemi urbani, comunicazione diretta con operatore comunale    |
 | Precondition            | -                           |
 | Minimum guarantees      | -                           |
 | Success guarantees      | L'utente è autenticato e autorizzato |
 | Trigger                 | -                           |
-| Main success scenario   | 1. L'utente chiede di eseguire il login a Participium <br> 2. Il sistema mostra la pagina di login <br> 3. L'utente inserisce username e password <br> 4. Il sistema manda le credenziali al servizio di autenticazione <br> 5. Il servizio di autenticazione manda esito positivo <br> 6. Il sistema autorizza l'utente <br> <br> Il caso d'uso termina con successo |
+| Main success scenario   | 1. L'utente chiede di eseguire il login a Participium <br> 2. Il sistema mostra la pagina di login <br> 3. L'utente inserisce username e password <br> 4. Il sistema manda esito positivo <br> 5. Il sistema autorizza l'utente <br> <br> Il caso d'uso termina con successo |
 | Extensions              | 2a. L'utente annulla <br> 2a.1 Il sistema interrompe il login, il caso d'uso termina con un fallimento <br> <br> 5a. Il servizio di  utenticazione manda esito negativo <br> 5a.1 Il sistema non autorizza l'utente e il caso d'uso riprende dal punto 2 |
 
 
