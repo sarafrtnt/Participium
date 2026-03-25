@@ -87,7 +87,7 @@ nessun servizio di autenticazione o di notifica "in piattaforma" dedicato è pre
 
 | ID    | Persona/Role | User story (As a… I want… so that…) |
 |:------|:-------------|:------------------------------------|
-| US-01 | Cittadino (PER-01, PER-02, PER-03, PER-05) | Come visitatore, voglio creare un account e verificare la mia email così da poter inviare e monitorare report |
+| US-01 | Visitatore (PER-04)| Come visitatore, voglio creare un account e verificare la mia email così da poter inviare e monitorare report. |
 | US-02 | Cittadino  (PER-01, PER-02, PER-03, PER-05) | Come cittadino registrato, voglio inviare una segnalazione selezionando una località sulla mappa, aggiungendo un titolo, una descrizione, una categoria e fino a 3 foto, così da poter notificare al comune un problema urbano. |
 | US-03 | Cittadino (PER-03) | Come cittadino registrato, desidero scambiare messaggi diretti con un operatore comunale sulla pagina di dettaglio, per poter fornire ulteriori informazioni o ricevere chiarimenti, in merito ad una segnalazione specifica.  |
 | US-04 | Cittadino (PER-02) | Come cittadino registrato, voglio poter contrassegnare la mia segnalazione come anonima affinché la mia identità E la mia privacy siano protette nelle visualizzazioni pubbliche del portale. |
@@ -120,19 +120,22 @@ Dunque, l'associazione di una specifica Persona a una User Story non ne indica l
 
 | ID | Requirement statement (The system shall…) | Priority | User story ID | Notes |
 |:---|:---|:---|:---|:---|
-| **FR-01** | Il sistema deve permettere la registrazione di un account cittadino e la successiva verifica dell'identità tramite link inviato via email. | Alta | US-01 | Supporta le interfacce IF-01 e IF-06. |
-| **FR-02** | Il sistema deve consentire l'inserimento di una segnalazione completa di titolo, descrizione testuale e categoria predefinita. | Alta | US-02 | Funzionalità core del sistema. |
-| **FR-03** | Il sistema deve permettere di allegare fino a un massimo di 3 fotografie per ogni singola segnalazione inviata. | Alta | US-02 | Rispetta il vincolo di progetto sugli allegati. |
-| **FR-04** | Il sistema deve integrare le mappe di OpenStreetMap per consentire la geolocalizzazione del problema tramite selezione sulla mappa. | Alta | US-02, US-03 | Supporta l'interfaccia IF-05.  |
-| **FR-05** | Il sistema deve mostrare le segnalazioni approvate sia su una mappa interattiva che in una visualizzazione tabellare strutturata. | Alta | US-03, US-04 | Accessibile sia a cittadini che visitatori (IF-04). |
+| FR-01 | Il sistema deve permettere a un visitatore la registrazione di un account cittadino fornendo nome, cognome e-mail e completando con la successiva verifica dell'identità tramite link inviato via e-mail. | Critica | US-01 | Supporta le interfacce IF-01 e IF-06. |
+| FR-02 | Il sistema deve permettere a un cittadino registrato di accedere con le proprie credenziali.| Critica | US-01 | ???? |
+| FR-03 | Il sistema deve permettere a un cittadino registrato di gestire preferenze per la personalizzazione del proprio account (username, foto profilo opzionale, impostazioni notifiche). | Alta | US-09 | ????|
+| FR-04 | Il sistema deve permettere a un cittadino registrato di abilitare o disabilitare le notifiche via email. | Media | US-08, US-09 | ????|
+| FR-05 | Il sistema deve consentire a un cittadino registrato l'inserimento di una segnalazione completa di titolo, descrizione testuale e categoria predefinita. | Critica | US-02 | Funzionalità core del sistema???? |
+| FR-06 | Il sistema deve permettere a un cittadino registrato di allegare fino a un massimo di 3 fotografie per ogni singola segnalazione inviata. | Alta | US-02 | Rispetta il vincolo di progetto sugli allegati ???? |
+| FR-07 | Il sistema deve integrare le mappe di OpenStreetMap per consentire a la geolocalizzazione del problema, la cui posizione deve essere memorizzata in termin i di coordinate di latitudine e longitudine, tramite selezione sulla mappa. | Alta | US-02| Supporta l'interfaccia IF-05. ???? |
+| FR-08 | Il sistema deve permettere a un cittadino registrato di contrassegnare una segnalazione come anonima, nascondendo l'identità nelle viste pubbliche. | Alta | US-06 | L'identità resta visibile solo agli uffici competenti. ???? |
+| FR-09 | Il sistema deve mostrare le segnalazioni approvate sia su una mappa interattiva che in una visualizzazione tabellare strutturata. | Alta | US-03, US-04 | Accessibile sia a cittadini che visitatori (IF-04). |
 | **FR-06** | Il sistema deve fornire filtri di ricerca per categoria, stato della segnalazione e intervallo temporale di inserimento. | Alta | US-04 | Essenziale per la navigazione di grandi volumi di dati. |
 | **FR-07** | Il sistema deve fornire una pagina di dettaglio per ogni segnalazione che mostri foto, posizione, stato corrente e storico degli aggiornamenti. | Alta | US-02, US-05 | Punto di riferimento informativo per tutti gli stakeholder. |
-| **FR-08** | Il sistema deve permettere all'utente di pubblicare segnalazioni in forma anonima, nascondendo l'identità nelle viste pubbliche. | Media | US-06 | L'identità resta visibile solo agli uffici competenti. |
 | **FR-09** | Il sistema deve gestire i passaggi di stato delle segnalazioni (Pending, Assigned, In Progress, Suspended, Rejected, Resolved). | Alta | US-14 | Definisce il ciclo di vita della segnalazione. |
 | **FR-10** | Il sistema deve inviare notifiche (in-app ed email) agli utenti segnalanti e a coloro che hanno scelto di "seguire" una segnalazione. | Media | US-07, US-08 | Implementa il servizio di tracciamento attivo. |
 | **FR-11** | Il sistema deve consentire lo scambio di messaggi testuali diretti tra il cittadino segnalante e gli operatori comunali. | Alta | US-05 | Supporta il coordinamento operativo e la richiesta di chiarimenti. |
 | **FR-12** | Il sistema deve permettere l'esportazione dei risultati delle ricerche filtrate in formato CSV. | Media | US-09 | Per trasparenza e analisi dati offline. |
-| **FR-13** | Il sistema deve consentire agli utenti di gestire le preferenze del profilo (username, foto profilo opzionale, impostazioni notifiche). | Media | US-10 | |
+
 | **FR-14** | Il sistema deve generare statistiche pubbliche aggregate per categoria e trend temporali (giorno/settimana/mese). | Media | US-11 | Visualizzazione tramite grafici e tabelle pubbliche. |
 | **FR-15** | Il sistema deve fornire agli operatori una coda di moderazione per approvare, respingere o richiedere modifiche alle nuove segnalazioni. | Alta | US-12 | Funzione di verifica iniziale dei contenuti. |
 | **FR-16** | Il sistema deve obbligare l'operatore a inserire una motivazione testuale esplicita in caso di rifiuto di una segnalazione. | Alta | US-13 | Garantisce la trasparenza e il feedback verso il cittadino. |
