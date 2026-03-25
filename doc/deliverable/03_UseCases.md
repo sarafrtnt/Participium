@@ -26,9 +26,99 @@ Add one narrative for each use case shown in the diagram.
 | Main success scenario   |                             |
 | Extensions              |                             |
 
+| Use Case                |   Login                     |
+|:------------------------|:----------------------------|
+| ID                      |   UC-01                          |
+| Scope                   |     Participium Web Application|
+| Level                   |     User goal               |
+| Intention in Context    |     Accedere al sistema     |
+| Primary actor           |   Utente registrato/loggato |
+| Supporting actors       |   Servizio di autenticazione|
+| Stakeholders' interests |          -                   |
+| Precondition            |          -                   |
+| Minimum guarantees      |          -                  |
+| Success guarantees      |  L'utente è autenticato e autorizzato |
+| Trigger                 |                             |
+| Main success scenario   |      1. L'utente chiede di loggarsi a Participium <br>2. Il sistema mostra la login page <br>3. L'utente inserisce username e password <br>4. Il sistema manda le credenziali al servizio di autenticazione<br>5. Il servizio di autenticazione manda esito positivo<br>6. Il sistema autorizza l'utente                     |
+| Extensions              |     5a. Il servizio di autenticazione manda esito negativo<br>5a.1 Il sistema non autorizza l'utente e il caso d'uso riprende dal punto 2<br>2a. L'utente annulla<br>2a.1 Il sistema interrompe il login, il caso d'uso termina con un fallimento                        |
+---
+
+
+| Use Case | Pubblicare nuova segnalazione |
+|:---|:---|
+| ID | UC-02 |
+| Scope | Participium Web Application |
+| Level | User Goal |
+| Intention in Context | Permettere a un cittadino registrato di inserire una segnalazione geolocalizzata |
+| Primary actor | Cittadino Registrato |
+| Supporting actors | Servizio OpenStreetMap<br>Operatore Comunale |
+| Stakeholders' interests | Cittadino vuole segnalare il problema facilmente e vedere se la segnalazione è andata a buon fine<br>Comune necessita di dati precisi per organizzare gli interventi |
+| Precondition | L'utente ha effettuato l'accesso al sistema |
+| Minimum guarantees | I dati inseriti non vengono persi in caso di errore di rete prima dell'invio finale |
+| Success guarantees | La segnalazione è salvata nel database in stato "Pending Approval", è visibile sulla mappa ed è pronta per la revisione |
+| Trigger | L'utente seleziona "Nuova Segnalazione" o tocca un punto della mappa |
+| Main success scenario | 1. L’utente richiede di fare una segnalazione<br>2. Il sistema mostra l’interfaccia di inserimento integrata con la mappa<br>3. L’utente seleziona la posizione sulla mappa (coordinate ottenute tramite OSM)<br>4. L’utente compila i campi: titolo, descrizione e categoria<br>5. L’utente sceglie se rendere la segnalazione anonima al pubblico<br>6. L’utente carica opzionalmente fino a 3 foto<br>7. L’utente invia la segnalazione<br>8. Il sistema valida i dati e salva la segnalazione come "Pending Approval"<br>9. Il sistema notifica l'operatore comunale della nuova richiesta<br>10. L'operatore revisiona la segnalazione<br>11. L'operatore accetta la segnalazione e lo stato passa ad "Assigned" |
+| Extensions | 3a. Errore OSM: se la mappa non carica, l'utente viene avvisato<br>4a. Se uno dei campi non viene compilato o la lunghezza supera il limite di caratteri il sistema non fa pubblicare la segnalazione<br>6a. Troppe foto: il sistema impedisce il caricamento di più di 3 file|
+---
+
+
+| Use Case | Seguire lo stato di una segnalazione |
+|:---|:---|
+| ID | UC-03 |
+| Scope | Participium Web Application |
+| Level | User Goal |
+| Intention in Context | Permettere a un cittadino registrato di ricevere aggiornamenti automatici su una segnalazione propria o di altri cittadini |
+| Primary actor | Cittadino Registrato |
+| Supporting actors | Nessuno |
+| Stakeholders' interests | Cittadino: Rimanere aggiornato sulla gestione del problema senza consultazioni manuali frequenti |
+| Precondition | L'utente ha effettuato l'accesso e si trova nella pagina di dettaglio di una segnalazione esistente |
+| Minimum guarantees | Lo stato di seguito della segnalazione viene salvato nel database |
+| Success guarantees | L'utente viene inserito nella lista dei destinatari delle notifiche per quella specifica segnalazione |
+| Trigger | L'utente seleziona il comando per seguire la segnalazione |
+| Main success scenario | 1. L'utente visualizza il dettaglio di una segnalazione<br>2. L'utente richiede di seguire la segnalazione per monitorarne l'evoluzione<br>3. Il sistema associa l'account dell'utente alla segnalazione selezionata<br>4. Il sistema genera una notifica in piattaforma ogni volta che l'operatore cambia lo stato della segnalazione (es. Resolved o In Progress)<br>5. Il sistema invia una notifica email opzionale in base alle preferenze del profilo dell'utente<br>6. Il sistema notifica l'utente se vengono inseriti nuovi messaggi o chiarimenti dagli operatori nella pagina di dettaglio |
+| Extensions | 2a. L'utente segue già la segnalazione: il sistema permette di rimuovere il follow e interrompe l'invio di futuri aggiornamenti |
+
+| Use Case | Cittadino contatta operatore comunale |
+|:---|:---|
+| ID | UC-04 |
+| Scope | Participium Web Application |
+| Level | User Goal |
+| Intention in Context | Permettere la comunicazione tra cittadino e operatore comunale per chiarimenti o aggiornamenti su una segnalazione |
+| Primary actor | Cittadino Registrato |
+| Supporting actors | Operatore Comunale |
+| Stakeholders' interests | Cittadino: fornire dettagli aggiuntivi o ricevere spiegazioni sull'avanzamento dei lavori<br>Comune: ottenere informazioni precise per la risoluzione del problema e gestire il dialogo con l'utenza |
+| Precondition | L'utente è autenticato e la segnalazione è in uno stato che permette l'interazione (es. "Pending Approval" o "In Progress") |
+| Minimum guarantees | Il messaggio viene registrato nel sistema e associato in modo permanente alla segnalazione |
+| Success guarantees | Il messaggio è visibile sia al cittadino sia all'operatore e le notifiche di ricezione vengono inviate correttamente |
+| Trigger | L'utente invia un messaggio o risponde a una richiesta di chiarimento dell'operatore |
+| Main success scenario | 1. L'utente accede alla sezione di messaggistica nella pagina di dettaglio della segnalazione<br>2. L'utente inserisce il testo del messaggio nell'apposito campo<br>3. L'utente invia il messaggio tramite la piattaforma<br>4. Il sistema salva il messaggio e lo aggiunge alla cronologia della segnalazione<br>5. Il sistema invia una notifica all'operatore comunale competente<br>6. L'operatore inserisce una risposta per fornire aggiornamenti o richiedere ulteriori dati<br>7. Il sistema genera una notifica in piattaforma per il cittadino<br>8. Il sistema invia una notifica email opzionale al cittadino se le preferenze del profilo lo prevedono |
+| Extensions | 3a errore di invio: il sistema avvisa l'utente che il messaggio non è stato recapitato e permette di riprovare<br>6a l'operatore chiude la segnalazione |
+
+| Use Case | Gestione profilo |
+|:---|:---|
+| ID | UC-05 |
+| Scope | Participium Web Application |
+| Level | User Goal |
+| Intention in Context | Permettere al cittadino di aggiornare i propri dati personali e le preferenze di comunicazione |
+| Primary actor | Cittadino Registrato |
+| Supporting actors | Nessuno |
+| Stakeholders' interests | Cittadino: Gestire la propria identità digitale e decidere come essere contattato dal Comune|
+| Precondition | L'utente è autenticato nel sistema |
+| Minimum guarantees | Le informazioni precedenti restano invariate se la procedura di modifica viene annullata o fallisce |
+| Success guarantees | Le nuove impostazioni vengono salvate nel database e applicate al profilo |
+| Trigger | L'utente seleziona la voce di menu dedicata alla gestione del profilo |
+| Main success scenario | 1. L'utente accede alla pagina del profilo<br>2. L'utente visualizza i dati identificativi esistenti come nome cognome e username<br>3. L'utente carica o sostituisce la foto profilo opzionale<br>4. L'utente modifica l'impostazione per la ricezione delle notifiche email aggiuntive oltre a quelle di piattaforma<br>5. L'utente richiede il salvataggio delle modifiche tramite il comando di conferma<br>6. Il sistema valida i nuovi dati e aggiorna il record dell'utente nel database<br>7. Ll sistema mostra un messaggio di conferma dell'avvenuto aggiornamento |
+| Extensions | 3a formato immagine non supportato o dimensioni troppo grandi: il sistema segnala l'errore e richiede un file compatibile<br>6a errore di connessione: il sistema avvisa che i dati non sono stati salvati e suggerisce un nuovo tentativo |
+
+---
+
 
 # 3) Traceability Table
 
 | UC ID | REQ ID |
 | :---- | :----- |
-| UC-XX | FR-XX  |
+| UC-01 | FR-XX  |
+| UC-02 | FR-02<br>FR-03<br>FR-04<br>FR-08   |
+| UC-03 | FR-04<br>FR-07<br>FR-10  |
+| UC-04 | FR-11  |
+| UC-05 | FR-13  |
