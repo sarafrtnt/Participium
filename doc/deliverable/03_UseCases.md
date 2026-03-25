@@ -448,9 +448,229 @@ Il caso d'uso termina con successo.
   - 4b.2. Administrator enters a different name.
 - 
 
+| Use Case                | Visualizzare nuove segnalazioni|
+|:------------------------|:----------------------------|
+| ID                      |UC-                          |
+| Scope                   |Participium                  |
+| Level                   |User goal                    |
+| Intention in Context    |Consultare le segnalazioni inviate dai cittadini|
+| Primary actor           |Operatore comunale           |
+| Supporting actors       |-                            |
+| Stakeholders' interests |Comune: visualizzazione pagina di dettaglio per ogni segnalazione che mostri foto, posizione, stato corrente e storico degli aggiornamenti [FR-07], <br> Cittadini: segnalazioni visibili agli operatori                       |
+| Precondition            |Sono presenti delle nuove segnalazioni e l'operatore è autenticato |
+| Minimum guarantees      |Nessuna segnalazione viene modificata                             |
+| Success guarantees      |L’operatore visualizza l’elenco delle segnalazioni                             |
+| Trigger                 |L'operatore accede alla sezione "Nuove segnalazioni" |
+| Main success scenario   |<ol><li> Il sistema genera l’elenco delle nuove segnalazioni </li><li> L’operatore accede alla lista</li> <li> Il sistema mostra l’elenco </li> <li>L’operatore seleziona una segnalazione</li><li>Il sistema mostra il dettaglio</li></ol>                             |
+| Extensions              |1a. Errore nel caricamento dati: il sistema mostra un messaggio di errore e consente di riprovare <br> 2a. Nessuna segnalazione disponibile: l'operatore visualizza la lista vuota l'opeazione termina   |
+
+Assolve:
+FR-05 (visualizzazione segnalazioni)
+FR-07 (pagina di dettaglio)
+
+N.B. D'ora in avanti (sostituire con gli ID dei casi) si assume sempre la precondition: l'operatore è autenticato.
+
+| Use Case                |Assegnazione segnalazione ad ufficio di competenza                              |
+|:------------------------|:----------------------------|
+| ID                      |                             |
+| Scope                   |Participium                  |
+| Level                   |User goal                    |
+| Intention in Context    |Cambio stato di una segnalazione in "Assigned"                 |
+| Primary actor           |Operatore comunale           |
+| Supporting actors       |Uffici di competnza          |
+| Stakeholders' interests |Comune: Comunicazione agli uffici tecnici comunali competenti per l'intervento[FR-17] e coda di moderazione per approvare  segnalazioni [FR-15]     |
+| Precondition            |Presenza di una segnalazione in Pending Approval/Suspended tra la lista di segnalazioni       |
+| Minimum guarantees      |La segnalazione rimane nel sistema    |
+| Success guarantees      |La segnalazione passa allo stato Assigned         |
+| Trigger                 |  -                           |
+| Main success scenario   | <ol><li> L’operatore apre la segnalazione </li><li> Il sistema mostra dettagli e allegati </li><li> L’operatore analizza il contenuto e decide l’uffico a cui assegnare la segnalazione </li> <li> Il sistema imposta il nuovo stato in "Assigned" e rende pubblica la segnalazione. Il sistema notifica il cittadino e i follower </li>    |
+| Extensions              | 3a. Informazioni insufficienti: l’operatore annulla l’operazione <br> 3b. Ufficio non selezionato: il sistema mostra errore e richiede una selezione valida <br> 4a. Errore aggiornamento stato: il sistema notifica il fallimento e mantiene lo stato precedente|
+
+<br>
+
+FR-09 (stati)
+FR-17 (assegnazione uffici)
+FR-10 (notifiche)
+FR-15 (coda moderazione)
+
+
+| Use Case                |Aggiornamento Stato          |
+|:------------------------|:----------------------------|
+| ID                      |                             |
+| Scope                   |Participium                  |
+| Level                   |User goal                    |
+| Intention in Context    |Cambio stato di una segnalazione   |
+| Primary actor           |Operatore comunale           |
+| Supporting actors       |Uffici di competnza          |
+| Stakeholders' interests |Comune: Comunicazione con gli uffici tecnici che si occupano dell'intervento[FR-17] |
+| Precondition            |Comunicazione di aggiornamenti che riguardano  una segnalazione      |
+| Minimum guarantees      |La segnalazione rimane nel sistema    |
+| Success guarantees      |La segnalazione passa allo stato designato         |
+| Trigger                 |  -                           |
+| Main success scenario   | <ol><li> L’operatore apre la segnalazione per cui ha ricevuto aggiornamenti </li><li> Il sistema mostra dettagli e allegati </li><li> L’operatore seleziona il nuovo stato da assegnare </li> <li> Il sistema imposta il nuovo stato e notifica il cittadino e i follower </li>    |
+| Extensions              |3b. Stato uguale a quello corrente: il sistema notifica errore e annulla l'operazione senza apportare modifiche <br> 4a. Errore aggiornamento stato: operazione fallisce, stato non cambia|
+
+FR-09 (gestione stati)
+FR-10 (notifiche)
+
+<br>
+
+| Use Case                |Rifiutare segnalazione       |
+|:------------------------|:----------------------------|
+| ID                      |                             |
+| Scope                   |Participium                  |
+| Level                   |User goal                    |
+| Intention in Context    |Impostare una segnalazione come "Rejected"   |
+| Primary actor           |Operatore comunale           |
+| Supporting actors       |-                             |
+| Stakeholders' interests |Comune: rifiuto di segnalazioni false o con presenza di immagini non conformi alla privacy, coda di moderazione per respingere segnalazioni [FR-15]                           |
+| Precondition            |Presenza di una segnalazione in Pending Approval o Suspended tra la lista di segnalazioni.                             |
+| Minimum guarantees      |Motivazione obbligatoria             |
+| Success guarantees      |Segnalazione respinta con motivazione   |
+| Trigger                 | -                            |
+| Main success scenario   | <ol><li> L’operatore apre la segnalazione </li><li> Il sistema mostra dettagli e allegati </li><li> L’operatore seleziona "Rejected" e inserisce motivazione </li><li> Il sistema aggiorna stato e notifica il cittadino </li>                           |
+| Extensions              | 3a. Motivazione mancante: il sistema segnala l'errore, notifica l'operatore e richiede di annullare l'operazione o inserire la motivazione. <br> 4a. Errore aggiornamento stato: operazione fallisce, stato non cambia |
+
+FR-09 (stato)
+FR-16 (motivazione obbligatoria)
+FR-10 (notifiche)
+FR-15 (moderazione)
+
+<br>
+
+| Use Case                | Concludere segnalazione     |
+|:------------------------|:----------------------------|
+| ID                      |                             |
+| Scope                   |Participium                  |
+| Level                   |User goal                    |
+| Intention in Context    |Concludere una segnalazione risolta correttamente |
+| Primary actor           |Operatore comunale           |
+| Supporting actors       |Ufficio di competenza        |
+| Stakeholders' interests |Cittadini: notifica che il problema è risolto   |
+| Precondition            |Comunicazione dagli uffici che la risoluzione del problema è terminata |
+| Minimum guarantees      |La segnalazione rimane nel sistema         |
+| Success guarantees      |Segnalazione passa a stato "Resolved" |
+| Trigger                 | -                           |
+| Main success scenario   | <ol><li> L’operatore apre la segnalazione </li><li> Il sistema mostra dettagli e allegati </li><li> L’operatore seleziona "Resolved" e conferma l'operazione </li><li> Il sistema aggiorna stato e notifica il cittadino e i follower </li>        |
+| Extensions              |3a. Segnalazione non ancora in lavorazione: il sistema impedisce la chiusura  <br> 4a. Errore aggiornamento stato: operazione fallisce, stato non cambia  |
+
+??????segnalaziione da archiviare?
+
+
+FR-09 (stato Resolved)
+FR-10 (notifiche)
+
+<br>
+
+| Use Case                |Sospedere segnalazione  |
+|:------------------------|:----------------------------|
+| ID                      |                             |
+| Scope                   |Participium                  |
+| Level                   |User goal                    |
+| Intention in Context    |La segnalazione passa allo stato Sospesa fino a ulteriori sviluppi |
+| Primary actor           |Operatore comunale           |
+| Supporting actors       |                             |
+| Stakeholders' interests |Comune: Rapporto sulle segnalazioni completo, una coda di moderazione per richiedere modifiche alle segnalazioni [FR-15]  |
+| Precondition            |Segnalazione non chiara o sospesa internamente |
+| Minimum guarantees      |Segnalazione non eliminata                     |
+| Success guarantees      |Cambiamento stato            |
+| Trigger                 |-                            |
+| Main success scenario   |<ol><li> L’operatore apre la segnalazione </li><li> Il sistema mostra dettagli e allegati </li><li> L’operatore seleziona "Suspended" </li><li> Il sistema invia notifica ai cittadini      |
+| Extensions              |4a. Errore aggiornamento stato: operazione fallisce, stato non cambia |
+
+
+FR-09 (stato Suspended)
+FR-10 (notifiche)
+FR-15 (moderazione / revisione)
+<br>
+
+
+| Use Case                |Messaggiare con il cittadino |
+|:------------------------|:----------------------------|
+| ID                      |                             |
+| Scope                   |Participium                  |
+| Level                   |User goal                    |
+| Intention in Context    |Comunicare con il cittadino per chiarimenti o aggiornamenti |
+| Primary actor           |Operatore comunale           |
+| Supporting actors       |                             |
+| Stakeholders' interests |Comune: Comunicazione tracciata, <br> Cittadino: trasparenza.                            |
+| Precondition            |Segnalazione esistente       |
+| Minimum guarantees      |Messaggi salvati             |
+| Success guarantees      |Messaggio inviato e ricevuto |
+| Trigger                 | -                           |
+| Main success scenario   |<ol><li> L’operatore seleziona una segnalazione e apre e legge la chat con il cittadino. L’operatore Scrive messaggio e invia </li><li> Il sistema notifica il cittadino.                             |
+| Extensions              |2a. Messaggio vuoto: messaggio non inviato <br> 3a. Connessione internet instabile: messaggio salvato in attesa di nuova connessione.                             |
+
+
+UC-07 → FR-11
+UC-07 → FR-10
+<br>
+
+| Use Case                | Visualizzare storico segnalazioni|
+|:------------------------|:----------------------------|
+| ID                      |UC-                        |
+| Scope                   |Participium                  |
+| Level                   |User goal                    |
+| Intention in Context    |Consultare i vari aggiornamenti di segnalazioni accettate o concluse.|
+| Primary actor           |Operatore comunale           |
+| Supporting actors       |                             |
+| Stakeholders' interests |Comune: visualizzazione pagina di dettaglio per ogni segnalazione che mostri foto, posizione, stato corrente e storico degli aggiornamenti [FR-07]                   |
+| Precondition            |                             |
+| Minimum guarantees      |Nessuna segnalazione viene modificata    |
+| Success guarantees      |L’operatore visualizza l’elenco degli aggiornamenti delle segnalazioni.     |
+| Trigger                 |L'operatore clicca su una segnalazione |
+| Main success scenario   |<ol><li> Il sistema carica gli aggiornamenti della segnalazione </li></ol>                             |
+| Extensions              |1a. Nessuno storico disponibile: il sistema mostra errore <br> 1b. Errore caricamento storico: il sistema mostra errore |
+
+FR-07 (pagina storico)
+
+<br>
+
+| Use Case                | Ricerca segnalazioni|
+|:------------------------|:----------------------------|
+| ID                      |UC-                        |
+| Scope                   |Participium                  |
+| Level                   |User goal                    |
+| Intention in Context    |Possibilità di ricercare una segnalazione sulla mappa e in base a vari filtri|
+| Primary actor           |Operatore comunale           |
+| Supporting actors       |Servizio Mappe               |
+| Stakeholders' interests |Comune: visualizzazione di segnalazioni su mappa e per filtri.         |
+| Precondition            |                             |
+| Minimum guarantees      |L’operatore visualizza una lista |
+| Success guarantees      |L’operatore visualizza l’elenco delle segnalazioni di interesse|
+| Trigger                 |L'operatore clicca sulla barra di ricerca. |
+| Main success scenario   |<ol><li> Il sistema carica la lista di segnalazioni disponibili </li> <li> L'operatore inserisce i campi di ricerca e eventuali filtri</li> <li>il sistema mostra le segnalazioni corrispondenti</li> </ol>  |
+| Extensions              |1a. Errore caricamento mappa: rappresentazione su vista tabellare <br> 2b. Campo ricerca vuoto: il sistema mostra tutte le segnalazioni <br> 3a. Nessuna segnalazione disponibile per i filtri selezionato: l'operatore visualizza la mappa/lista vuota.   |
+
+FR-06 (filtri)
+FR-05 (visualizzazione)
+FR-04 (mappa OpenStreetMap)
+
 
 # 3) Traceability Table
 
 | UC ID | REQ ID |
 | :---- | :----- |
-| UC-XX | FR-XX  |
+| UC-01 | FR-05  |
+| UC-01 | FR-07  |
+| UC-02 | FR-09  |
+| UC-02 | FR-17  |
+| UC-02 | FR-10  |
+| UC-02 | FR-15  |
+| UC-03 | FR-09  |
+| UC-03 | FR-10  |
+| UC-04 | FR-09  |
+| UC-04 | FR-16  |
+| UC-04 | FR-10  |
+| UC-04 | FR-15  |
+| UC-05 | FR-09  |
+| UC-05 | FR-10  |
+| UC-06 | FR-09  |
+| UC-06 | FR-10  |
+| UC-06 | FR-15  |
+| UC-07 | FR-11  |
+| UC-07 | FR-10  |
+| UC-08 | FR-07  |
+| UC-09 | FR-06  |
+| UC-09 | FR-05  |
+| UC-09 | FR-04  |
