@@ -448,9 +448,34 @@ Il caso d'uso termina con successo.
   - 4b.2. Administrator enters a different name.
 - 
 
+| Use Case                | Ricezione notifiche |
+|:------------------------|:----------------------------|
+| ID                      |UC-15                        |
+| Scope                   |Participium                  |
+| Level                   |User goal                    |
+| Intention in Context    |Ricevere le notifiche per ogni cambiamento di stato su una segnalazione effettuata o scelta di seguire|
+| Primary actor           |Cittadino          |
+| Supporting actors       |Operatore Comunale                |
+| Stakeholders' interests |Cittadini: Conoscenza aggiornamenti sulle segnalazioni |
+| Precondition            |Sono presenti delle segnalazioni con aggiornamenti |
+| Minimum guarantees      |Nessuna segnalazione viene modificata     |
+| Success guarantees      |Il cittadino riceve le notifiche      |
+| Trigger                 |L'operatore comunale cambia di stato a una segnalazione |
+| Main success scenario   |<ol> <li> Il sistema identifica i cittadini interessati (segnalante e follower) e invia le notifiche in-app e/o email </li> <li> Il cittadino riceve la notifica e la apre </li> <li> Il sistema reindirizza il cittadino sulla pagina di dettaglio della segnalazione </li> </ol>                             |
+| Extensions              | 1a. Preferenze notifiche disattivate <br> 1a.1 Il sistema invia la notifica solo sui canali attivi <br> 1a.2 Il caso d’uso continua   |
+
+
+Requisiti:
+
+FR-10
+FR-13
+
+<br>
+
+
 | Use Case                | Visualizzare nuove segnalazioni|
 |:------------------------|:----------------------------|
-| ID                      |UC-                          |
+| ID                      |UC-16                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Consultare le segnalazioni inviate dai cittadini|
@@ -462,7 +487,7 @@ Il caso d'uso termina con successo.
 | Success guarantees      |L’operatore visualizza l’elenco delle segnalazioni                             |
 | Trigger                 |- |
 | Main success scenario   |<ol><li>L'operatore accede alla sezione "Nuove segnalazioni" </li> <li> Il sistema genera l’elenco delle nuove segnalazioni </li><li> L’operatore accede alla lista e seleziona una segnalazione</li><li>Il sistema mostra il dettaglio</li></ol>                             |
-| Extensions              | 2a. Errore nel caricamento dati <br> - 2a.1 il sistema mostra un messaggio di errore e consente di riprovare <br> 3a. Nessuna segnalazione disponibile <br> - 3a.1 l'operatore visualizza la lista vuota <br> - 3a.2 l'opeazione termina   |
+| Extensions              | 2a. Errore nel caricamento dati <br>  2a.1 il sistema mostra un messaggio di errore e consente di riprovare <br> <br> 3a. Nessuna segnalazione disponibile <br>  3a.1 l'operatore visualizza la lista vuota <br> 3a.2 l'opeazione termina   |
 
 Assolve:
 FR-05 (visualizzazione segnalazioni)
@@ -472,7 +497,7 @@ N.B. D'ora in avanti (sostituire con gli ID dei casi) si assume sempre la precon
 
 | Use Case                |Aggiornamento Stato          |
 |:------------------------|:----------------------------|
-| ID                      |                             |
+| ID                      |UC-17                        |
 | Scope                   |Participium                  |
 | Level                   |Summary                      |
 | Intention in Context    |Cambio stato di una segnalazione e conseguente invio ai cittadini interessati. |
@@ -484,14 +509,14 @@ N.B. D'ora in avanti (sostituire con gli ID dei casi) si assume sempre la precon
 | Success guarantees      |La segnalazione passa allo stato designato         |
 | Trigger                 | - |
 | Main success scenario   | <ol><li> L’operatore apre la segnalazione da aggiornare </li><li> Il sistema mostra dettagli e allegati </li><li> L’operatore seleziona il nuovo stato da assegnare </li> <li> Il sistema imposta il nuovo stato e notifica il cittadino e i follower </li>    |
-| Extensions              |3a. Stato uguale a quello corrente: il sistema notifica errore e annulla l'operazione senza apportare modifiche <br> 4a. Errore aggiornamento stato: operazione fallisce, stato non cambia|
+| Extensions              |3a. Stato uguale a quello corrente <br> 3a.1 il sistema notifica errore e annulla l'operazione senza apportare modifiche <br> <br> 4a. Errore aggiornamento stato <br> 4a.1 operazione fallisce, stato non cambia|
 
 FR-09 (gestione stati)
 FR-10 (notifiche)
 
 | Use Case                |Assegnazione segnalazione ad ufficio di competenza                              |
 |:------------------------|:----------------------------|
-| ID                      |                             |
+| ID                      |UC-18                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Cambio stato di una segnalazione in "Assigned"                 |
@@ -503,7 +528,7 @@ FR-10 (notifiche)
 | Success guarantees      |La segnalazione passa allo stato Assigned         |
 | Trigger                 |  -                           |
 | Main success scenario   | <ol><li> L’operatore apre la segnalazione </li><li> Il sistema mostra dettagli e allegati </li><li> L’operatore analizza il contenuto e decide l’uffico a cui assegnare la segnalazione </li> <li> Il sistema imposta il nuovo stato in "Assigned" e rende pubblica la segnalazione </li>    |
-| Extensions              | 3a. Informazioni insufficienti: l’operatore annulla l’operazione <br> 3b. Ufficio non selezionato: il sistema mostra errore e richiede una selezione valida <br> 4a. Assegnazione stato errato: il sistema notifica il fallimento e mantiene lo stato precedente|
+| Extensions              | 3a. Informazioni insufficienti <br> 3a.1 l’operatore annulla l’operazione <br> <br> 3b. Ufficio non selezionato <br> 3b.1 il sistema mostra errore e richiede una selezione valida <br>  <br> 4a. Assegnazione stato errato <br> 4a.1 il sistema notifica il fallimento e mantiene lo stato precedente|
 
 <br>
 
@@ -517,7 +542,7 @@ FR-15 (coda moderazione)
 
 | Use Case                |Rifiutare segnalazione       |
 |:------------------------|:----------------------------|
-| ID                      |                             |
+| ID                      |UC-19                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Impostare una segnalazione come "Rejected"   |
@@ -529,7 +554,7 @@ FR-15 (coda moderazione)
 | Success guarantees      |Segnalazione respinta con motivazione   |
 | Trigger                 | -                            |
 | Main success scenario   | <ol><li> L’operatore apre la segnalazione </li><li> Il sistema mostra dettagli e allegati </li><li> L’operatore seleziona "Rejected" e inserisce motivazione </li><li> Il sistema aggiorna stato </li>                           |
-| Extensions              | 3a. Motivazione mancante: il sistema segnala l'errore, notifica l'operatore e richiede di annullare l'operazione o inserire la motivazione. <br> 4a. Assegnazione stato errato: il sistema notifica il fallimento e mantiene lo stato precedente |
+| Extensions              | 3a. Motivazione mancante <br> 3a.1 il sistema segnala l'errore, notifica l'operatore e richiede di annullare l'operazione o inserire la motivazione. <br> <br> 4a. Assegnazione stato errato <br> 4a.1 il sistema notifica il fallimento e mantiene lo stato precedente |
 
 FR-09 (stato)
 FR-16 (motivazione obbligatoria)
@@ -540,7 +565,7 @@ FR-15 (moderazione)
 
 | Use Case                | Concludere segnalazione     |
 |:------------------------|:----------------------------|
-| ID                      |                             |
+| ID                      |UC-20                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Concludere una segnalazione risolta correttamente |
@@ -552,7 +577,7 @@ FR-15 (moderazione)
 | Success guarantees      |Segnalazione passa a stato "Resolved" |
 | Trigger                 | -                           |
 | Main success scenario   | <ol><li> L’operatore apre la segnalazione </li><li> Il sistema mostra dettagli e allegati </li><li> L’operatore seleziona "Resolved" e conferma l'operazione </li><li> Il sistema aggiorna stato. </li>        |
-| Extensions              |3a. Segnalazione non ancora in lavorazione: il sistema impedisce la chiusura  <br> 4a. Assegnazione stato errato: il sistema notifica il fallimento e mantiene lo stato precedente  |
+| Extensions              | 3a. Segnalazione non ancora in lavorazione <br> 3a.1 il sistema impedisce la chiusura <br> <br> 4a. Assegnazione stato errato <br> 4a.1 il sistema notifica il fallimento e mantiene lo stato precedente  |
 
 
 
@@ -563,7 +588,7 @@ FR-10 (notifiche)
 
 | Use Case                |Sospedere segnalazione  |
 |:------------------------|:----------------------------|
-| ID                      |                             |
+| ID                      |UC-21                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |La segnalazione passa allo stato Sospesa fino a ulteriori sviluppi |
@@ -575,7 +600,7 @@ FR-10 (notifiche)
 | Success guarantees      |Cambiamento stato            |
 | Trigger                 |-                            |
 | Main success scenario   |<ol><li> L’operatore apre la segnalazione </li><li> Il sistema mostra dettagli e allegati </li><li> L’operatore seleziona "Suspended" </li><li> Il sistema aggiorna lo stato      |
-| Extensions              |4a. Assegnazione stato errato: il sistema notifica il fallimento e mantiene lo stato precedente|
+| Extensions              |4a. Assegnazione stato errato <br> 4a.1 il sistema notifica il fallimento e mantiene lo stato precedente|
 
 
 FR-09 (stato Suspended)
@@ -586,7 +611,7 @@ FR-15 (moderazione / revisione)
 
 | Use Case                |Messaggiare con il cittadino |
 |:------------------------|:----------------------------|
-| ID                      |                             |
+| ID                      |UC-22                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Comunicare con il cittadino per chiarimenti o aggiornamenti |
@@ -597,32 +622,18 @@ FR-15 (moderazione / revisione)
 | Minimum guarantees      |La segnalazione non viene modificata            |
 | Success guarantees      |Messaggio inviato |
 | Trigger                 | -                           |
-| Main success scenario   |<ol><li> L’operatore seleziona una segnalazione e apre e legge la chat con il cittadino. L’operatore Scrive messaggio e invia </li><li> Il sistema notifica il cittadino.                             |
-| Extensions              |2a. Messaggio vuoto: messaggio non inviato  |
-
-1. L'operatore richiede di visualizzare una segnalazione.
-2. Il sistema mostra le informazioni relative alla segnalazione.
-3. L'operatore richiede di contattare il cittadino che ha effettuato la segnalazione.
-4. Il sistema apre la chat con il cittadino.
-5. L'operatore inserisce il contenuto del messaggio e ne richiede l'invio.
-6. Il sistema convalida il contenuto del messaggio e invia una notifica al cittadino.
-
-Il caso d'uso termina con successo.
-
-**Extensions**
-
-- 6a. Contenuto del messaggio vuoto:
-  - 6a.1. Il sistema visualizza un messaggio di errore e chiede all'operatore di inserire il contenuto.
-  - 6a.2. Il caso d'uso riprende dal punto 5.
+| Main success scenario   |<ol><li> L'operatore richiede di visualizzare una segnalazione. </li><li> Il sistema mostra le informazioni relative alla segnalazione </li><li> L'operatore richiede di contattare il cittadino che ha effettuato la segnalazione </li><li> Il sistema apre la chat con il cittadino</li><li>L'operatore inserisce il contenuto del messaggio e ne richiede l'invio</li><li>Il sistema convalida il contenuto del messaggio e invia una notifica al cittadino. </li>     |
+| Extensions              |6a. Contenuto del messaggio vuoto <br> 6a.1. Il sistema visualizza un messaggio di errore e chiede all'operatore di inserire il contenuto. <br> 6a.2. Il caso d'uso riprende dal punto 5 |
 
 
-UC-07 → FR-11
-UC-07 → FR-10
+
+UC-07 - FR-11
+UC-07 - FR-10
 <br>
 
 | Use Case                | Visualizzare storico segnalazioni|
 |:------------------------|:----------------------------|
-| ID                      |UC-                        |
+| ID                      |UC-23                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Consultare i vari dettagli e aggiornamenti (storico) di segnalazioni |
@@ -634,7 +645,7 @@ UC-07 → FR-10
 | Success guarantees      |L’operatore visualizza l’elenco degli aggiornamenti delle segnalazioni.     |
 | Trigger                 |- |
 | Main success scenario   |<ol><li> Il sistema carica gli aggiornamenti della segnalazione </li></ol>                             |
-| Extensions              |1a. Nessuno storico disponibile: il sistema mostra errore <br> 1b. Errore caricamento storico: il sistema mostra errore |
+| Extensions              |1a. Nessuno storico disponibile <br> 1a.1 il sistema mostra errore <br> <br> 1b. Errore caricamento storico <br> 1b.1 il sistema mostra errore |
 
 FR-07 (pagina storico)
 
@@ -642,7 +653,7 @@ FR-07 (pagina storico)
 
 | Use Case                | Ricerca segnalazioni|
 |:------------------------|:----------------------------|
-| ID                      |UC-                        |
+| ID                      |UC-24                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Possibilità di ricercare una segnalazione in base a vari filtri|
@@ -654,7 +665,7 @@ FR-07 (pagina storico)
 | Success guarantees      |L’operatore visualizza l’elenco delle segnalazioni di interesse|
 | Trigger                 |- |
 | Main success scenario   |<ol><li>L'operatore clicca sulla barra di ricerca.</li> <li> Il sistema carica la lista di segnalazioni disponibili </li> <li> L'operatore inserisce i campi di ricerca e eventuali filtri</li> <li>il sistema mostra le segnalazioni corrispondenti</li> </ol>  |
-| Extensions              |1a. Errore caricamento mappa: rappresentazione su vista tabellare <br> 2a. Campo ricerca vuoto: il sistema mostra tutte le segnalazioni <br> 3a. Nessuna segnalazione disponibile per i filtri selezionato: l'operatore visualizza la mappa/lista vuota.   |
+| Extensions              |1a. Errore caricamento mappa <br> 1a.1 rappresentazione su vista tabellare <br> <br> 2a. Campo ricerca vuoto <br> 2a.1 il sistema mostra tutte le segnalazioni <br> <br> 3a. Nessuna segnalazione disponibile per i filtri selezionato <br> 3a.1 l'operatore visualizza la mappa/lista vuota.   |
 
 FR-06 (filtri)
 FR-05 (visualizzazione)
@@ -663,28 +674,31 @@ FR-04 (mappa OpenStreetMap)
 
 # 3) Traceability Table
 
+Requistit operatore comunale
 | UC ID | REQ ID |
 | :---- | :----- |
-| UC-01 | FR-05  |
-| UC-01 | FR-07  |
-| UC-02 | FR-09  |
-| UC-02 | FR-10  |
-| UC-03 | FR-09  |
-| UC-03 | FR-17  |
-| UC-03 | FR-10  |
-| UC-03 | FR-15  |
-| UC-04 | FR-09  |
-| UC-04 | FR-16  |
-| UC-04 | FR-10  |
-| UC-04 | FR-15  |
-| UC-05 | FR-09  |
-| UC-05 | FR-10  |
-| UC-06 | FR-09  |
-| UC-06 | FR-10  |
-| UC-06 | FR-15  |
-| UC-07 | FR-11  |
-| UC-07 | FR-10  |
-| UC-08 | FR-07  |
-| UC-09 | FR-06  |
-| UC-09 | FR-05  |
-| UC-09 | FR-04  |
+| UC-15 | FR-10  |
+| UC-15 | FR-13  |
+| UC-16 | FR-05  |
+| UC-16 | FR-07  |
+| UC-17 | FR-09  |
+| UC-17 | FR-10  |
+| UC-18 | FR-09  |
+| UC-18 | FR-17  |
+| UC-18 | FR-10  |
+| UC-18 | FR-15  |
+| UC-19 | FR-09  |
+| UC-19 | FR-16  |
+| UC-19 | FR-10  |
+| UC-19 | FR-15  |
+| UC-20 | FR-09  |
+| UC-20 | FR-10  |
+| UC-21 | FR-09  |
+| UC-21 | FR-10  |
+| UC-21 | FR-15  |
+| UC-22 | FR-11  |
+| UC-22 | FR-10  |
+| UC-23 | FR-07  |
+| UC-24 | FR-06  |
+| UC-24 | FR-05  |
+| UC-24 | FR-04  |
