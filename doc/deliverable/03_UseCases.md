@@ -517,7 +517,7 @@ Il caso d'uso termina con successo.
 
 | Use Case                | Ricezione notifiche |
 |:------------------------|:----------------------------|
-| ID                      |UC-15                        |
+| ID                      |UC-13                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Ricevere le notifiche per ogni cambiamento di stato su una segnalazione effettuata o scelta di seguire|
@@ -542,7 +542,7 @@ FR-13
 
 | Use Case                | Visualizzare nuove segnalazioni|
 |:------------------------|:----------------------------|
-| ID                      |UC-16                        |
+| ID                      |UC-14                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Consultare le segnalazioni inviate dai cittadini|
@@ -564,7 +564,7 @@ N.B. D'ora in avanti (sostituire con gli ID dei casi) si assume sempre la precon
 
 | Use Case                |Aggiornamento Stato          |
 |:------------------------|:----------------------------|
-| ID                      |UC-17                        |
+| ID                      |UC-15                        |
 | Scope                   |Participium                  |
 | Level                   |Summary                      |
 | Intention in Context    |Cambio stato di una segnalazione e conseguente invio ai cittadini interessati. |
@@ -583,7 +583,7 @@ FR-10 (notifiche)
 
 | Use Case                |Assegnazione segnalazione ad ufficio di competenza                              |
 |:------------------------|:----------------------------|
-| ID                      |UC-18                        |
+| ID                      |UC-16                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Cambio stato di una segnalazione in "Assigned"                 |
@@ -609,7 +609,7 @@ FR-15 (coda moderazione)
 
 | Use Case                |Rifiutare segnalazione       |
 |:------------------------|:----------------------------|
-| ID                      |UC-19                        |
+| ID                      |UC-17                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Impostare una segnalazione come "Rejected"   |
@@ -632,7 +632,7 @@ FR-15 (moderazione)
 
 | Use Case                | Concludere segnalazione     |
 |:------------------------|:----------------------------|
-| ID                      |UC-20                        |
+| ID                      |UC-18                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Concludere una segnalazione risolta correttamente |
@@ -655,7 +655,7 @@ FR-10 (notifiche)
 
 | Use Case                |Sospedere segnalazione  |
 |:------------------------|:----------------------------|
-| ID                      |UC-21                        |
+| ID                      |UC-19                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |La segnalazione passa allo stato Sospesa fino a ulteriori sviluppi |
@@ -678,7 +678,7 @@ FR-15 (moderazione / revisione)
 
 | Use Case                |Messaggiare con il cittadino |
 |:------------------------|:----------------------------|
-| ID                      |UC-22                        |
+| ID                      |UC-20                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Comunicare con il cittadino per chiarimenti o aggiornamenti |
@@ -700,7 +700,7 @@ UC-07 - FR-10
 
 | Use Case                | Visualizzare storico segnalazioni|
 |:------------------------|:----------------------------|
-| ID                      |UC-23                        |
+| ID                      |UC-21                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Consultare i vari dettagli e aggiornamenti (storico) di segnalazioni |
@@ -720,7 +720,7 @@ FR-07 (pagina storico)
 
 | Use Case                | Ricerca segnalazioni|
 |:------------------------|:----------------------------|
-| ID                      |UC-24                        |
+| ID                      |UC-22                        |
 | Scope                   |Participium                  |
 | Level                   |User goal                    |
 | Intention in Context    |Possibilità di ricercare una segnalazione in base a vari filtri|
@@ -732,7 +732,7 @@ FR-07 (pagina storico)
 | Success guarantees      |L’operatore visualizza l’elenco delle segnalazioni di interesse|
 | Trigger                 |- |
 | Main success scenario   |<ol><li>L'operatore clicca sulla barra di ricerca.</li> <li> Il sistema carica la lista di segnalazioni disponibili </li> <li> L'operatore inserisce i campi di ricerca e eventuali filtri</li> <li>il sistema mostra le segnalazioni corrispondenti</li> </ol>  |
-| Extensions              |1a. Errore caricamento mappa <br> 1a.1 rappresentazione su vista tabellare <br> <br> 2a. Campo ricerca vuoto <br> 2a.1 il sistema mostra tutte le segnalazioni <br> <br> 3a. Nessuna segnalazione disponibile per i filtri selezionato <br> 3a.1 l'operatore visualizza la mappa/lista vuota.   |
+| Extensions              | 2a. Campo ricerca vuoto <br> 2a.1 il sistema mostra tutte le segnalazioni <br> <br> 3a. Nessuna segnalazione disponibile per i filtri selezionato <br> 3a.1 l'operatore visualizza la mappa/lista vuota.   |
 
 FR-06 (filtri)
 FR-05 (visualizzazione)
@@ -744,28 +744,28 @@ FR-04 (mappa OpenStreetMap)
 Requistit operatore comunale
 | UC ID | REQ ID |
 | :---- | :----- |
+| UC-13 | FR-10  |
+| UC-13 | FR-13  |
+| UC-14 | FR-05  |
+| UC-14 | FR-07  |
+| UC-15 | FR-09  |
 | UC-15 | FR-10  |
-| UC-15 | FR-13  |
-| UC-16 | FR-05  |
-| UC-16 | FR-07  |
+| UC-16 | FR-09  |
+| UC-16 | FR-17  |
+| UC-16 | FR-10  |
+| UC-16 | FR-15  |
 | UC-17 | FR-09  |
+| UC-17 | FR-16  |
 | UC-17 | FR-10  |
+| UC-17 | FR-15  |
 | UC-18 | FR-09  |
-| UC-18 | FR-17  |
 | UC-18 | FR-10  |
-| UC-18 | FR-15  |
 | UC-19 | FR-09  |
-| UC-19 | FR-16  |
 | UC-19 | FR-10  |
 | UC-19 | FR-15  |
-| UC-20 | FR-09  |
+| UC-20 | FR-11  |
 | UC-20 | FR-10  |
-| UC-21 | FR-09  |
-| UC-21 | FR-10  |
-| UC-21 | FR-15  |
-| UC-22 | FR-11  |
-| UC-22 | FR-10  |
-| UC-23 | FR-07  |
-| UC-24 | FR-06  |
-| UC-24 | FR-05  |
-| UC-24 | FR-04  |
+| UC-21 | FR-07  |
+| UC-22 | FR-06  |
+| UC-22 | FR-05  |
+| UC-22 | FR-04  |
