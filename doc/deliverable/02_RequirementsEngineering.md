@@ -128,6 +128,7 @@ Dunque, l'associazione di una specifica Persona a una User Story non ne indica l
 | FR-06 | Il sistema deve permettere a un cittadino registrato di allegare fino a un massimo di 3 fotografie per ogni singola segnalazione inviata. | Alta | US-02 | Rispetta il vincolo di progetto sugli allegati ???? |
 | FR-07 | Il sistema deve integrare le mappe di OpenStreetMap per consentire a la geolocalizzazione del problema, la cui posizione deve essere memorizzata in termin i di coordinate di latitudine e longitudine, tramite selezione sulla mappa. | Alta | US-02| Supporta l'interfaccia IF-05. ???? |
 | FR-08 | Il sistema deve permettere a un cittadino registrato di contrassegnare una segnalazione come anonima, nascondendo l'identità nelle viste pubbliche. | Alta | US-06 | L'identità resta visibile solo agli uffici competenti. ???? |
+QUA SEI ARRIVATA
 | FR-09 | Il sistema deve mostrare le segnalazioni approvate sia su una mappa interattiva che in una visualizzazione tabellare strutturata. | Alta | US-03, US-04 | Accessibile sia a cittadini che visitatori (IF-04). |
 | **FR-06** | Il sistema deve fornire filtri di ricerca per categoria, stato della segnalazione e intervallo temporale di inserimento. | Alta | US-04 | Essenziale per la navigazione di grandi volumi di dati. |
 | **FR-07** | Il sistema deve fornire una pagina di dettaglio per ogni segnalazione che mostri foto, posizione, stato corrente e storico degli aggiornamenti. | Alta | US-02, US-05 | Punto di riferimento informativo per tutti gli stakeholder. |
