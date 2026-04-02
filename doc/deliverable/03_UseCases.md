@@ -3,7 +3,7 @@
 
 Attach your use case diagram as an image under `../data/img/` and link it here:
 
-- `![](../data/img/use-case-diagram.png)`
+![UCD Visitatore](../../data/img/UseCaseDiagram_Visitatori.svg)
 
 Also, make sure to include the JSON source file downloaded from the UML Modeler used to draw the diagram in the `../data/` folder.
 
@@ -231,4 +231,11 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 
 | UC ID | REQ ID |
 | :---- | :----- |
-| UC-XX | FR-XX  |
+| UC-01 | FR-04  |
+| UC-01 | FR-05  |
+| UC-02 | FR-05  |
+| UC-02 | FR-06  |
+| UC-02 | FR-07  |
+| UC-03 | FR-12  |
+| UC-04 | FR-01  |
+| UC-05 | FR-XX  |
