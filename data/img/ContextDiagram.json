@@ -1,0 +1,330 @@
+{
+  "version": "3.0.0",
+  "type": "UseCaseDiagram",
+  "size": {
+    "width": 1060,
+    "height": 660
+  },
+  "interactive": {
+    "elements": {},
+    "relationships": {}
+  },
+  "elements": {
+    "58a1a85d-0dfe-4a14-8565-24ac0a29b230": {
+      "id": "58a1a85d-0dfe-4a14-8565-24ac0a29b230",
+      "name": "Cittadino registrato",
+      "type": "UseCaseActor",
+      "owner": null,
+      "bounds": {
+        "x": -340,
+        "y": -310,
+        "width": 80,
+        "height": 140
+      }
+    },
+    "d8c7600d-ef27-4506-98e7-c0fd3a9b3d50": {
+      "id": "d8c7600d-ef27-4506-98e7-c0fd3a9b3d50",
+      "name": "Visitatore",
+      "type": "UseCaseActor",
+      "owner": null,
+      "bounds": {
+        "x": -510,
+        "y": -140,
+        "width": 80,
+        "height": 140
+      }
+    },
+    "444cfbba-f8d9-476f-9fa2-fc28ed2e5d66": {
+      "id": "444cfbba-f8d9-476f-9fa2-fc28ed2e5d66",
+      "name": "Personale Comunale",
+      "type": "UseCaseActor",
+      "owner": null,
+      "bounds": {
+        "x": -510,
+        "y": 70,
+        "width": 80,
+        "height": 140
+      }
+    },
+    "e9cc2e50-fb53-4ded-a255-f43886a8aaf3": {
+      "id": "e9cc2e50-fb53-4ded-a255-f43886a8aaf3",
+      "name": "Amministratore di Sistema",
+      "type": "UseCaseActor",
+      "owner": null,
+      "bounds": {
+        "x": -340,
+        "y": 160,
+        "width": 80,
+        "height": 140
+      }
+    },
+    "d7beb874-b396-4dea-a6f1-28aec1713a94": {
+      "id": "d7beb874-b396-4dea-a6f1-28aec1713a94",
+      "name": "Participium",
+      "type": "UseCase",
+      "owner": null,
+      "bounds": {
+        "x": -260,
+        "y": -60,
+        "width": 160,
+        "height": 100
+      }
+    },
+    "8066235f-50f4-49ef-976d-4cf9d6d8e587": {
+      "id": "8066235f-50f4-49ef-976d-4cf9d6d8e587",
+      "name": "Servizio mappe (OpenStreetMap)",
+      "type": "UseCaseExternalSystem",
+      "owner": null,
+      "bounds": {
+        "x": 0,
+        "y": -250,
+        "width": 270,
+        "height": 100
+      }
+    },
+    "ec12eb91-7da0-441c-b4c1-119b8eaf0dfc": {
+      "id": "ec12eb91-7da0-441c-b4c1-119b8eaf0dfc",
+      "name": "Servizio di consegna via E-mail",
+      "type": "UseCaseExternalSystem",
+      "owner": null,
+      "bounds": {
+        "x": 70,
+        "y": -60,
+        "width": 260,
+        "height": 100
+      }
+    },
+    "2289793e-ad7a-4892-986b-9feecb55ab98": {
+      "id": "2289793e-ad7a-4892-986b-9feecb55ab98",
+      "name": "Servizio Archiviazione Cloud",
+      "type": "UseCaseExternalSystem",
+      "owner": null,
+      "bounds": {
+        "x": 0,
+        "y": 150,
+        "width": 240,
+        "height": 100
+      }
+    }
+  },
+  "relationships": {
+    "b1f77856-d224-4586-9096-15d868802ef6": {
+      "id": "b1f77856-d224-4586-9096-15d868802ef6",
+      "name": "",
+      "type": "UseCaseAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -300,
+        "y": -170,
+        "width": 120,
+        "height": 110
+      },
+      "path": [
+        {
+          "x": 120,
+          "y": 110
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Up",
+        "element": "d7beb874-b396-4dea-a6f1-28aec1713a94"
+      },
+      "target": {
+        "direction": "Down",
+        "element": "58a1a85d-0dfe-4a14-8565-24ac0a29b230"
+      },
+      "isManuallyLayouted": false
+    },
+    "d596bc42-dbb9-40ce-bc80-df473078cb2e": {
+      "id": "d596bc42-dbb9-40ce-bc80-df473078cb2e",
+      "name": "",
+      "type": "UseCaseAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -260,
+        "y": 40,
+        "width": 80,
+        "height": 190
+      },
+      "path": [
+        {
+          "x": 0,
+          "y": 190
+        },
+        {
+          "x": 80,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Right",
+        "element": "e9cc2e50-fb53-4ded-a255-f43886a8aaf3"
+      },
+      "target": {
+        "direction": "Down",
+        "element": "d7beb874-b396-4dea-a6f1-28aec1713a94"
+      },
+      "isManuallyLayouted": false
+    },
+    "a00ecaa1-4a01-469c-9f2b-e9caba62d644": {
+      "id": "a00ecaa1-4a01-469c-9f2b-e9caba62d644",
+      "name": "",
+      "type": "UseCaseAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -430,
+        "y": -70,
+        "width": 170,
+        "height": 60
+      },
+      "path": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 170,
+          "y": 60
+        }
+      ],
+      "source": {
+        "direction": "Right",
+        "element": "d8c7600d-ef27-4506-98e7-c0fd3a9b3d50"
+      },
+      "target": {
+        "direction": "Left",
+        "element": "d7beb874-b396-4dea-a6f1-28aec1713a94"
+      },
+      "isManuallyLayouted": false
+    },
+    "7a91bd68-1135-4a4c-833b-fdd097c62b41": {
+      "id": "7a91bd68-1135-4a4c-833b-fdd097c62b41",
+      "name": "",
+      "type": "UseCaseAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -430,
+        "y": -10,
+        "width": 170,
+        "height": 150
+      },
+      "path": [
+        {
+          "x": 0,
+          "y": 150
+        },
+        {
+          "x": 170,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Right",
+        "element": "444cfbba-f8d9-476f-9fa2-fc28ed2e5d66"
+      },
+      "target": {
+        "direction": "Left",
+        "element": "d7beb874-b396-4dea-a6f1-28aec1713a94"
+      },
+      "isManuallyLayouted": false
+    },
+    "fb8cec7e-1fd7-4b1c-b561-da6b0fa14f72": {
+      "id": "fb8cec7e-1fd7-4b1c-b561-da6b0fa14f72",
+      "name": "",
+      "type": "UseCaseAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -180,
+        "y": -150,
+        "width": 315,
+        "height": 90
+      },
+      "path": [
+        {
+          "x": 315,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 90
+        }
+      ],
+      "source": {
+        "direction": "Down",
+        "element": "8066235f-50f4-49ef-976d-4cf9d6d8e587"
+      },
+      "target": {
+        "direction": "Up",
+        "element": "d7beb874-b396-4dea-a6f1-28aec1713a94"
+      },
+      "isManuallyLayouted": false
+    },
+    "3ad721a0-8c42-46b2-a518-a8b81f30c602": {
+      "id": "3ad721a0-8c42-46b2-a518-a8b81f30c602",
+      "name": "",
+      "type": "UseCaseAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -180,
+        "y": 40,
+        "width": 300,
+        "height": 110
+      },
+      "path": [
+        {
+          "x": 300,
+          "y": 110
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Up",
+        "element": "2289793e-ad7a-4892-986b-9feecb55ab98"
+      },
+      "target": {
+        "direction": "Down",
+        "element": "d7beb874-b396-4dea-a6f1-28aec1713a94"
+      },
+      "isManuallyLayouted": false
+    },
+    "3f493f1e-4644-4d60-b9fd-7bcbcecfd7eb": {
+      "id": "3f493f1e-4644-4d60-b9fd-7bcbcecfd7eb",
+      "name": "",
+      "type": "UseCaseAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -100,
+        "y": -10,
+        "width": 170,
+        "height": 1
+      },
+      "path": [
+        {
+          "x": 170,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Left",
+        "element": "ec12eb91-7da0-441c-b4c1-119b8eaf0dfc"
+      },
+      "target": {
+        "direction": "Right",
+        "element": "d7beb874-b396-4dea-a6f1-28aec1713a94"
+      },
+      "isManuallyLayouted": false
+    }
+  },
+  "assessments": {}
+}

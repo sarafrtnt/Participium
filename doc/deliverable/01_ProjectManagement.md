@@ -163,7 +163,7 @@ R15 Manuali e Chiusura                                                 ██
                                            █ = percorso critico   ░ = non critica
 ```
 ### Immagine diagramma di Gantt
-![immagine](../../data/img/gantt_defDef.png)
+![immagine](../../data/img/Gantt.png)
 ### Grafo delle dipendenze (percorso critico evidenziato)
 ```
 ┌─────── R5 [2w] █ ──────┐
