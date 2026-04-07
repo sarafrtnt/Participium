@@ -23,11 +23,10 @@
 | Main success scenario | 1. Il visitatore naviga nella pagina di registrazione.<br>2. Il sistema mostra il modulo di registrazione richiedendo username, nome, cognome e indirizzo email.<br>3. Il visitatore compila tutti i campi richiesti e invia il modulo.<br>4. Il sistema convalida i dati (univocità di username ed email, completezza dei campi), crea un account e invia un'email di verifica.<br>5. Il visitatore apre l'email di verifica e clicca sul link di conferma.<br>6. Il sistema attiva l'account e notifica all'utente che la registrazione è completa. <br><br> Il caso d'uso termina con successo. |
 | Extensions | 4a. Username già occupato:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. Il sistema informa il visitatore che lo username scelto non è disponibile.<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.2. Il caso d'uso riprende dal punto 3.<br>4b. Indirizzo email già registrato:<br>&nbsp;&nbsp;&nbsp;&nbsp;4b.1. Il sistema informa il visitatore che l'indirizzo email è già associato a un account esistente.<br>&nbsp;&nbsp;&nbsp;&nbsp;4b.2. Il caso d'uso riprende dal punto 3.<br>4c. Campo obbligatorio lasciato vuoto:<br>&nbsp;&nbsp;&nbsp;&nbsp;4c.1. Il sistema evidenzia i campi mancanti e chiede al visitatore di completarli.<br>&nbsp;&nbsp;&nbsp;&nbsp;4c.2. Il caso d'uso riprende dal punto 3.<br>6a. Link di verifica non cliccato entro la finestra temporale consentita:<br>&nbsp;&nbsp;&nbsp;&nbsp;6a.1. Il sistema disattiva l'account in sospeso.<br>&nbsp;&nbsp;&nbsp;&nbsp;6a.2. Il caso d'uso termina con un fallimento. |
 
----
 <br>
 <br>
 
-**Nota: Nel diagramma degli Use Case, il Visitatore è indicato come attore primario del Login (UC-02) in quanto rappresenta l'utente nel suo stato 'non autenticato'. Sebbene l'azione sia finalizzata a ottenere il ruolo di Cittadino (o Operatore/Admin), il sistema identifica il soggetto come Visitatore finché le credenziali non vengono convalidate. Pertanto, il Login funge da 'ponte' tecnologico: l'utente inizia la procedura come entità anonima e la conclude assumendo l'identità digitale registrata, sbloccando così le funzionalità riservate.**
+Nota: Nel diagramma degli Use Case, il Visitatore è indicato come attore primario del Login (UC-02) in quanto rappresenta l'utente nel suo stato 'non autenticato'. Sebbene l'azione sia finalizzata a ottenere il ruolo di Cittadino (o Operatore/Admin), il sistema identifica il soggetto come Visitatore finché le credenziali non vengono convalidate. Pertanto, il Login funge da 'ponte' tecnologico: l'utente inizia la procedura come entità anonima e la conclude assumendo l'identità digitale registrata, sbloccando così le funzionalità riservate.
 
 
 | Use Case                |    Login                                                  |
@@ -50,7 +49,7 @@
 <br>
 <br>
 
-**Nota: d'ora in avanti si assume che ogni Use Case avente per primary actor Cittadino Registrato, Operatore Comunale o Ammministratore, abbia come Precondition: utente loggato.**
+Nota: d'ora in avanti si assume che ogni Use Case avente per primary actor Cittadino Registrato, Operatore Comunale o Ammministratore, abbia come Precondition: utente loggato.
 
 | Use Case                |   Gestione Preferenze                                                  |
 |:------------------------|:----------------------------|
@@ -68,7 +67,6 @@
 | Main Success Scenario | 1. Il cittadino naviga alla propria pagina personale.<br>2. Il sistema mostra le informazioni del cittadino.<br>3. Il cittadino cambia le preferenze di notifica (attiva/disattiva email).<br>4. Il sistema salva le preferenze e chiede se aggiornare l'immagine del profilo.<br>5. Il cittadino carica una nuova immagine.<br>6. Il sistema invia l'immagine al Cloud Storage, convalida il caricamento e aggiorna il profilo.<br><br>Il caso d'uso termina con successo. |
 | Extensions | 5a. Immagine del profilo non caricata:<br>&nbsp;&nbsp;&nbsp;&nbsp;5a.1. Il cittadino sceglie di non caricare una nuova immagine del profilo.<br>&nbsp;&nbsp;&nbsp;&nbsp;5a.2. Il caso d'uso termina con successo.<br>6a. Formato immagine errato:<br>&nbsp;&nbsp;&nbsp;&nbsp;6a.1. Il sistema informa il cittadino che l'immagine caricata è in un formato non valido.<br>&nbsp;&nbsp;&nbsp;&nbsp;6a.2. Il caso d'uso riprende dal punto 5.<br>6b. Errore di comunicazione con il Cloud Storage:<br>&nbsp;&nbsp;&nbsp;&nbsp;6b.1. Il sistema informa l'utente che non è stato possibile salvare l'immagine per un errore tecnico del fornitore di archiviazione.<br>&nbsp;&nbsp;&nbsp;&nbsp;6b.2. Il caso d'uso termina con un fallimento. |
 
----
 <br>
 <br>
 
@@ -88,7 +86,6 @@
 | Main Success Scenario | 1. Il cittadino naviga alla pagina di invio segnalazione.<br>2. Il sistema invia una richiesta ad OpenStreetMap per la mappa interattiva della città di Torino.<br>3. OpenStreetMap risponde alla richiesta inviando le informazioni della mappa.<br>4. Il sistema mostra la mappa interattiva.<br>5. Il cittadino seleziona la posizione corrispondente alla locazione del problema sulla mappa.<br>6. Il sistema registra le coordinate geografiche (latitudine e longitudine).<br>7. Il cittadino inserisce titolo, descrizione testuale e seleziona una categoria dalla lista predefinita.<br>8. Il sistema convalida le info e chiede al cittadino di allegare almeno una foto.<br>9. Il cittadino allega una o più foto  (fino a tre).<br>10. Il sistema carica le foto sul Cloud Storage ,convalida l'avvenuto salvataggio e chiede al cittadino se vuole contrassegnare la segnalazione come anonima.<br>11. Il cittadino sceglie l'anonimato e invia.<br>12. Il sistema crea una nuova segnalazione in stato "Pending Approval" e mostra la conferma al cittadino.<br><br>Il caso d'uso termina con successo.
 | Extensions | 6a. Titolo o descrizione lasciati vuoti:<br>&nbsp;&nbsp;&nbsp;&nbsp;6a.1. Il sistema evidenzia i campi vuoti e chiede al cittadino di completarli.<br>&nbsp;&nbsp;&nbsp;&nbsp;6a.2. Il caso d'uso riprende dal punto 5.<br>8a. Più di tre foto allegate:<br>&nbsp;&nbsp;&nbsp;&nbsp;8a.1. Il sistema informa il cittadino che è consentito un massimo di tre foto.<br>&nbsp;&nbsp;&nbsp;&nbsp;8a.2. Il caso d'uso riprende dal punto 7.<br>8b. Almeno una foto allegata non è valida:<br>&nbsp;&nbsp;&nbsp;&nbsp;8b.1. Il sistema informa il cittadino che almeno una delle foto caricate è in un formato non valido e chiede di caricare file nei formati supportati.<br>&nbsp;&nbsp;&nbsp;&nbsp;8b.2. Il caso d'uso riprende dal punto 7.<br>10a. Errore caricamento Cloud Storage:<br>&nbsp;&nbsp;&nbsp;&nbsp;10a.1. Il sistema informa che il caricamento delle foto è fallito a causa di un errore del servizio esterno.<br>&nbsp;&nbsp;&nbsp;&nbsp;10a.2. Il caso d'uso riprende dal punto 9. |
 
----
 <br>
 <br>
 
@@ -108,7 +105,6 @@
 | Main Success Scenario | 1. Il visitatore chiede di vedere le segnalazioni sulla mappa.<br>2. Il sistema richiede la mappa a OpenStreetMap.<br>3. OpenStreetMap invia i dati della mappa.<br>4. Il sistema visualizza la mappa di Torino con i marcatori geolocalizzati delle segnalazioni. |
 | Extensions | 3a. OpenStreetMap risponde con un errore:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il sistema informa il visitatore che il servizio mappe non è al momento disponibile.<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.2. Il caso d'uso termina con un fallimento. |
 
----
 <br>
 <br>
 
@@ -128,7 +124,6 @@
 | Main Success Scenario | 1. Il visitatore chiede di vedere la tabella pubblica delle segnalazioni.<br>2. Il sistema mostra l'elenco ordinato per data decrescente.<br>3. Il visitatore applica uno o più filtri (categoria, stato, e/o periodo di tempo).<br>4. Il sistema aggiorna la lista mostrando solo i risultati corrispondenti ai criteri dri ricerca scelti.
 | Extensions | 3a. Il visitatore non seleziona alcuna opzione di filtraggio:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il caso d'uso termina con successo.<br>3b. Il visitatore chiede di scaricare l'elenco delle segnalazioni:<br>&nbsp;&nbsp;&nbsp;&nbsp;3b.1. Si avvia il caso d'uso **UC-07** (Esporta CSV).<br>4a. Nessuna segnalazione corrisponde ai filtri selezionati:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. Il sistema visualizza un elenco vuoto e informa il visitatore che nessuna segnalazione corrisponde ai criteri.<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.2. Il caso d'uso riprende dal punto 3.<br>4b. Il visitatore chiede di scaricare l'elenco:<br>&nbsp;&nbsp;&nbsp;&nbsp;4b.1. Si avvia il caso d'uso **UC-07** (Esporta CSV). |
 
---- 
 <br>
 <br>
 
@@ -148,7 +143,6 @@
 | Main Success Scenario| 1. Il visitatore sceglie di scaricare il file CSV della tabella corrente delle segnalazioni.<br>2. Il sistema genera e scarica il file CSV. |
 | Extensions | 2a. Il download del file fallisce:<br>&nbsp;&nbsp;&nbsp;&nbsp;2a.1. Il sistema informa il visitatore che si è verificato un errore durante la generazione o il download del file.<br>&nbsp;&nbsp;&nbsp;&nbsp;2a.2. Il caso d'uso termina con un fallimento. |
 
----
 <br>
 <br>
 
@@ -168,7 +162,6 @@
 | Main Success Scenario | 1. Il visitatore seleziona una segnalazione dalla mappa o dalla tabella.<br>2. Il sistema chiede conferma per visualizzare i dettagli.<br>3. Il visitatore conferma.<br>4. Il sistema mostra la pagina di dettaglio completa.<br><br>Il caso d'uso termina con successo.|
 | Extensions | 3a. Il visitatore annulla l'operazione:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il sistema riporta l'interfaccia alla visualizzazione precedente (mappa o tabella).<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.2. Il caso d'uso termina con un fallimento. |
 
----
 <br>
 <br>
 
@@ -188,7 +181,6 @@
 | Main Success Scenario | <br>1. Il cittadino chiede di seguire gli aggiornamenti della segnalazione attualmente visualizzata.<br>2. Il sistema mostra un messaggio di conferma e attiva le notifiche in piattaforma per l'utente.<br><br>Il caso d'uso termina con successo.
 | Extensions |1a. Il visitatore annulla l'operazione:<br>&nbsp;&nbsp;&nbsp;&nbsp;1a.1. Il sistema chiude la finestra di conferma senza apportare modifiche.<br>&nbsp;&nbsp;&nbsp;&nbsp;1a.2. Il caso d'uso termina con un fallimento.<br>2a. Invio email opzionale fallito:<br>&nbsp;&nbsp;&nbsp;&nbsp;2a.1. Il sistema garantisce comunque la notifica in piattaforma ma segnala un errore nell'invio della mail di cortesia.<br>&nbsp;&nbsp;&nbsp;&nbsp;2a.2. Il caso d'uso termina con successo.
 
----
 <br>
 <br>
 
@@ -208,7 +200,6 @@
 | Main Success Scenario |   1. Il Cittadino riceve la notifica (in-app o via e-mail) generata dall'esecuzione di UC-16 e la seleziona per visualizzarne i dettagli.<br>2. Il Sistema identifica la segnalazione correlata e recupera i dati aggiornati dal database.<br>3. Il sistema reindirizza l'utente alla pagina di dettaglio della segnalazione (UC-08).<br>4. Il Cittadino consulta lo stato corrente e lo storico degli interventi effettuati.<br>5. Il Sistema segna la notifica come "letta" nel profilo dell'utente.<br></br>Il caso d'uso termina con successo. |
 | Extensions |   1a. Il Cittadino accede tramite un link e-mail non più valido:<br>&nbsp;&nbsp;&nbsp;&nbsp;1a.1. Il sistema rileva l'invalidità del token e mostra un messaggio di errore.<br>&nbsp;&nbsp;&nbsp;&nbsp;1a.2. Il caso d'uso termina con un fallimento.<br>2a. La segnalazione è stata oscurata o rimossa:<br>&nbsp;&nbsp;&nbsp;&nbsp;2a.1. Il sistema informa il cittadino che il contenuto non è più disponibile.<br>&nbsp;&nbsp;&nbsp;&nbsp;2a.2. Il caso d'uso termina con un fallimento. |
 
----
 <br>
 <br>
 
@@ -228,7 +219,6 @@
 | Main Success Scenario | 1. Il sistema crea una notifica in piattaforma con il messaggio inviato dall'operatore comunale.<br>2. Il cittadino apre la notifica.<br>3. Il sistema mostra l'interfaccia di chat.<br>4. Il cittadino inserisce la risposta e invia.<br>5. Il sistema registra la risposta e notifica l'operatore.
 | Extensions | 5a. Risposta vuota:<br>&nbsp;&nbsp;&nbsp;&nbsp;5a.1. Il sistema mostra un messaggio di errore e chiede al cittadino di inserire il contenuto.<br>&nbsp;&nbsp;&nbsp;&nbsp;5a.2. Il caso d'uso riprende dal punto 4. |
   
----
 <br>
 <br>
 
@@ -248,7 +238,6 @@
 | Main Success Scenario | 1. Il visitatore chiede di vedere le statistiche pubbliche.<br>2. Il sistema recupera i dati e mostra opzioni di filtro/aggregazione.<br>3. Il visitatore filtra per categoria o aggrega per periodo temporale.<br>4. Il sistema mostra le statistiche filtrate e aggregate.
 | Extensions |3a. Nessuna opzione di filtraggio o aggregazione selezionata:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il caso d'uso termina con successo.<br>4a. Nessuna statistica disponibile per l'opzione di filtraggio selezionata:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. Il sistema visualizza un messaggio indicando che non sono disponibili statistiche e chiede al visitatore di scegliere un'altra opzione.<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.2. Il caso d'uso riprende dal punto 3. |
 
----
 <br>
 <br>
 
@@ -268,7 +257,7 @@
 | Main success scenario   |   1. Il Cittadino seleziona l'opzione "Elimina Account" nelle impostazioni del profilo.<br>2. Il Sistema genera un messaggio di avviso sull'irreversibilità dell'operazione e richiede una conferma esplicita.<br>3. Il Cittadino conferma la volontà di procedere con l'eliminazione.<br>4. Il Sistema convalida la richiesta ed elimina le informazioni identificative dell'utente dal database.<br>5. Il Sistema invalida la sessione di accesso corrente.<br>6. Il Sistema reindirizza l'utente alla homepage pubblica mostrando un messaggio di conferma dell'avvenuta cancellazione.   |
 | Extensions              |   3a. Il cittadino annulla l'operazione:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il sistema chiude la finestra di avviso senza apportare modifiche.<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.2. Il caso d'uso termina con un fallimento.<br>4a. Errore tecnico durante la cancellazione dal database:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. Il sistema interrompe la procedura e informa l'utente che l'operazione non è andata a buon fine.<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.2. Il caso d'uso termina con un fallimento.  |
 
----
+
 <br>
 <br>
 
@@ -288,7 +277,6 @@
 | Main success scenario   |   1. L'operatore accede alla sezione "Nuove segnalazioni"<br>2. Il sistema genera l’elenco delle nuove segnalazioni.<br>3. L’operatore accede alla lista e seleziona una segnalazione.<br>4. Il sistema mostra il dettaglio.                            |
 | Extensions              |   2a. Errore nel caricamento dati:<br>&nbsp;&nbsp;&nbsp;&nbsp;2a.1. Il sistema mostra un messaggio di errore e consente di riprovare.<br>3a. Nessuna segnalazione disponibile:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. L'operatore visualizza la lista vuota.<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.2 L'operazione termina.   |
 
----
 <br>
 <br>
 
@@ -309,7 +297,6 @@
 | Main success scenario   |   1. L'operatore chiede di aggiornare lo stato di una segnalazione.<br>2. Il sistema mostra i dettagli e le opzioni di stato disponibili.<br>3. L'operatore seleziona il nuovo stato (es. "In Progress", "Resolved").<br>4. Il sistema valida la transizione di stato.<br>5. L'operatore conferma la modifica.<br>6. Il sistema aggiorna lo stato nel database, registra il timestamp dell'operazione e avvia UC-16.<br>7. Il sistema conferma l'avvenuto aggiornamento all'operatore.<br></br>Il caso d'uso termina con successo. |
 | Extensions              |  3a. Stato selezionato uguale a quello corrente:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il sistema mostra un errore e il caso d'uso riprende dal punto 2.<br>5a. L'operatore annulla l'operazione:<br>&nbsp;&nbsp;&nbsp;&nbsp;5a.1. Il sistema non apporta modifiche, il caso d'uso termina con un fallimento. |
 
----
 <br>
 <br>
 
@@ -329,7 +316,6 @@
 | Main success scenario   |   1. Il sistema individua i cittadini interessati (segnalante e followers).<br>2. Il servizio di notifica interno genera e pubblica la notifica sulla piattaforma Participium.<br>3. Il sistema verifica le preferenze degli utenti (UC-03) e richiede al Servizio E-mail l'invio dell'avviso esterno.<br>4. Il Servizio E-mail consegna le comunicazioni ai destinatari.<br>5. Il sistema registra l'esito dell'invio nello storico della segnalazione.<br></br>Il caso d'uso termina con successo. |
 | Extensions              |  3a. Preferenze notifiche email disattivate:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il sistema salta l'interazione con il Servizio E-mail. Il caso d'uso termina con successo.<br>4a. Il Servizio E-mail non risponde:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. Il sistema registra l'errore tecnico; la notifica interna resta comunque disponibile. |
 
----
 <br>
 <br>
 
@@ -349,7 +335,7 @@
 | Main success scenario   |   1. L’operatore apre la segnalazione.<br>2. Il sistema mostra dettagli e allegati.<br>3. L’operatore analizza il contenuto e decide l’uffico a cui assegnare la segnalazione.<br>4. Il sistema imposta il nuovo stato in "Assigned" e rende pubblica la segnalazione.    |
 | Extensions              | 3a. Informazioni insufficienti:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. L’operatore annulla l’operazione.<br>3b. Ufficio non selezionato:<br>&nbsp;&nbsp;&nbsp;&nbsp;3b.1. Il sistema mostra errore e richiede una selezione valida.<br>4a. Assegnazione stato errato:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. il sistema notifica il fallimento e mantiene lo stato precedente. |
 
----
+
 <br>
 <br>
 
@@ -370,7 +356,6 @@
 | Main success scenario   |   1. L’operatore apre la segnalazione.<br>2. Il sistema mostra dettagli e allegati.<br>3. L’operatore seleziona "Rejected" e inserisce motivazione.<br>4. Il sistema aggiorna stato.                            |
 | Extensions              | 3a. Motivazione mancante:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il sistema segnala l'errore, notifica l'operatore e richiede di annullare l'operazione o inserire la motivazione. <br> 4a. Assegnazione stato errato:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. Il sistema notifica il fallimento e mantiene lo stato precedente. |
 
----
 <br>
 <br>
 
@@ -391,7 +376,6 @@
 | Main success scenario   | 1. L’operatore apre la segnalazione.<br>2. Il sistema mostra dettagli e allegati <br>3. L’operatore seleziona "Resolved" e conferma l'operazione.<br>4. Il sistema aggiorna stato.         |
 | Extensions              | 3a. Segnalazione non ancora in lavorazione: <br>&nbsp;&nbsp;&nbsp;&nbsp; 3a.1. Il sistema impedisce la chiusura. <br>4a. Assegnazione stato errato:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. Il sistema notifica il fallimento e mantiene lo stato precedente.  |
 
----
 <br>
 <br>
 
@@ -412,7 +396,7 @@
 | Main success scenario   |   1. L’operatore apre la segnalazione. <br>2. Il sistema mostra dettagli e allegati. <br>3. L’operatore seleziona "Suspended".<br> 4. Il sistema aggiorna lo stato.      |
 | Extensions              |   4a. Assegnazione stato errato:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. Il sistema notifica il fallimento e mantiene lo stato precedente.|
 
----
+
 <br>
 <br>
 
@@ -434,7 +418,7 @@
 | Main success scenario   |   1. L'operatore richiede di visualizzare una segnalazione.<br>2. Il sistema mostra le informazioni relative alla segnalazione. <br>3. L'operatore richiede di contattare il cittadino che ha effettuato la segnalazione. <br>4. Il sistema apre la chat con il cittadino. <br>5. L'operatore inserisce il contenuto del messaggio e ne richiede l'invio. <br>6. Il sistema convalida il contenuto del messaggio e invia una notifica al cittadino.     |
 | Extensions              |   6a. Contenuto del messaggio vuoto:<br>&nbsp;&nbsp;&nbsp;&nbsp;6a.1. Il sistema visualizza un messaggio di errore e chiede all'operatore di inserire il contenuto.<br>&nbsp;&nbsp;&nbsp;&nbsp;6a.2. Il caso d'uso riprende dal punto 5. |
 
----
+
 <br>
 <br>
 
@@ -455,7 +439,7 @@
 | Main success scenario   |   1. L’operatore accede alla lista delle segnalazioni.<br> 2. Il sistema mostra l’elenco delle segnalazioni.<br>3. L’operatore seleziona una segnalazione.<br>4. Il sistema apre la pagina di dettaglio con lo storico degli aggiornamenti della segnalazione. |
 | Extensions              |   4a. Nessuno storico disponibile:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. Il sistema informa l'operatore e il caso d'uso termina.<br>4b. Errore caricamento storico:<br>&nbsp;&nbsp;&nbsp;&nbsp;4b.1. Il sistema mostra errore e il caso d'uso fallisce. |
 
----
+
 <br>
 <br>
 
@@ -476,7 +460,6 @@
 | Main success scenario   |   1. L'operatore clicca sulla barra di ricerca.<br> 2. Il sistema carica la lista di segnalazioni disponibili. <br>3. L'operatore inserisce i campi di ricerca e eventuali filtri. <br>4. Il sistema mostra le segnalazioni corrispondenti.  |
 | Extensions              |   2a. Campo ricerca vuoto:<br>&nbsp;&nbsp;&nbsp;&nbsp;2a.1. Il sistema mostra tutte le segnalazioni. <br>3a. Nessuna segnalazione disponibile per i filtri selezionato:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. L'operatore visualizza la mappa/lista vuota.   |
 
----
 <br>
 <br>
 
@@ -496,7 +479,6 @@
 | Main success scenario | 1. L'Amministratore chiede di configurare la piattaforma.<br>2. Il sistema risponde chiedendo l'area da gestire.<br>3. L'Amministratore seleziona l'area, applica le modifiche desiderate e le salva.<br>4. Il sistema aggiorna i parametri nel database e ne dà conferma visiva. |
 | Extensions | 1a. L'Amministratore annulla:<br>&nbsp;&nbsp;&nbsp;&nbsp;1a.1. Il sistema segnala i campi obbligatori non compilati e impedisce il salvataggio.<br>3a. L'Amministratore inserisce dati errati o mancanti:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il sistema interrompe la procedura e il caso d'uso fallisce. |
 
----
 <br>
 <br>
 
@@ -509,14 +491,14 @@
 | Primary actor | Amministratore |
 | Supporting actors | - |
 | Stakeholders' interests | Operatore Comunale, Cittadino, Amministratore Database |
-| Precondition | Aver eseguito l'accesso alla pagina di configurazione |
-| Minimum guarantees | Viene mantenuta l'integrità dell'account utente |
+| Precondition | Aver eseguito l'accesso alla pagina di configurazione. |
+| Minimum guarantees | Viene mantenuta l'integrità dell'account utente. |
 | Success guarantees | Il ruolo dell'utente viene aggiornato correttamente e i relativi permessi cambiano in tempo reale. |
 | Trigger | - |
 | Main success scenario | 1. L'Amministratore ricerca l'utente tramite email o username nel pannello gestione utenti.<br>2. Il sistema visualizza i dettagli dell'utente selezionato.<br>3. L'Amministratore seleziona o deseleziona i permessi specifici e conferma la configurazione.<br>4. Il sistema aggiorna il profilo utente e invia un messaggio di conferma.  | 
 | Extensions | 1a. L'Amministratore cerca un utente non presente: <br>&nbsp;&nbsp;&nbsp;&nbsp;1a.1. Il sistema mostra un messaggio di errore e chiede di verificare i dati inseriti. <br>3a. L'Amministratore inserisce un ruolo già assegnato all'utente: <br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il sistema non conferma l'operazione e avvisa di inserire un ruolo diverso. |
 
----
+
 <br>
 <br>
 
@@ -535,7 +517,7 @@
 | Trigger | - |
 | Main success scenario | 1. L'Amministratore accede alla lista delle categorie di segnalazione. <br>2. Il sistema mostra l'elenco delle categorie esistenti. <br>3. L'Amministratore inserisce o modifica i dati della categoria e salva la configurazione.<br>4. Il sistema pubblica la categoria rendendola visibile agli utenti. |
 | Extensions | 3a. L'Amministratore inserisce una categoria duplicata: <br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il sistema impedisce il salvataggio e avverte con un messaggio. <br>3b. L'Amministratore annulla l'operazione:<br>&nbsp;&nbsp;&nbsp;&nbsp;3b.1. Il sistema non applica le modifiche e il caso d'uso termina con fallimento.  |
----
+
 <br>
 <br>
 
@@ -555,7 +537,6 @@
 | Main success scenario | 1. L'Amministratore accede alla dashboard delle statistiche private.<br>2. Il sistema aggrega i dati e genera le visualizzazioni grafiche (grafici, tabelle).<br>3. L'Amministratore applica filtri specifici (stato, tipologia, utente segnalante). <br>4. Il sistema mostra le statistiche in base al filtro e permette di approfondire singole metriche. |
 | Extensions | 1a. L'Amministratore annulla l'operazione:<br>&nbsp;&nbsp;&nbsp;&nbsp;1a.1 Il sistema non mostra le statistiche e il caso d'uso termina con un fallimento.<br>3.a Nessun filtro selezionato:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1 Il caso d'uso termina. |
 
----
 <br>
 <br>
 
@@ -574,33 +555,60 @@
 | Trigger | - |
 | Main success scenario | 1. L'Amministratore accede alla pagina di creazione account.<br>2. Il sistema mostra la pagina di registrazione operatore. <br>3. L'Amministratore inserisce le credenziali del nuovo Operatore e i permessi ad esso associati. <br>4. Il sistema chiede conferma sui dati. <br>5. L'Amministratore conferma i dati registrati. <br>6. Il sistema salva le informazioni sul profilo e mostra un messaggio di conferma.|
 | Extensions | 3a. L'Amministratore annulla l'operazione: <br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1.  Il caso d'uso termina con un fallimento. <br>5.a. L'Amministratore non conferma i dati inseriti:<br>&nbsp;&nbsp;&nbsp;&nbsp;5a.1 Il sistema mostra un messaggio di errore e il caso d'uso termina con fallimento. |
----
 
 
 # 3) Traceability Table
 
 | UC ID | REQ ID |
 | :---- | :----- |
-| FR-01 | UC-01  |
-| FR-02 | UC-02  |
-| FR-03 | UC-03  |
-| FR-04 | UC-13  |
-| FR-05 | UC-03, UC-16  |
-| FR-06 | UC-04    |
-| FR-07 | UC-04    |
-| FR-08 | UC-04, UC-05  |
-| FR-09 | UC-04   |
-| FR-10 | UC-05, UC-06  |
-| FR-11 | UC-06, UC-23  |
-| FR-12 | UC-08, UC-10, UC-14, UC-22    |
-| FR-13 | UC-15, UC-17, UC-18, UC-19, UC-20  |
-| FR-14 | UC-09, UC-10, UC-16   |
-| FR-15 | UC-11, UC-21   |
-| FR-16 | UC-07  |
-| FR-17 | UC-12  |
-| FR-18 | UC-14  |
-| FR-19 | UC-18  |
-| FR-20 | UC-17  |
-| FR-21 | UC-25, UC-28     |
-| FR-22 | UC-27 |
-| FR-23 | UC-24, UC-26     |
+| UC-01 | FR-01  |
+| UC-02 | FR-02  |
+| UC-03 | FR-03  |
+| UC-03 | FR-05  |
+| UC-04 | FR-06  |
+| UC-04 | FR-07  |
+| UC-04 | FR-08  |
+| UC-04 | FR-09  |
+| UC-05 | FR-08  |
+| UC-05 | FR-10  |
+| UC-06 | FR-10  |
+| UC-06 | FR-11  |
+| UC-07 | FR-16  |
+| UC-08 | FR-12  |
+| UC-09 | FR-14  |
+| UC-10 | FR-12  |
+| UC-10 | FR-14  |
+| UC-11 | FR-15  |
+| UC-12 | FR-17  |
+| UC-13 | FR-04  |
+| UC-14 | FR-10  |
+| UC-14 | FR-13  |
+| UC-15 | FR-05  |
+| UC-15 | FR-07  |
+| UC-16 | FR-09  |
+| UC-16 | FR-10  |
+| UC-17 | FR-09  |
+| UC-17 | FR-17  |
+| UC-17 | FR-10  |
+| UC-17 | FR-15  |
+| UC-18 | FR-09  |
+| UC-18 | FR-16  |
+| UC-18 | FR-10  |
+| UC-18 | FR-15  |
+| UC-19 | FR-09  |
+| UC-19 | FR-10  |
+| UC-20 | FR-09  |
+| UC-20 | FR-10  |
+| UC-20 | FR-15  |
+| UC-21 | FR-11  |
+| UC-21 | FR-10  |
+| UC-22 | FR-07  |
+| UC-23 | FR-06  |
+| UC-23 | FR-05  |
+| UC-23 | FR-04  |
+| UC-24 | FR-21  |
+| UC-24 | FR-23  |
+| UC-25 | FR-21  |
+| UC-26 | FR-23  |
+| UC-27 | FR-22  |
+| UC-28 | FR-21  |
