@@ -1,15 +1,11 @@
 
 # 1) Use Case Diagram
 
-Attach your use case diagram as an image under `../data/img/` and link it here:
 
 ![UCD Visitatore](../../data/img/UseCaseDiagramFinale.svg)
 
-Also, make sure to include the JSON source file downloaded from the UML Modeler used to draw the diagram in the `../data/` folder.
 
 # 2) Use Case Narratives
-
-
 
 | Use Case                |   Creazione Account                                                  |
 |:------------------------|:----------------------------|
@@ -31,7 +27,7 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 <br>
 <br>
 
-**N.B. Nel diagramma degli Use Case, il Visitatore è indicato come attore primario del Login (UC-02) in quanto rappresenta l'utente nel suo stato 'non autenticato'. Sebbene l'azione sia finalizzata a ottenere il ruolo di Cittadino (o Operatore/Admin), il sistema identifica il soggetto come Visitatore finché le credenziali non vengono convalidate. Pertanto, il Login funge da 'ponte' tecnologico: l'utente inizia la procedura come entità anonima e la conclude assumendo l'identità digitale registrata, sbloccando così le funzionalità riservate.**
+**Nota: Nel diagramma degli Use Case, il Visitatore è indicato come attore primario del Login (UC-02) in quanto rappresenta l'utente nel suo stato 'non autenticato'. Sebbene l'azione sia finalizzata a ottenere il ruolo di Cittadino (o Operatore/Admin), il sistema identifica il soggetto come Visitatore finché le credenziali non vengono convalidate. Pertanto, il Login funge da 'ponte' tecnologico: l'utente inizia la procedura come entità anonima e la conclude assumendo l'identità digitale registrata, sbloccando così le funzionalità riservate.**
 
 
 | Use Case                |    Login                                                  |
@@ -374,12 +370,10 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 | Main success scenario   |   1. L’operatore apre la segnalazione.<br>2. Il sistema mostra dettagli e allegati.<br>3. L’operatore seleziona "Rejected" e inserisce motivazione.<br>4. Il sistema aggiorna stato.                            |
 | Extensions              | 3a. Motivazione mancante:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il sistema segnala l'errore, notifica l'operatore e richiede di annullare l'operazione o inserire la motivazione. <br> 4a. Assegnazione stato errato:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. Il sistema notifica il fallimento e mantiene lo stato precedente. |
 
-FR-09 (stato)
-FR-16 (motivazione obbligatoria)
-FR-10 (notifiche)
-FR-15 (moderazione)
-
+---
 <br>
+<br>
+
 
 | Use Case                |   Conclusione segnalazione     |
 |:------------------------|:----------------------------|
@@ -416,7 +410,7 @@ FR-15 (moderazione)
 | Success guarantees      |   Cambiamento stato.            |
 | Trigger                 |-                            |
 | Main success scenario   |   1. L’operatore apre la segnalazione. <br>2. Il sistema mostra dettagli e allegati. <br>3. L’operatore seleziona "Suspended".<br> 4. Il sistema aggiorna lo stato.      |
-| Extensions              |   4a. Assegnazione stato errato:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1 Il sistema notifica il fallimento e mantiene lo stato precedente.|
+| Extensions              |   4a. Assegnazione stato errato:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. Il sistema notifica il fallimento e mantiene lo stato precedente.|
 
 ---
 <br>
@@ -459,8 +453,7 @@ FR-15 (moderazione)
 | Success guarantees      |   L’operatore visualizza l’elenco degli aggiornamenti delle segnalazioni.     |
 | Trigger                 |- |
 | Main success scenario   |   1. L’operatore accede alla lista delle segnalazioni.<br> 2. Il sistema mostra l’elenco delle segnalazioni.<br>3. L’operatore seleziona una segnalazione.<br>4. Il sistema apre la pagina di dettaglio con lo storico degli aggiornamenti della segnalazione. |
-| Extensions              |   4a. Nessuno storico disponibile:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1 Il sistema informa l'operatore e il caso d'uso termina.<br>4b. Errore caricamento storico:<br>&nbsp;&nbsp;&nbsp;&nbsp;4b.1 Il sistema mostra errore e il caso d'uso fallisce. |
-
+| Extensions              |   4a. Nessuno storico disponibile:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. Il sistema informa l'operatore e il caso d'uso termina.<br>4b. Errore caricamento storico:<br>&nbsp;&nbsp;&nbsp;&nbsp;4b.1. Il sistema mostra errore e il caso d'uso fallisce. |
 
 ---
 <br>
@@ -481,7 +474,7 @@ FR-15 (moderazione)
 | Success guarantees      |   L’operatore visualizza l’elenco delle segnalazioni di interesse. |
 | Trigger                 |   - |
 | Main success scenario   |   1. L'operatore clicca sulla barra di ricerca.<br> 2. Il sistema carica la lista di segnalazioni disponibili. <br>3. L'operatore inserisce i campi di ricerca e eventuali filtri. <br>4. Il sistema mostra le segnalazioni corrispondenti.  |
-| Extensions              |   2a. Campo ricerca vuoto:<br>&nbsp;&nbsp;&nbsp;&nbsp;2a.1. Il sistema mostra tutte le segnalazioni<br>3a. Nessuna segnalazione disponibile per i filtri selezionato:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. L'operatore visualizza la mappa/lista vuota.   |
+| Extensions              |   2a. Campo ricerca vuoto:<br>&nbsp;&nbsp;&nbsp;&nbsp;2a.1. Il sistema mostra tutte le segnalazioni. <br>3a. Nessuna segnalazione disponibile per i filtri selezionato:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. L'operatore visualizza la mappa/lista vuota.   |
 
 ---
 <br>
@@ -495,13 +488,13 @@ FR-15 (moderazione)
 | Intention in Context | Permettere all'Amministratore di adattare la piattaforma alle specifiche esigenze operative e organizzative del Comune. |
 | Primary actor | Amministratore|
 | Supporting actors | - |
-| Stakeholders' interests | Comune: interesse nell'adattare la piattaforma a specifiche necessità |
+| Stakeholders' interests | Comune: interesse nell'adattare la piattaforma a specifiche necessità. |
 | Precondition | - |
-| Minimum guarantees | Il sistema mantiene intatta la configurazione già esistente senza interruzioni del servizio, anche in caso di errore |
+| Minimum guarantees | Il sistema mantiene intatta la configurazione già esistente senza interruzioni del servizio, anche in caso di errore. |
 | Success guarantees | Le modifiche della configurazione (ruoli, categorie) vengono salvate e applicate. |
 | Trigger | - |
 | Main success scenario | 1. L'Amministratore chiede di configurare la piattaforma.<br>2. Il sistema risponde chiedendo l'area da gestire.<br>3. L'Amministratore seleziona l'area, applica le modifiche desiderate e le salva.<br>4. Il sistema aggiorna i parametri nel database e ne dà conferma visiva. |
-| Extensions | 1a. L'Amministratore annulla.<br>&nbsp;&nbsp;&nbsp;&nbsp;1a.1 Il sistema segnala i campi obbligatori non compilati e impedisce il salvataggio.<br><br>3a. L'Amministratore inserisce dati errati o mancanti.<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1 Il sistema interrompe la procedura e il caso d'uso fallisce |
+| Extensions | 1a. L'Amministratore annulla:<br>&nbsp;&nbsp;&nbsp;&nbsp;1a.1. Il sistema segnala i campi obbligatori non compilati e impedisce il salvataggio.<br>3a. L'Amministratore inserisce dati errati o mancanti:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il sistema interrompe la procedura e il caso d'uso fallisce. |
 
 ---
 <br>
@@ -521,7 +514,7 @@ FR-15 (moderazione)
 | Success guarantees | Il ruolo dell'utente viene aggiornato correttamente e i relativi permessi cambiano in tempo reale. |
 | Trigger | - |
 | Main success scenario | 1. L'Amministratore ricerca l'utente tramite email o username nel pannello gestione utenti.<br>2. Il sistema visualizza i dettagli dell'utente selezionato.<br>3. L'Amministratore seleziona o deseleziona i permessi specifici e conferma la configurazione.<br>4. Il sistema aggiorna il profilo utente e invia un messaggio di conferma.  | 
-| Extensions | 1a. L'Amministratore cerca un utente non presente <br>&nbsp;&nbsp;&nbsp;&nbsp;1a.1 Il sistema mostra un messaggio di errore e chiede di verificare i dati inseriti. <br><br>3a. L'Amministratore inserisce un ruolo già assegnato all'utente <br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1 Il sistema non conferma l'operazione e avvisa di inserire un ruolo diverso. |
+| Extensions | 1a. L'Amministratore cerca un utente non presente: <br>&nbsp;&nbsp;&nbsp;&nbsp;1a.1. Il sistema mostra un messaggio di errore e chiede di verificare i dati inseriti. <br>3a. L'Amministratore inserisce un ruolo già assegnato all'utente: <br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il sistema non conferma l'operazione e avvisa di inserire un ruolo diverso. |
 
 ---
 <br>
@@ -532,7 +525,7 @@ FR-15 (moderazione)
 | ID | UC-26 |
 | Scope | Piattaforma Participium|
 | Level | User Goal |
-| Intention in Context | Definire e aggiornare le tipologie di segnalazione per coprire più tipi di problemi |
+| Intention in Context | Definire e aggiornare le tipologie di segnalazione per coprire più tipi di problemi. |
 | Primary actor | Amministratore |
 | Supporting actors | - |
 | Stakeholders' interests | Cittadini, Uffici Tecnici, Enti per Ambiente e per tutela delle Disabilità, Amministratore Database |
@@ -540,8 +533,8 @@ FR-15 (moderazione)
 | Minimum guarantees | Le categorie esistenti mantengono la loro integrità anche in caso di modifica. |
 | Success guarantees | La nuova categoria (o la modifica) diventa immediatamente disponibile nel form di segnalazione pubblico. |
 | Trigger | - |
-| Main success scenario | 1. L'Amministratore accede alla lista delle categorie di segnalazione. <br>2. Il sistema mostra l'elenco delle categorie esistenti <br>3. L'Amministratore inserisce o modifica i dati della categoria e salva la configurazione .<br>4. Il sistema pubblica la categoria rendendola visibile agli utenti. |
-| Extensions | 3a. L'Amministratore inserisce una categoria duplicata <br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1 Il sistema impedisce il salvataggio  e avverte con un messaggio <br><br> 3b. L'Amministratore annulla l'operazione <br>&nbsp;&nbsp;&nbsp;&nbsp;3b.1 Il sistema non applica le modifiche e il caso d'uso termina con fallimento  |
+| Main success scenario | 1. L'Amministratore accede alla lista delle categorie di segnalazione. <br>2. Il sistema mostra l'elenco delle categorie esistenti. <br>3. L'Amministratore inserisce o modifica i dati della categoria e salva la configurazione.<br>4. Il sistema pubblica la categoria rendendola visibile agli utenti. |
+| Extensions | 3a. L'Amministratore inserisce una categoria duplicata: <br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. Il sistema impedisce il salvataggio e avverte con un messaggio. <br>3b. L'Amministratore annulla l'operazione:<br>&nbsp;&nbsp;&nbsp;&nbsp;3b.1. Il sistema non applica le modifiche e il caso d'uso termina con fallimento.  |
 ---
 <br>
 <br>
@@ -556,13 +549,13 @@ FR-15 (moderazione)
 | Supporting actors | - |
 | Stakeholders' interests |  Amministratore, Comune |
 | Precondition | - |
-| Minimum guarantees | I dati sono visualizzati in modalità sola lettura per garantire l'integrità del database. |
-| Success guarantees | L'Amministratore visualizza grafici e tabelle sulle statistiche |
+| Minimum guarantees | I dati sono visualizzati in modalità di sola lettura per garantire l'integrità del database. |
+| Success guarantees | L'Amministratore visualizza grafici e tabelle sulle statistiche. |
 | Trigger | - |
 | Main success scenario | 1. L'Amministratore accede alla dashboard delle statistiche private.<br>2. Il sistema aggrega i dati e genera le visualizzazioni grafiche (grafici, tabelle).<br>3. L'Amministratore applica filtri specifici (stato, tipologia, utente segnalante). <br>4. Il sistema mostra le statistiche in base al filtro e permette di approfondire singole metriche. |
-| Extensions | 1a. L'Amministratore annulla l'operazione <br>&nbsp;&nbsp;&nbsp;&nbsp;1a.1 Il sistema non mostra le statistiche e il caso d'uso termina con un fallimento <br><br>3.a Nessun filtro selezionato <br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1 Il caso d'uso termina |
----
+| Extensions | 1a. L'Amministratore annulla l'operazione:<br>&nbsp;&nbsp;&nbsp;&nbsp;1a.1 Il sistema non mostra le statistiche e il caso d'uso termina con un fallimento.<br>3.a Nessun filtro selezionato:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1 Il caso d'uso termina. |
 
+---
 <br>
 <br>
 
@@ -571,16 +564,16 @@ FR-15 (moderazione)
 | ID | UC-28 |
 | Scope | Piattaforma Participium |
 | Level | User Goal |
-| Intention in Context | Registrare nel sistema un nuovo Operatore Comunale |
+| Intention in Context | Registrare nel sistema un nuovo Operatore Comunale. |
 | Primary actor | Amministratore |
 | Supporting actors | - |
 | Stakeholders' interests |  Uffici Comunali, Comune |
 | Precondition | - |
-| Minimum guarantees | Nessun nuovo operatore viene autorizzato e registrato|
-| Success guarantees | Viene creato un nuovo account con i permessi specifici del ruolo di Operatore Comunale|
+| Minimum guarantees | Nessun nuovo operatore viene autorizzato e registrato. |
+| Success guarantees | Viene creato un nuovo account con i permessi specifici del ruolo di Operatore Comunale. |
 | Trigger | - |
-| Main success scenario | 1. L'Amministratore accede alla pagina di creazione account.<br>2. Il sistema mostra la pagina di registrazione operatore <br>3. L'Amministratore inserisce le credenziali del nuovo Operatore e i permessi ad esso associati <br>4. Il sistema chiede conferma sui dati <br>5. L'Amministratore conferma i dati registrati<br>6. Il sistema salva le informazioni sul profilo e mostra un messaggio di conferma|
-| Extensions | 3a. L'Amministratore annulla l'operazione <br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1  Il caso d'uso termina con un fallimento <br><br>5.a L'Amministratore non conferma i dati inseriti <br>&nbsp;&nbsp;&nbsp;&nbsp;5a.1 Ilsistema mostra un messaggio di errore e il caso d'uso termina con fallimento |
+| Main success scenario | 1. L'Amministratore accede alla pagina di creazione account.<br>2. Il sistema mostra la pagina di registrazione operatore. <br>3. L'Amministratore inserisce le credenziali del nuovo Operatore e i permessi ad esso associati. <br>4. Il sistema chiede conferma sui dati. <br>5. L'Amministratore conferma i dati registrati. <br>6. Il sistema salva le informazioni sul profilo e mostra un messaggio di conferma.|
+| Extensions | 3a. L'Amministratore annulla l'operazione: <br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1.  Il caso d'uso termina con un fallimento. <br>5.a. L'Amministratore non conferma i dati inseriti:<br>&nbsp;&nbsp;&nbsp;&nbsp;5a.1 Il sistema mostra un messaggio di errore e il caso d'uso termina con fallimento. |
 ---
 
 
@@ -588,3 +581,26 @@ FR-15 (moderazione)
 
 | UC ID | REQ ID |
 | :---- | :----- |
+| FR-01 | UC-01  |
+| FR-02 | UC-02  |
+| FR-03 | UC-03  |
+| FR-04 | UC-13  |
+| FR-05 | UC-03, UC-16  |
+| FR-06 | UC-04    |
+| FR-07 | UC-04    |
+| FR-08 | UC-04, UC-05  |
+| FR-09 | UC-04   |
+| FR-10 | UC-05, UC-06  |
+| FR-11 | UC-06, UC-23  |
+| FR-12 | UC-08, UC-10, UC-14, UC-22    |
+| FR-13 | UC-15, UC-17, UC-18, UC-19, UC-20  |
+| FR-14 | UC-09, UC-10, UC-16   |
+| FR-15 | UC-11, UC-21   |
+| FR-16 | UC-07  |
+| FR-17 | UC-12  |
+| FR-18 | UC-14  |
+| FR-19 | UC-18  |
+| FR-20 | UC-17  |
+| FR-21 | UC-25, UC-28     |
+| FR-22 | UC-27 |
+| FR-23 | UC-24, UC-26     |
