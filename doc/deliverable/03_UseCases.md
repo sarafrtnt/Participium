@@ -548,66 +548,13 @@ Nota: d'ora in avanti si assume che ogni Use Case avente per primary actor Citta
 | Intention in Context | Registrare nel sistema un nuovo Operatore Comunale. |
 | Primary actor | Amministratore |
 | Supporting actors | - |
-| Stakeholders' interests |  Uffici Comunali, Co| UC ID | REQ ID |
-| :---- | :----- |
-| UC-01 | FR-01  |
-| UC-02 | FR-02  |
-| UC-03 | FR-03  |
-| UC-03 | FR-05  |
-| UC-04 | FR-06  |
-| UC-04 | FR-07  |
-| UC-04 | FR-08  |
-| UC-04 | FR-09  |
-| UC-05 | FR-08  |
-| UC-05 | FR-10  |
-| UC-06 | FR-10  |
-| UC-06 | FR-11  |
-| UC-07 | FR-16  |
-| UC-08 | FR-12  |
-| UC-09 | FR-14  |
-| UC-10 | FR-12  |
-| UC-10 | FR-14  |
-| UC-11 | FR-15  |
-| UC-12 | FR-17  |
-| UC-13 | FR-04  |
-| UC-14 | FR-10  |
-| UC-14 | FR-13  |
-| UC-15 | FR-05  |
-| UC-15 | FR-07  |
-| UC-16 | FR-09  |
-| UC-16 | FR-10  |
-| UC-17 | FR-09  |
-| UC-17 | FR-17  |
-| UC-17 | FR-10  |
-| UC-17 | FR-15  |
-| UC-18 | FR-09  |
-| UC-18 | FR-16  |
-| UC-18 | FR-10  |
-| UC-18 | FR-15  |
-| UC-19 | FR-09  |
-| UC-19 | FR-10  |
-| UC-20 | FR-09  |
-| UC-20 | FR-10  |
-| UC-20 | FR-15  |
-| UC-21 | FR-11  |
-| UC-21 | FR-10  |
-| UC-22 | FR-07  |
-| UC-23 | FR-06  |
-| UC-23 | FR-05  |
-| UC-23 | FR-04  |
-| UC-24 | FR-21  |
-| UC-24 | FR-23  |
-| UC-25 | FR-21  |
-| UC-26 | FR-23  |
-| UC-27 | FR-22  |
-| UC-28 | FR-21  |mune |
+| Stakeholders' interests |  Uffici Comunali, Comune |
 | Precondition | - |
 | Minimum guarantees | Nessun nuovo operatore viene autorizzato e registrato. |
 | Success guarantees | Viene creato un nuovo account con i permessi specifici del ruolo di Operatore Comunale. |
 | Trigger | - |
 | Main success scenario | 1. L'Amministratore accede alla pagina di creazione account.<br>2. Il sistema mostra la pagina di registrazione operatore. <br>3. L'Amministratore inserisce le credenziali del nuovo Operatore e i permessi ad esso associati. <br>4. Il sistema chiede conferma sui dati. <br>5. L'Amministratore conferma i dati registrati. <br>6. Il sistema salva le informazioni sul profilo e mostra un messaggio di conferma.|
 | Extensions | 3a. L'Amministratore annulla l'operazione: <br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1.  Il caso d'uso termina con un fallimento. <br>5.a. L'Amministratore non conferma i dati inseriti:<br>&nbsp;&nbsp;&nbsp;&nbsp;5a.1 Il sistema mostra un messaggio di errore e il caso d'uso termina con fallimento. |
-
 
 # 3) Traceability Table
 
@@ -633,34 +580,24 @@ Nota: d'ora in avanti si assume che ogni Use Case avente per primary actor Citta
 | UC-11 | FR-15  |
 | UC-12 | FR-17  |
 | UC-13 | FR-04  |
-| UC-14 | FR-10  |
-| UC-14 | FR-13  |
-| UC-15 | FR-05  |
-| UC-15 | FR-07  |
-| UC-16 | FR-09  |
-| UC-16 | FR-10  |
-| UC-17 | FR-09  |
-| UC-17 | FR-17  |
-| UC-17 | FR-10  |
-| UC-17 | FR-15  |
-| UC-18 | FR-09  |
-| UC-18 | FR-16  |
-| UC-18 | FR-10  |
-| UC-18 | FR-15  |
-| UC-19 | FR-09  |
-| UC-19 | FR-10  |
-| UC-20 | FR-09  |
-| UC-20 | FR-10  |
-| UC-20 | FR-15  |
-| UC-21 | FR-11  |
-| UC-21 | FR-10  |
-| UC-22 | FR-07  |
-| UC-23 | FR-06  |
-| UC-23 | FR-05  |
-| UC-23 | FR-04  |
+| UC-14 | FR-12  |
+| UC-14 | FR-18  |
+| UC-15 | FR-13  |
+| UC-16 | FR-14  |
+| UC-17 | FR-20  |
+| UC-18 | FR-18  |
+| UC-18 | FR-19  |
+| UC-19 | FR-18  |
+| UC-20 | FR-18  |
+| UC-21 | FR-15  |
+| UC-22 | FR-12  |
+| UC-23 | FR-12  |
 | UC-24 | FR-21  |
 | UC-24 | FR-23  |
 | UC-25 | FR-21  |
 | UC-26 | FR-23  |
 | UC-27 | FR-22  |
 | UC-28 | FR-21  |
+
+
+
