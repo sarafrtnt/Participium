@@ -12,21 +12,21 @@
 | S7 | Comunicazione e Messaggistica | Software | Sistema di scambio messaggi Comune-Cittadino e motore di notifiche (in app o email). |
 | S8 | Raccolta Statistiche e Reportistica | Software | Modulo di calcolo per statistiche aggregate e generazione file CSV. |
 | I1 |Configurazione dell’infrastruttura server e dello spazio cloud | Infrastruttura | Configurazione degli ambienti di test e produzione. |
-| I2 | SetUp del Docker | Infrastruttura | Gestione di Docker (Kubernetes)  |
+| I2 | SetUp del Docker | Infrastruttura | Gestione di Docker |
 | I3 |  Database | Infrastruttura | Gestione Informazioni e coordinate geografiche |
 | I4 | Archivio Foto e Documenti | Infrastruttura | Storage per le immagini caricate (max 3 per segnalazione). |
 | I5 | Pipeline CI/CD  | Infrastruttura | Implementazione della pipeline automatizzata per build, test e deploy. |
 | I6 | Monitoraggio dei Guasti | Infrastruttura | Sistema di monitoraggio  e gestione log per la manutenzione. |
-| I7 | Sicurezza e Protezione | Infrastruttura | Sistemi di difesa per proteggere i dati e prevenire accessi non autorizzati (Firewall,  crittografia) |
+| I7 | Sicurezza e Protezione | Infrastruttura | Sistemi di difesa per proteggere i dati e prevenire accessi non autorizzati (Firewall, crittografia) |
 | I8 | Backup e Piano di Recupero | Infrastruttura | Procedure automatizzate di backup periodico del database e dello storage immagini. |
 | I9 | Integrazione dei Servizi Esterni di gestione mappe | Infrastruttura | Configurazione dell'accesso alle mappe di OpenStreetMap  | 
 | D1 | Pianificazione di progetto  | Document | Piano dei rilasci, Analisi dei rischi e Allocazione delle risorse. |
 | D2 | Documento di visione | Document | Visione, obiettivi |
 | D3 | Documento dei requisiti e Specifiche UX| Document | User Stories per indicare i ruoli dei diversi utenti , requisiti di accessibilità. |
-| D4 | Architettura | Document | Descrizione del backend , Database e integrazione mappe. |
+| D4 | Architettura | Document | Descrizione del backend, Database e integrazione mappe. |
 | D5 | Documentazione API | Document | Documentazione interattiva Swagger per l'integrazione di servizi terzi. |
 | D6 | Pianificazione dei Test | Document | Strategia di testing (unitari, di integratione, globali). |
-| D7 | Manuale Ops e DevOps | Document | Istruzioni per il deploy tramite Docker/Kubernetes e configurazione dei backup. |
+| D7 | Manuale Ops e DevOps | Document | Istruzioni per il deploy tramite Docker e configurazione dei backup. |
 | D8 | Manuali per User e Admin  | Document | Guide illustrate per il cittadino e per l'operatore comunale/admin (gestione segnalazioni). |
 | D9 | Privacy e Note legali | Document | Protezione e Trattamento dei dati privati e Termini di servizio. |
 | D10 | Gestione del Modello Open Source | Document | Licenza software  e linee guida per i contributori esterni. |
@@ -59,7 +59,7 @@ Il modo in cui sono stati selezionati e suddivisi i prodotti della PBS è deriva
 | 1.1 | Avvio progetto, analisi dei rischi e pianificazione  | D1, D2 |
 | 1.2 | Analisi requisiti | D3 |
 | **2.0** | **Progettazione Architetturale e Design API** | **D4, D5, S3** |
-| 2.1 | Definizione architettura tecnica, UX eschema dati | D4 |
+| 2.1 | Definizione architettura tecnica, UX e schema dati | D4 |
 | 2.2 | Sviluppo logica API Gateway e documentazione Swagger | S3, D5 |
 | **3.0** | **Configurazione Infrastruttura e Piattaforma** | **I1, I2, I5, I7, I9** |
 | 3.1 | Setup ambienti Cloud, Docker e pipeline CI/CD | I1, I2, I5 |
@@ -154,7 +154,7 @@ R7  DB Geospaziale e storage                         ███
 R10 Frontend Portale Cittadini                         ░░░░░░
 R11 Frontend Console Operatori                         ░░░░░░
 R8  Backend Mappe e Segnalazioni                         ██████
-R9  Backend Messaggi e Stat.                                   ████
+R9  Backend Messaggi e Stat                                   ████
 R12 Esecuzione piano di test                                       ████
 R13 Privacy e Open Source                                          ░░
 R14 Monitoraggio e Backup                                              ░░
@@ -176,7 +176,7 @@ R1 ━━► R2 ━━► R3 ━━► ━┿━━► R4 ━━► R7 [3w] █ 
                                                                          │
           R15 ◄━━ R14 ◄━━ R12 [4w] █ ◄━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━───┘
            ┃               ┃
-        Finis           Testing
+        Finish           Testing
         
 ━━ percorso critico (slack = 0)    ── non critico (slack > 0)
 ```
@@ -223,18 +223,18 @@ Risk level thresholds (by exposure):
 ### Note
 *R3*: in questa sezione abbiamo voluto integrare la gestione del controllo delle segnalazioni degli utenti. La gestione spazia dal controllo dei contenuti condivisi dagli utenti (se essi sono consoni alle regole di utilizzo e rientrino nel numero massimo consentito), al controllo della divulgazione involontaria di dati sensibili nei messaggi, spam e infine all'affidabilità del prodotto al fine di aumentare la fiducia degli utenti nei confronti del Comune di Torino.
 
-*R8*: in questa sezione abbiamo voluto incorporare tutti i rischi legati alla comunicazione. In particolare: all'invio della mail per la verifica dell'indirizzo email, alla gestione delle notifiche di aggiornamento dello stato della segnalazione e notifiche dovute al servizio di messaggistica diretta. 
+*R7*: in questa sezione abbiamo voluto incorporare tutti i rischi legati alla comunicazione. In particolare: all'invio della mail per la verifica dell'indirizzo email, alla gestione delle notifiche di aggiornamento dello stato della segnalazione e notifiche dovute al servizio di messaggistica diretta. 
 
-*R16*: in questa sezione abbiamo incorporato tutti i rischi relativi all'uso delle librerie terze. In particolare prevediamo l'uso di OpenStreetMap, il quale ha librerie a lunga stablità, cioè che mantengono la retrocompatibilità. Inoltre prevediamo l'uso di meccanismi di caching dei tile per ovviare al possibile sovraccarico di richieste alle API con conseguente interruzione del servizio.
+*R15*: in questa sezione abbiamo incorporato tutti i rischi relativi all'uso delle librerie terze. In particolare prevediamo l'uso di OpenStreetMap, il quale ha librerie a lunga stablità, cioè che mantengono la retrocompatibilità. Inoltre prevediamo l'uso di meccanismi di caching dei tile per ovviare al possibile sovraccarico di richieste alle API con conseguente interruzione del servizio.
 
 ## Rischi Critici
-I rischi più critici per il progetto sono il sovraccarico del sistema (R2), la gestione dei contenuti (R3), i tempi di risposta burocratici (R4), gravi bugs che potrebbero rendere impossibile l'utilizzo del software per gli utenti (R10) e componenti software impossibilitate a interagire tra loro (R14). Questi sono prioritari poiché colpiscono direttamente i principi di *Comunicazione* e *Supporto operativo* del progetto. Inoltre queste modifiche potrebbero avere un impatto sulla *timeline del progetto* e richiedere una revisione del design dell’applicazione.
+I rischi più critici per il progetto sono il sovraccarico del sistema (R2), la gestione dei contenuti (R3), i tempi di risposta burocratici (R4), gravi bugs che potrebbero rendere impossibile l'utilizzo del software per gli utenti (R9) e componenti software impossibilitate a interagire tra loro (R13). Questi sono prioritari poiché colpiscono direttamente i principi di *Comunicazione* e *Supporto operativo* del progetto. Inoltre queste modifiche potrebbero avere un impatto sulla *timeline del progetto* e richiedere una revisione del design dell’applicazione.
 
 ## Impatto sul progetto
 Le azioni di mitigazione influenzano la pianificazione in tre modi principali:
 - per gestire il rischio R3, è necessario anticipare lo sviluppo del modulo destinato agli uffici comunali, effettuando test utente precoci per assicurarsi che il flusso di approvazione sia rapido e intuitivo;
 - il rischio R2 impone di inserire nel diagramma di Gantt una fase dedicata di stress testing prima del rilascio pubblico, con un margine di tempo per ottimizzare le performance del database e della visualizzazione su mappa;
-- la mitigazione del rischio R7 e R1,R5 richiede un investimento maggiore nella fase di progettazione architettonica iniziale, includendo sistemi di caching e protocolli di crittografia.
+- la mitigazione del rischio R6 e R1,R5 richiede un investimento maggiore nella fase di progettazione architettonica iniziale, includendo sistemi di caching e protocolli di crittografia.
 
 ## Tabella dei rischi
 ![immagine](../../data/img/TabRischi.png)
