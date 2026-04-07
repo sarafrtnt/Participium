@@ -125,7 +125,7 @@ Dunque, l'associazione di una specifica Persona a una User Story non ne indica l
 | FR-01 | Il sistema deve permettere a un visitatore la registrazione di un account cittadino fornendo nome, cognome e-mail e completando con la successiva verifica dell'identità tramite link inviato via e-mail. | Critica | US-01 | Supporta le interfacce IF-01 e IF-06. |
 | FR-02 | Il sistema deve permettere a un cittadino registrato di accedere con le proprie credenziali (username e password).| Critica | US-02 | Garantisce l'accesso e l'uso delle funzionalità specifiche della piattaforma. |
 | FR-03 | Il sistema deve permettere a un cittadino registrato di gestire preferenze per la personalizzazione del proprio account (username, foto profilo opzionale, impostazioni notifiche). | Alta | US-10 | Supporta l'interfaccia IF-01. |
-| FR-04| Il sistema deve permettere a un cittadino  registrato di richiedere l'eliminazione immediata dell'account con conseguente eliminazione dei dati personali dal database. | Alta | US-11 | Essenziale per garantire la tutela dei dati personali (GDPR). |
+| FR-04 | Il sistema deve permettere a un cittadino  registrato di richiedere l'eliminazione immediata dell'account con conseguente eliminazione dei dati personali dal database. | Alta | US-11 | Essenziale per garantire la tutela dei dati personali (GDPR). |
 | FR-05 | Il sistema deve permettere a un cittadino registrato di abilitare o disabilitare le notifiche via email. | Media | US-09, US-10 | Supporta le interfacce IF-01 e IF-06. |
 | FR-06 | Il sistema deve consentire a un cittadino registrato l'inserimento di una segnalazione completa di titolo, descrizione testuale e categoria predefinita. | Critica | US-03 | Funzionalità core del sistema |
 | FR-07 | Il sistema deve permettere a un cittadino registrato di allegare fino a un massimo di 3 fotografie per ogni singola segnalazione inviata. | Alta | US-03 | Rispetta il vincolo di progetto sugli allegati |
@@ -145,7 +145,6 @@ Dunque, l'associazione di una specifica Persona a una User Story non ne indica l
 | FR-21 | Il sistema deve fornire all'amministratore strumenti per la gestione degli account utente e l'assegnazione dei ruoli. | Alta | US-22 | Supporta l'interfaccia IF-04. |
 | FR-22 | Il sistema deve generare report privati avanzati per l'amministratore. | Media | US-23 | Fondamentale per l'analisi dell'utilizzo della piattaforma da parte degli utenti. |
 | FR-23 | Il sistema deve permettere all'amministratore la configurazione delle categorie di segnalazione disponibili nel sistema. | Media | US-24 | Aumenta la flessibilità e la portabilità del software. |
-
 
 ---
 

@@ -1,0 +1,280 @@
+<svg width="1961" height="2181" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#ffffff"><defs><style>
+  text {
+    fill: #212529;
+    font-family: Helvetica Neue, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+  }
+
+  marker, text {
+    fill-opacity: 1;
+  }
+
+  * {
+    overflow: visible;
+  }
+</style></defs><svg x="20" y="830" width="80" height="140" class="Cittadino" fill="#ffffff"><g><rect width="100%" height="100%" fill="none"></rect><g stroke="black" stroke-width="2"><circle cx="40" cy="25" r="15" stroke="black" fill="white" class="sc-iGgWBj fYmGgq"></circle><line x1="40" y1="40" x2="40" y2="80" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="10" y1="50" x2="70" y2="50" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="10" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="70" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line></g><text x="40" y="130" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Cittadino</text></g></svg><svg x="20" y="250" width="80" height="140" class="Visitatore" fill="#ffffff"><g><rect width="100%" height="100%" fill="none"></rect><g stroke="black" stroke-width="2"><circle cx="40" cy="25" r="15" stroke="black" fill="white" class="sc-iGgWBj fYmGgq"></circle><line x1="40" y1="40" x2="40" y2="80" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="10" y1="50" x2="70" y2="50" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="10" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="70" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line></g><text x="40" y="130" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Visitatore</text></g></svg><svg x="290" y="490" width="220" height="100" class="UC-01: Creazione Account" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-01: Creazione Account</text></g></svg><svg x="410" y="590" width="230" height="100" class="UC-03: Gestione Preferenze" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-03: Gestione Preferenze</text></g></svg><svg x="430" y="700" width="260" height="100" class="UC-04: Creazione Segnalazione" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-04: Creazione Segnalazione</text></g></svg><svg x="680" y="40" width="360" height="100" class="UC-05: Esplorazione Segnalazioni su Mappa" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-05: Esplorazione Segnalazioni su Mappa</text></g></svg><svg x="750" y="150" width="350" height="100" class="UC-06: Visualizzazione Elenco Segnalazioni" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-06: Visualizzazione Elenco Segnalazioni</text></g></svg><svg x="1090" y="240" width="210" height="100" class="UC-07: Esportazione CSV" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-07: Esportazione CSV</text></g></svg><svg x="420" y="20" width="160" height="100" class="UC-02 : Login" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-02 : Login</text></g></svg><svg x="680" y="320" width="360" height="100" class="US-08: Visualizzazione Dettagli Segnalazione" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">US-08: Visualizzazione Dettagli Segnalazione</text></g></svg><svg x="1650" y="190" width="270" height="100" class="Servizio mappe (OpenStreetMap)" fill="#ffffff"><g><rect width="100%" height="100%" stroke="black" fill="white" class="sc-fqkvVR uHYUy"></rect><text x="50%" y="16" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Servizio mappe (OpenStreetMap)</text><text x="50%" y="32" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">External System</text></g></svg><svg x="1680" y="580" width="260" height="100" class="Servizio di consegna via E-mail" fill="#ffffff"><g><rect width="100%" height="100%" stroke="black" fill="white" class="sc-fqkvVR uHYUy"></rect><text x="50%" y="16" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Servizio di consegna via E-mail</text><text x="50%" y="32" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">External System</text></g></svg><svg x="1690" y="870" width="240" height="100" class="Servizio Archiviazione Cloud" fill="#ffffff"><g><rect width="100%" height="100%" stroke="black" fill="white" class="sc-fqkvVR uHYUy"></rect><text x="50%" y="16" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Servizio Archiviazione Cloud</text><text x="50%" y="32" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">External System</text></g></svg><svg x="520" y="810" width="340" height="100" class="UC-09: Seguire Segnalazione" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-09: Seguire Segnalazione</text></g></svg><svg x="940" y="900" width="420" height="100" class="UC-10: Visualizzazione Aggiornamenti Segnalazione" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-10: Visualizzazione Aggiornamenti Segnalazione</text></g></svg><svg x="600" y="950" width="320" height="100" class="UC-11: Risposta a Operatore Comunale" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-11: Risposta a Operatore Comunale</text></g></svg><svg x="510" y="420" width="360" height="100" class="UC-12: Visualizzazione Statistiche Pubbliche" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-12: Visualizzazione Statistiche Pubbliche</text></g></svg><svg x="160" y="1370" width="80" height="140" class="Operatore Comunale" fill="#ffffff"><g><rect width="100%" height="100%" fill="none"></rect><g stroke="black" stroke-width="2"><circle cx="40" cy="25" r="15" stroke="black" fill="white" class="sc-iGgWBj fYmGgq"></circle><line x1="40" y1="40" x2="40" y2="80" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="10" y1="50" x2="70" y2="50" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="10" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="70" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line></g><text x="40" y="130" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Operatore Comunale</text></g></svg><svg x="530" y="1060" width="240" height="100" class="UC-13: Eliminazione Account" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-13: Eliminazione Account</text></g></svg><svg x="460" y="1220" width="350" height="100" class="UC-14: Visualizzazione nuove Segnalazioni" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-14: Visualizzazione nuove Segnalazioni</text></g></svg><svg x="1290" y="1080" width="190" height="100" class="UC-16: Invio Notifiche" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-16: Invio Notifiche</text></g></svg><svg x="560" y="1330" width="350" height="100" class="UC-15 Summary Aggiornamento Stato" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-15 &lt;&lt;Summary&gt;&gt; Aggiornamento Stato</text></g></svg><svg x="1370" y="1180" width="340" height="100" class="UC-17: Assegnazione Segnalazione Ufficio" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-17: Assegnazione Segnalazione Ufficio</text></g></svg><svg x="1480" y="1290" width="250" height="100" class="UC-18: Rifiuto Segnalazione" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-18: Rifiuto Segnalazione</text></g></svg><svg x="1370" y="1400" width="280" height="100" class="UC-19: Conclusione Segnalazione" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-19: Conclusione Segnalazione</text></g></svg><svg x="1280" y="1510" width="280" height="100" class="UC-20: Sospensione Segnalazione" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-20: Sospensione Segnalazione</text></g></svg><svg x="770" y="1430" width="220" height="100" class="UC-21: Contatta Cittadino" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-21: Contatta Cittadino</text></g></svg><svg x="560" y="1500" width="250" height="100" class="UC-22: Visualizzazione Storico" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-22: Visualizzazione Storico</text></g></svg><svg x="460" y="1600" width="270" height="100" class="UC-23: Ricerca Segnalazioni" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-23: Ricerca Segnalazioni</text></g></svg><svg x="440" y="1920" width="80" height="140" class="Amministratore di Sistema" fill="#ffffff"><g><rect width="100%" height="100%" fill="none"></rect><g stroke="black" stroke-width="2"><circle cx="40" cy="25" r="15" stroke="black" fill="white" class="sc-iGgWBj fYmGgq"></circle><line x1="40" y1="40" x2="40" y2="80" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="10" y1="50" x2="70" y2="50" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="10" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="70" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line></g><text x="40" y="130" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Amministratore di Sistema</text></g></svg><svg x="730" y="1820" width="410" height="100" class="UC-24: Summary Configurazione Applicazione" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-24: &lt;&lt;Summary&gt;&gt; Configurazione Applicazione</text></g></svg><svg x="1230" y="1760" width="220" height="100" class="UC-25: Gestione Permessi" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-25: Gestione Permessi</text></g></svg><svg x="1230" y="1880" width="330" height="100" class="UC-26: Gestione Categorie Segnalazione" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-26: Gestione Categorie Segnalazione</text></g></svg><svg x="710" y="1940" width="340" height="100" class="UC-27: Visualizzazione Statistiche Private" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-27: Visualizzazione Statistiche Private</text></g></svg><svg x="760" y="2060" width="260" height="100" class="UC-28: Registrazione Operatore" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">UC-28: Registrazione Operatore</text></g></svg><svg x="60" y="390" width="1" height="440" class="" fill="#ffffff"><g><marker id="marker-186b2394-f178-4978-9921-0b75dfe0d81e" viewBox="0 0 30 30" markerWidth="22" markerHeight="30" refX="30" refY="15" orient="auto" markerUnits="strokeWidth"><path d="M0,1 L0,29 L30,15 z" stroke="black" fill="white" class="sc-gEvEer fkqzOi"></path></marker><polyline points="0 440,0 0" stroke-width="1" marker-end="url(#marker-186b2394-f178-4978-9921-0b75dfe0d81e)" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="100" y="70" width="320" height="250" class="" fill="#ffffff"><g><path id="textpath-63aff693-fb8c-40e3-8347-de3adff52943" d="
+        M 0 240
+        L 320 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px"><textPath xlink:href="#textpath-63aff693-fb8c-40e3-8347-de3adff52943" startOffset="50%"></textPath></text><polyline points="0 250,320 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="100" y="320" width="190" height="220" class="" fill="#ffffff"><g><path id="textpath-68c1e8a1-3211-4e80-919d-cde378bdd2a5" d="
+        M 190 210
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(95.00000000000001, 110)
+            rotate(180)
+            translate(-95.00000000000001, -110)
+          "><textPath xlink:href="#textpath-68c1e8a1-3211-4e80-919d-cde378bdd2a5" startOffset="50%"></textPath></text><polyline points="190 220,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="100" y="640" width="310" height="260" class="" fill="#ffffff"><g><path id="textpath-f5201741-89c5-4ff1-b3da-9e2d7fe313df" d="
+        M 0 250
+        L 310 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px"><textPath xlink:href="#textpath-f5201741-89c5-4ff1-b3da-9e2d7fe313df" startOffset="50%"></textPath></text><polyline points="0 260,310 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="100" y="750" width="330" height="150" class="" fill="#ffffff"><g><path id="textpath-5344902d-d215-4f9e-a10b-4b69d8f5202b" d="
+        M 330 -10
+        L 0 140
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(165, 75)
+            rotate(180)
+            translate(-165, -75)
+          "><textPath xlink:href="#textpath-5344902d-d215-4f9e-a10b-4b69d8f5202b" startOffset="50%"></textPath></text><polyline points="330 0,0 150" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="100" y="90" width="580" height="230" class="" fill="#ffffff"><g><path id="textpath-8762ee28-463a-444c-bf1a-e21bce9d1c5f" d="
+        M 580 -10
+        L 0 220
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(290, 115)
+            rotate(180)
+            translate(-290, -115)
+          "><textPath xlink:href="#textpath-8762ee28-463a-444c-bf1a-e21bce9d1c5f" startOffset="50%"></textPath></text><polyline points="580 0,0 230" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="100" y="200" width="650" height="120" class="" fill="#ffffff"><g><path id="textpath-d2f1b8f3-f6db-4cb7-8e35-837303d6eb8b" d="
+        M 650 -10
+        L 0 110
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(325, 60)
+            rotate(180)
+            translate(-325, -60)
+          "><textPath xlink:href="#textpath-d2f1b8f3-f6db-4cb7-8e35-837303d6eb8b" startOffset="50%"></textPath></text><polyline points="650 0,0 120" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="925" y="250" width="165" height="40" class="" fill="#ffffff"><g><g><marker id="marker-0097df13-610b-4fd9-a305-34a56297c12f" viewBox="0 0 30 30" markerWidth="22" markerHeight="30" refX="30" refY="15" orient="auto" markerUnits="strokeWidth"><path d="M0,29 L30,15 L0,1" stroke="black" fill="none" class="sc-gEvEer bFSwyf"></path></marker><path d="
+          M 165 40 L 121.3740042275482 29.424001024860168
+          M 43.62599577245181 10.575998975139832 L 0 0
+        " stroke-dasharray="7" marker-end="url(#marker-0097df13-610b-4fd9-a305-34a56297c12f)" stroke="black" fill="white" class="sc-gEvEer fkqzOi"></path></g><path id="textpath-0097df13-610b-4fd9-a305-34a56297c12f" d="
+          M 121.3740042275482 29.424001024860168
+          L 43.62599577245181 10.575998975139832
+        "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" transform="
+              translate(82.5, 20)
+              rotate(180)
+              translate(-82.5, -20)
+            "><textPath xlink:href="#textpath-0097df13-610b-4fd9-a305-34a56297c12f" startOffset="50%">«extend»</textPath></text></g></svg><svg x="100" y="290" width="990" height="30" class="" fill="#ffffff"><g><path id="textpath-6b5f4307-22c7-4e54-a9da-b2ff919b48ed" d="
+        M 990 -10
+        L 0 20
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(495, 15)
+            rotate(180)
+            translate(-495, -15)
+          "><textPath xlink:href="#textpath-6b5f4307-22c7-4e54-a9da-b2ff919b48ed" startOffset="50%"></textPath></text><polyline points="990 0,0 30" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="1040" y="90" width="610" height="150" class="" fill="#ffffff"><g><g><marker id="marker-2d92af3e-9397-4d27-aa56-d24d79fe4d52" viewBox="0 0 30 30" markerWidth="22" markerHeight="30" refX="30" refY="15" orient="auto" markerUnits="strokeWidth"><path d="M0,29 L30,15 L0,1" stroke="black" fill="none" class="sc-gEvEer bFSwyf"></path></marker><path d="
+          M 610 150 L 343.8428677241522 84.55152485020136
+          M 266.1571322758478 65.44847514979864 L 0 0
+        " stroke-dasharray="7" marker-end="url(#marker-2d92af3e-9397-4d27-aa56-d24d79fe4d52)" stroke="black" fill="white" class="sc-gEvEer fkqzOi"></path></g><path id="textpath-2d92af3e-9397-4d27-aa56-d24d79fe4d52" d="
+          M 343.8428677241522 84.55152485020136
+          L 266.1571322758478 65.44847514979864
+        "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" transform="
+              translate(305, 75)
+              rotate(180)
+              translate(-305, -75)
+            "><textPath xlink:href="#textpath-2d92af3e-9397-4d27-aa56-d24d79fe4d52" startOffset="50%">«support»</textPath></text></g></svg><svg x="690" y="290" width="1095" height="460" class="" fill="#ffffff"><g><g><marker id="marker-9a504ed2-7a80-4fb5-a5e6-8fb260d0a5af" viewBox="0 0 30 30" markerWidth="22" markerHeight="30" refX="30" refY="15" orient="auto" markerUnits="strokeWidth"><path d="M0,29 L30,15 L0,1" stroke="black" fill="none" class="sc-gEvEer bFSwyf"></path></marker><path d="
+          M 1095 0 L 584.3780817145324 214.5078378185526
+          M 510.6219182854676 245.4921621814474 L 0 460
+        " stroke-dasharray="7" marker-end="url(#marker-9a504ed2-7a80-4fb5-a5e6-8fb260d0a5af)" stroke="black" fill="white" class="sc-gEvEer fkqzOi"></path></g><path id="textpath-9a504ed2-7a80-4fb5-a5e6-8fb260d0a5af" d="
+          M 584.3780817145324 214.5078378185526
+          L 510.6219182854676 245.4921621814474
+        "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" transform="
+              translate(547.5, 230)
+              rotate(180)
+              translate(-547.5, -230)
+            "><textPath xlink:href="#textpath-9a504ed2-7a80-4fb5-a5e6-8fb260d0a5af" startOffset="50%">«support»</textPath></text></g></svg><svg x="100" y="320" width="580" height="50" class="" fill="#ffffff"><g><path id="textpath-3470cd35-7c4e-4f75-902e-eb99918fbb7a" d="
+        M 580 40
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(290, 24.999999999999996)
+            rotate(180)
+            translate(-290, -24.999999999999996)
+          "><textPath xlink:href="#textpath-3470cd35-7c4e-4f75-902e-eb99918fbb7a" startOffset="50%"></textPath></text><polyline points="580 50,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="510" y="540" width="1170" height="90" class="" fill="#ffffff"><g><g><marker id="marker-4748a8de-8813-4041-8510-bc5f46db3d01" viewBox="0 0 30 30" markerWidth="22" markerHeight="30" refX="30" refY="15" orient="auto" markerUnits="strokeWidth"><path d="M0,29 L30,15 L0,1" stroke="black" fill="none" class="sc-gEvEer bFSwyf"></path></marker><path d="
+          M 1170 90 L 624.8821794200633 48.06785995538948
+          M 545.1178205799367 41.93214004461052 L 0 0
+        " stroke-dasharray="7" marker-end="url(#marker-4748a8de-8813-4041-8510-bc5f46db3d01)" stroke="black" fill="white" class="sc-gEvEer fkqzOi"></path></g><path id="textpath-4748a8de-8813-4041-8510-bc5f46db3d01" d="
+          M 624.8821794200633 48.06785995538948
+          L 545.1178205799367 41.93214004461052
+        "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" transform="
+              translate(585, 45)
+              rotate(180)
+              translate(-585, -45)
+            "><textPath xlink:href="#textpath-4748a8de-8813-4041-8510-bc5f46db3d01" startOffset="50%">«support»</textPath></text></g></svg><svg x="640" y="640" width="1050" height="280" class="" fill="#ffffff"><g><g><marker id="marker-d4a56436-f546-4397-a904-18624decba99" viewBox="0 0 30 30" markerWidth="22" markerHeight="30" refX="30" refY="15" orient="auto" markerUnits="strokeWidth"><path d="M0,29 L30,15 L0,1" stroke="black" fill="none" class="sc-gEvEer bFSwyf"></path></marker><path d="
+          M 1050 280 L 563.6493975840499 150.3065060224133
+          M 486.35060241595016 129.6934939775867 L 0 0
+        " stroke-dasharray="7" marker-end="url(#marker-d4a56436-f546-4397-a904-18624decba99)" stroke="black" fill="white" class="sc-gEvEer fkqzOi"></path></g><path id="textpath-d4a56436-f546-4397-a904-18624decba99" d="
+          M 563.6493975840499 150.3065060224133
+          L 486.35060241595016 129.6934939775867
+        "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" transform="
+              translate(525, 140)
+              rotate(180)
+              translate(-525, -140)
+            "><textPath xlink:href="#textpath-d4a56436-f546-4397-a904-18624decba99" startOffset="50%">«support»</textPath></text></g></svg><svg x="690" y="750" width="1000" height="170" class="" fill="#ffffff"><g><g><marker id="marker-7a314bc6-82af-495a-9228-f49df9aca4fa" viewBox="0 0 30 30" markerWidth="22" markerHeight="30" refX="30" refY="15" orient="auto" markerUnits="strokeWidth"><path d="M0,29 L30,15 L0,1" stroke="black" fill="none" class="sc-gEvEer bFSwyf"></path></marker><path d="
+          M 1000 170 L 539.4342338667927 91.70381975735475
+          M 460.5657661332073 78.29618024264525 L 0 0
+        " stroke-dasharray="7" marker-end="url(#marker-7a314bc6-82af-495a-9228-f49df9aca4fa)" stroke="black" fill="white" class="sc-gEvEer fkqzOi"></path></g><path id="textpath-7a314bc6-82af-495a-9228-f49df9aca4fa" d="
+          M 539.4342338667927 91.70381975735475
+          L 460.5657661332073 78.29618024264525
+        "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" transform="
+              translate(500, 85)
+              rotate(180)
+              translate(-500, -85)
+            "><textPath xlink:href="#textpath-7a314bc6-82af-495a-9228-f49df9aca4fa" startOffset="50%">«support»</textPath></text></g></svg><svg x="100" y="860" width="420" height="40" class="" fill="#ffffff"><g><path id="textpath-6799c686-9c52-4c83-8d91-81a76d2f3980" d="
+        M 420 -10
+        L 0 30
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(210, 20)
+            rotate(180)
+            translate(-210, -20)
+          "><textPath xlink:href="#textpath-6799c686-9c52-4c83-8d91-81a76d2f3980" startOffset="50%"></textPath></text><polyline points="420 0,0 40" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="860" y="630" width="820" height="230" class="" fill="#ffffff"><g><g><marker id="marker-fd2a9cf4-4227-495c-a356-6154666fb55a" viewBox="0 0 30 30" markerWidth="22" markerHeight="30" refX="30" refY="15" orient="auto" markerUnits="strokeWidth"><path d="M0,29 L30,15 L0,1" stroke="black" fill="none" class="sc-gEvEer bFSwyf"></path></marker><path d="
+          M 820 0 L 448.513678876952 104.19738275402567
+          M 371.486321123048 125.80261724597433 L 0 230
+        " stroke-dasharray="7" marker-end="url(#marker-fd2a9cf4-4227-495c-a356-6154666fb55a)" stroke="black" fill="white" class="sc-gEvEer fkqzOi"></path></g><path id="textpath-fd2a9cf4-4227-495c-a356-6154666fb55a" d="
+          M 448.513678876952 104.19738275402567
+          L 371.486321123048 125.80261724597433
+        "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" transform="
+              translate(410, 115)
+              rotate(180)
+              translate(-410, -115)
+            "><textPath xlink:href="#textpath-fd2a9cf4-4227-495c-a356-6154666fb55a" startOffset="50%">«support»</textPath></text></g></svg><svg x="100" y="900" width="840" height="50" class="" fill="#ffffff"><g><path id="textpath-6c646446-77bd-4b5d-9f5b-2848cb9f5c63" d="
+        M 840 40
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(420, 25)
+            rotate(180)
+            translate(-420, -25)
+          "><textPath xlink:href="#textpath-6c646446-77bd-4b5d-9f5b-2848cb9f5c63" startOffset="50%"></textPath></text><polyline points="840 50,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="1360" y="630" width="320" height="320" class="" fill="#ffffff"><g><g><marker id="marker-8eba6dff-aa17-4217-a982-30944f67455f" viewBox="0 0 30 30" markerWidth="22" markerHeight="30" refX="30" refY="15" orient="auto" markerUnits="strokeWidth"><path d="M0,29 L30,15 L0,1" stroke="black" fill="none" class="sc-gEvEer bFSwyf"></path></marker><path d="
+          M 320 0 L 188.2842712474619 131.7157287525381
+          M 131.7157287525381 188.2842712474619 L 0 320
+        " stroke-dasharray="7" marker-end="url(#marker-8eba6dff-aa17-4217-a982-30944f67455f)" stroke="black" fill="white" class="sc-gEvEer fkqzOi"></path></g><path id="textpath-8eba6dff-aa17-4217-a982-30944f67455f" d="
+          M 188.2842712474619 131.7157287525381
+          L 131.7157287525381 188.2842712474619
+        "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" transform="
+              translate(160, 160)
+              rotate(180)
+              translate(-160, -160)
+            "><textPath xlink:href="#textpath-8eba6dff-aa17-4217-a982-30944f67455f" startOffset="50%">«support»</textPath></text></g></svg><svg x="100" y="900" width="500" height="100" class="" fill="#ffffff"><g><path id="textpath-b122c101-9c60-431e-9ec1-d8af517cb78b" d="
+        M 500 90
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(250, 50)
+            rotate(180)
+            translate(-250, -50)
+          "><textPath xlink:href="#textpath-b122c101-9c60-431e-9ec1-d8af517cb78b" startOffset="50%"></textPath></text><polyline points="500 100,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="100" y="320" width="410" height="150" class="" fill="#ffffff"><g><path id="textpath-651d6b56-76c6-40e2-b62f-1931d3a81496" d="
+        M 410 140
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(205, 75)
+            rotate(180)
+            translate(-205, -75)
+          "><textPath xlink:href="#textpath-651d6b56-76c6-40e2-b62f-1931d3a81496" startOffset="50%"></textPath></text><polyline points="410 150,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="100" y="900" width="430" height="210" class="" fill="#ffffff"><g><path id="textpath-f20b9c39-e9e1-4a40-8324-637f91605a4e" d="
+        M 430 200
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(215, 105)
+            rotate(180)
+            translate(-215, -105)
+          "><textPath xlink:href="#textpath-f20b9c39-e9e1-4a40-8324-637f91605a4e" startOffset="50%"></textPath></text><polyline points="430 210,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="1385" y="630" width="295" height="450" class="" fill="#ffffff"><g><g><marker id="marker-7db54d09-2561-4c77-9e98-0829e930c995" viewBox="0 0 30 30" markerWidth="22" markerHeight="30" refX="30" refY="15" orient="auto" markerUnits="strokeWidth"><path d="M0,29 L30,15 L0,1" stroke="black" fill="none" class="sc-gEvEer bFSwyf"></path></marker><path d="
+          M 295 0 L 169.43001719307563 191.5474314003931
+          M 125.56998280692437 258.45256859960693 L 0 450
+        " stroke-dasharray="7" marker-end="url(#marker-7db54d09-2561-4c77-9e98-0829e930c995)" stroke="black" fill="white" class="sc-gEvEer fkqzOi"></path></g><path id="textpath-7db54d09-2561-4c77-9e98-0829e930c995" d="
+          M 169.43001719307563 191.5474314003931
+          L 125.56998280692437 258.45256859960693
+        "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" transform="
+              translate(147.5, 225)
+              rotate(180)
+              translate(-147.5, -225)
+            "><textPath xlink:href="#textpath-7db54d09-2561-4c77-9e98-0829e930c995" startOffset="50%">«support»</textPath></text></g></svg><svg x="910" y="1130" width="380" height="250" class="" fill="#ffffff"><g><g><marker id="marker-adaf71b5-7a39-4ff7-abc8-47564e1804dc" viewBox="0 0 30 30" markerWidth="22" markerHeight="30" refX="30" refY="15" orient="auto" markerUnits="strokeWidth"><path d="M0,29 L30,15 L0,1" stroke="black" fill="none" class="sc-gEvEer bFSwyf"></path></marker><path d="
+          M 0 250 L 156.5833167102424 146.98466005905107
+          M 223.4166832897576 103.01533994094893 L 380 0
+        " stroke-dasharray="7" marker-end="url(#marker-adaf71b5-7a39-4ff7-abc8-47564e1804dc)" stroke="black" fill="white" class="sc-gEvEer fkqzOi"></path></g><path id="textpath-adaf71b5-7a39-4ff7-abc8-47564e1804dc" d="
+          M 156.5833167102424 146.98466005905107
+          L 223.4166832897576 103.01533994094893
+        "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none"><textPath xlink:href="#textpath-adaf71b5-7a39-4ff7-abc8-47564e1804dc" startOffset="50%">«include»</textPath></text></g></svg><svg x="240" y="1270" width="220" height="170" class="" fill="#ffffff"><g><path id="textpath-0628f507-d013-43d9-9005-c8d12d77971d" d="
+        M 0 160
+        L 220 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px"><textPath xlink:href="#textpath-0628f507-d013-43d9-9005-c8d12d77971d" startOffset="50%"></textPath></text><polyline points="0 170,220 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="240" y="1380" width="320" height="60" class="" fill="#ffffff"><g><path id="textpath-e543bf8f-a3e7-4006-a5cf-df200a7eaf7b" d="
+        M 0 50
+        L 320 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px"><textPath xlink:href="#textpath-e543bf8f-a3e7-4006-a5cf-df200a7eaf7b" startOffset="50%"></textPath></text><polyline points="0 60,320 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="910" y="1230" width="460" height="150" class="" fill="#ffffff"><g><path id="textpath-0c7aaa83-cca6-465a-855c-416bb099eeb4" d="
+        M 460 -10
+        L 0 140
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(230, 75)
+            rotate(180)
+            translate(-230, -75)
+          "><textPath xlink:href="#textpath-0c7aaa83-cca6-465a-855c-416bb099eeb4" startOffset="50%"></textPath></text><polyline points="460 0,0 150" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="910" y="1340" width="570" height="40" class="" fill="#ffffff"><g><path id="textpath-06151c9c-3871-4d1f-9d4d-4876ce3c475a" d="
+        M 570 -10
+        L 0 30
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(285, 20)
+            rotate(180)
+            translate(-285, -20)
+          "><textPath xlink:href="#textpath-06151c9c-3871-4d1f-9d4d-4876ce3c475a" startOffset="50%"></textPath></text><polyline points="570 0,0 40" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="910" y="1380" width="460" height="70" class="" fill="#ffffff"><g><path id="textpath-1721f424-e8d3-4ac1-a626-41f43dd8bf33" d="
+        M 460 60
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(230, 35)
+            rotate(180)
+            translate(-230, -35)
+          "><textPath xlink:href="#textpath-1721f424-e8d3-4ac1-a626-41f43dd8bf33" startOffset="50%"></textPath></text><polyline points="460 70,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="910" y="1380" width="370" height="180" class="" fill="#ffffff"><g><path id="textpath-7a139f9a-8025-4ac5-89c5-aabb66b6fd5a" d="
+        M 370 170
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(185, 90)
+            rotate(180)
+            translate(-185, -90)
+          "><textPath xlink:href="#textpath-7a139f9a-8025-4ac5-89c5-aabb66b6fd5a" startOffset="50%"></textPath></text><polyline points="370 180,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="240" y="1440" width="530" height="40" class="" fill="#ffffff"><g><path id="textpath-b3318760-7d95-4377-9878-332fb85aea94" d="
+        M 530 30
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(265, 20)
+            rotate(180)
+            translate(-265, -20)
+          "><textPath xlink:href="#textpath-b3318760-7d95-4377-9878-332fb85aea94" startOffset="50%"></textPath></text><polyline points="530 40,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="240" y="1440" width="320" height="110" class="" fill="#ffffff"><g><path id="textpath-284d8423-258c-449c-ac56-16e6b7ec3148" d="
+        M 320 100
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(160, 55)
+            rotate(180)
+            translate(-160, -55)
+          "><textPath xlink:href="#textpath-284d8423-258c-449c-ac56-16e6b7ec3148" startOffset="50%"></textPath></text><polyline points="320 110,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="240" y="1440" width="220" height="210" class="" fill="#ffffff"><g><path id="textpath-ffdd011a-69b4-41e9-9d6d-43582bb3fc65" d="
+        M 220 200
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(110, 105)
+            rotate(180)
+            translate(-110, -105)
+          "><textPath xlink:href="#textpath-ffdd011a-69b4-41e9-9d6d-43582bb3fc65" startOffset="50%"></textPath></text><polyline points="220 210,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="520" y="1870" width="210" height="120" class="" fill="#ffffff"><g><path id="textpath-bd14c7bf-e5b6-4f6f-b927-43ee28cf52c9" d="
+        M 210 -10
+        L 0 110
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(105, 60)
+            rotate(180)
+            translate(-105, -60)
+          "><textPath xlink:href="#textpath-bd14c7bf-e5b6-4f6f-b927-43ee28cf52c9" startOffset="50%"></textPath></text><polyline points="210 0,0 120" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="1140" y="1810" width="90" height="60" class="" fill="#ffffff"><g><path id="textpath-015fff0b-4ee9-4eb9-b368-38714e1b21c6" d="
+        M 0 50
+        L 90 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px"><textPath xlink:href="#textpath-015fff0b-4ee9-4eb9-b368-38714e1b21c6" startOffset="50%"></textPath></text><polyline points="0 60,90 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="1140" y="1870" width="90" height="60" class="" fill="#ffffff"><g><path id="textpath-caed6524-7499-44da-96d3-dab784de17c0" d="
+        M 90 50
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(45, 30)
+            rotate(180)
+            translate(-45, -30)
+          "><textPath xlink:href="#textpath-caed6524-7499-44da-96d3-dab784de17c0" startOffset="50%"></textPath></text><polyline points="90 60,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="520" y="1990" width="190" height="1" class="" fill="#ffffff"><g><path id="textpath-2e803544-1385-4173-bf3d-2885a8a33511" d="
+        M 190 -10
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(95, 0)
+            rotate(180)
+            translate(-95, 0)
+          "><textPath xlink:href="#textpath-2e803544-1385-4173-bf3d-2885a8a33511" startOffset="50%"></textPath></text><polyline points="190 0,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="520" y="1990" width="240" height="120" class="" fill="#ffffff"><g><path id="textpath-8fb8e23a-ff45-4eae-b2ec-ee00652ac82a" d="
+        M 240 110
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(120, 60)
+            rotate(180)
+            translate(-120, -60)
+          "><textPath xlink:href="#textpath-8fb8e23a-ff45-4eae-b2ec-ee00652ac82a" startOffset="50%"></textPath></text><polyline points="240 120,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg></svg>
