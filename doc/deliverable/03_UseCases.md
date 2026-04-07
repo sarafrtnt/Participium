@@ -3,7 +3,7 @@
 
 Attach your use case diagram as an image under `../data/img/` and link it here:
 
-![UCD Visitatore](../../data/img/UseCaseDiagram_Visitatori.svg)
+![UCD Visitatore](../../data/img/UseCaseDiagramFinale.svg)
 
 Also, make sure to include the JSON source file downloaded from the UML Modeler used to draw the diagram in the `../data/` folder.
 
@@ -31,6 +31,9 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 <br>
 <br>
 
+**N.B. Nel diagramma degli Use Case, il Visitatore è indicato come attore primario del Login (UC-02) in quanto rappresenta l'utente nel suo stato 'non autenticato'. Sebbene l'azione sia finalizzata a ottenere il ruolo di Cittadino (o Operatore/Admin), il sistema identifica il soggetto come Visitatore finché le credenziali non vengono convalidate. Pertanto, il Login funge da 'ponte' tecnologico: l'utente inizia la procedura come entità anonima e la conclude assumendo l'identità digitale registrata, sbloccando così le funzionalità riservate.**
+
+
 | Use Case                |    Login                                                  |
 |:------------------------|:----------------------------|
 | ID                      |   UC-02                        |
@@ -51,6 +54,7 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 <br>
 <br>
 
+**Nota: d'ora in avanti si assume che ogni Use Case avente per primary actor Cittadino Registrato, Operatore Comunale o Ammministratore, abbia come Precondition: utente loggato.**
 
 | Use Case                |   Gestione Preferenze                                                  |
 |:------------------------|:----------------------------|
@@ -280,7 +284,7 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 | Intention in Context    |   L'operatore comunale dell'ufficio di verifica desidera consultare le nuove segnalazioni inviate dai cittadini registrati. |
 | Primary actor           |   Operatore Comunale           |
 | Supporting actors       |-                            |
-| Stakeholders' interests |Comune: visualizzazione pagina di dettaglio per ogni segnalazione che mostri foto, posizione, stato corrente e storico degli aggiornamenti [FR-07].<br></br>Cittadino: segnalazioni visibili agli operatori.                       |
+| Stakeholders' interests |Comune: visualizzazione pagina di dettaglio per ogni segnalazione che mostri foto, posizione, stato corrente e storico degli aggiornamenti.<br></br>Cittadino: segnalazioni visibili agli operatori.                       |
 | Precondition            |   Sono presenti delle nuove segnalazioni. |
 | Minimum guarantees      |   Nessuna segnalazione viene modificata.                             |
 | Success guarantees      |   L’operatore visualizza l’elenco delle segnalazioni.                             |
@@ -292,8 +296,6 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 <br>
 <br>
 
-
-N.B. D'ora in avanti si assume sempre la precondition: l'operatore è autenticato.
 
 | Use Case                |   Aggiornamento Stato          |
 |:------------------------|:----------------------------|
@@ -343,7 +345,7 @@ N.B. D'ora in avanti si assume sempre la precondition: l'operatore è autenticat
 | Intention in Context    |   Cambio stato di una segnalazione in "Assigned".                 |
 | Primary actor           |   Operatore comunale           |
 | Supporting actors       |   Uffici Tecnici          |
-| Stakeholders' interests |   Comune: Comunicazione agli uffici tecnici comunali competenti per l'intervento[FR-17] e coda di moderazione per approvare  segnalazioni [FR-15]     |
+| Stakeholders' interests |   Comune: Comunicazione agli uffici tecnici comunali competenti per l'intervento e coda di moderazione per approvare  segnalazioni.     |
 | Precondition            |   Presenza di una segnalazione in Pending Approval/Suspended tra la lista di segnalazioni.       |
 | Minimum guarantees      |   La segnalazione rimane nel sistema e non vengono persi i dati precedentemente inseriti.    |
 | Success guarantees      |   La segnalazione passa allo stato Assigned.         |
@@ -364,7 +366,7 @@ N.B. D'ora in avanti si assume sempre la precondition: l'operatore è autenticat
 | Intention in Context    |   Impostare una segnalazione come "Rejected".   |
 | Primary actor           |   Operatore comunale           |
 | Supporting actors       |   -                             |
-| Stakeholders' interests |   Comune: rifiuto di segnalazioni false o con presenza di immagini non conformi alla privacy, coda di moderazione per respingere segnalazioni [FR-15].                           |
+| Stakeholders' interests |   Comune: rifiuto di segnalazioni false o con presenza di immagini non conformi alla privacy, coda di moderazione per respingere segnalazioni.                           |
 | Precondition            |   Presenza di una segnalazione in Pending Approval o Suspended tra la lista di segnalazioni.                             |
 | Minimum guarantees      |    Motivazione obbligatoria.             |
 | Success guarantees      |   Segnalazione respinta con motivazione.   |
@@ -395,12 +397,10 @@ FR-15 (moderazione)
 | Main success scenario   | 1. L’operatore apre la segnalazione.<br>2. Il sistema mostra dettagli e allegati <br>3. L’operatore seleziona "Resolved" e conferma l'operazione.<br>4. Il sistema aggiorna stato.         |
 | Extensions              | 3a. Segnalazione non ancora in lavorazione: <br>&nbsp;&nbsp;&nbsp;&nbsp; 3a.1. Il sistema impedisce la chiusura. <br>4a. Assegnazione stato errato:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1. Il sistema notifica il fallimento e mantiene lo stato precedente.  |
 
-
-
-FR-09 (stato Resolved)
-FR-10 (notifiche)
-
+---
 <br>
+<br>
+
 
 | Use Case                |   Sospensione Segnalazione  |
 |:------------------------|:----------------------------|
@@ -410,7 +410,7 @@ FR-10 (notifiche)
 | Intention in Context    |   La segnalazione passa allo stato "Suspended" fino a ulteriori sviluppi.  |
 | Primary actor           |   Operatore comunale           |
 | Supporting actors       |   -                           |
-| Stakeholders' interests |   Comune: rapporto sulle segnalazioni completo, una coda di moderazione per richiedere modifiche alle segnalazioni [FR-15].  |
+| Stakeholders' interests |   Comune: rapporto sulle segnalazioni completo, una coda di moderazione per richiedere modifiche alle segnalazioni.  |
 | Precondition            |   Segnalazione non chiara o sospesa internamente. |
 | Minimum guarantees      |   La segnalazione rimane nel sistema e non vengono persi i dati precedentemente inseriti.   |
 | Success guarantees      |   Cambiamento stato.            |
@@ -418,11 +418,10 @@ FR-10 (notifiche)
 | Main success scenario   |   1. L’operatore apre la segnalazione. <br>2. Il sistema mostra dettagli e allegati. <br>3. L’operatore seleziona "Suspended".<br> 4. Il sistema aggiorna lo stato.      |
 | Extensions              |   4a. Assegnazione stato errato:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1 Il sistema notifica il fallimento e mantiene lo stato precedente.|
 
-
-FR-09 (stato Suspended)
-FR-10 (notifiche)
-FR-15 (moderazione / revisione)
+---
 <br>
+<br>
+
 
 
 | Use Case                |   Contatta il cittadino |
@@ -441,11 +440,10 @@ FR-15 (moderazione / revisione)
 | Main success scenario   |   1. L'operatore richiede di visualizzare una segnalazione.<br>2. Il sistema mostra le informazioni relative alla segnalazione. <br>3. L'operatore richiede di contattare il cittadino che ha effettuato la segnalazione. <br>4. Il sistema apre la chat con il cittadino. <br>5. L'operatore inserisce il contenuto del messaggio e ne richiede l'invio. <br>6. Il sistema convalida il contenuto del messaggio e invia una notifica al cittadino.     |
 | Extensions              |   6a. Contenuto del messaggio vuoto:<br>&nbsp;&nbsp;&nbsp;&nbsp;6a.1. Il sistema visualizza un messaggio di errore e chiede all'operatore di inserire il contenuto.<br>&nbsp;&nbsp;&nbsp;&nbsp;6a.2. Il caso d'uso riprende dal punto 5. |
 
-
-
-UC-07 - FR-11
-UC-07 - FR-10
+---
 <br>
+<br>
+
 
 | Use Case                |   Visualizzazione storico segnalazioni|
 |:------------------------|:----------------------------|
@@ -455,39 +453,40 @@ UC-07 - FR-10
 | Intention in Context    |   Consultare i vari dettagli e aggiornamenti (storico) di segnalazioni. |
 | Primary actor           |   Operatore comunale           |
 | Supporting actors       |                             |
-| Stakeholders' interests |   Comune: visualizzazione pagina di dettaglio per ogni segnalazione che mostri foto, posizione, stato corrente e storico degli aggiornamenti [FR-07].                  |
+| Stakeholders' interests |   Comune: visualizzazione pagina di dettaglio per ogni segnalazione che mostri foto, posizione, stato corrente e storico degli aggiornamenti.                  |
 | Precondition            |                             |
 | Minimum guarantees      |   Nessuna segnalazione viene modificata.    |
 | Success guarantees      |   L’operatore visualizza l’elenco degli aggiornamenti delle segnalazioni.     |
 | Trigger                 |- |
-| Main success scenario   |<ol><li> Il sistema carica gli aggiornamenti della segnalazione </li></ol>                             |
-| Extensions              |1a. Nessuno storico disponibile <br> 1a.1 il sistema mostra errore <br> <br> 1b. Errore caricamento storico <br> 1b.1 il sistema mostra errore |
+| Main success scenario   |   1. L’operatore accede alla lista delle segnalazioni.<br> 2. Il sistema mostra l’elenco delle segnalazioni.<br>3. L’operatore seleziona una segnalazione.<br>4. Il sistema apre la pagina di dettaglio con lo storico degli aggiornamenti della segnalazione. |
+| Extensions              |   4a. Nessuno storico disponibile:<br>&nbsp;&nbsp;&nbsp;&nbsp;4a.1 Il sistema informa l'operatore e il caso d'uso termina.<br>4b. Errore caricamento storico:<br>&nbsp;&nbsp;&nbsp;&nbsp;4b.1 Il sistema mostra errore e il caso d'uso fallisce. |
 
-FR-07 (pagina storico)
 
+---
 <br>
+<br>
+
 
 | Use Case                |   Ricerca segnalazioni|
 |:------------------------|:----------------------------|
 | ID                      |   UC-23                       |
 | Scope                   |   Piattaforma Participium                  |
 | Level                   |   User goal                    |
-| Intention in Context    |   Possibilità di ricercare una segnalazione in base a vari filtri|
+| Intention in Context    |   Possibilità di ricercare una segnalazione in base a vari filtri. |
 | Primary actor           |   Operatore comunale           |
 | Supporting actors       |   -              |
 | Stakeholders' interests |   Comune: visualizzazione di segnalazioni su mappa e per filtri.         |
 | Precondition            |   -                             |
-| Minimum guarantees      |   L’operatore visualizza una lista |
-| Success guarantees      |   L’operatore visualizza l’elenco delle segnalazioni di interesse|
+| Minimum guarantees      |   L’operatore visualizza una lista. |
+| Success guarantees      |   L’operatore visualizza l’elenco delle segnalazioni di interesse. |
 | Trigger                 |   - |
 | Main success scenario   |   1. L'operatore clicca sulla barra di ricerca.<br> 2. Il sistema carica la lista di segnalazioni disponibili. <br>3. L'operatore inserisce i campi di ricerca e eventuali filtri. <br>4. Il sistema mostra le segnalazioni corrispondenti.  |
 | Extensions              |   2a. Campo ricerca vuoto:<br>&nbsp;&nbsp;&nbsp;&nbsp;2a.1. Il sistema mostra tutte le segnalazioni<br>3a. Nessuna segnalazione disponibile per i filtri selezionato:<br>&nbsp;&nbsp;&nbsp;&nbsp;3a.1. L'operatore visualizza la mappa/lista vuota.   |
 
-FR-06 (filtri)
-FR-05 (visualizzazione)
-FR-04 (mappa OpenStreetMap)
+---
 <br>
 <br>
+
 | Use Case | Configurazione Applicazione |
 |:---|:---|
 | ID | UC-24 |
