@@ -1,0 +1,48 @@
+<svg width="841" height="621" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#ffffff"><defs><style>
+  text {
+    fill: #212529;
+    font-family: Helvetica Neue, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+  }
+
+  marker, text {
+    fill-opacity: 1;
+  }
+
+  * {
+    overflow: visible;
+  }
+</style></defs><svg x="470" y="20" width="80" height="140" class="Cittadino registrato" fill="#ffffff"><g><rect width="100%" height="100%" fill="none"></rect><g stroke="black" stroke-width="2"><circle cx="40" cy="25" r="15" stroke="black" fill="white" class="sc-iGgWBj fYmGgq"></circle><line x1="40" y1="40" x2="40" y2="80" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="10" y1="50" x2="70" y2="50" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="10" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="70" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line></g><text x="40" y="130" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Cittadino registrato</text></g></svg><svg x="740" y="140" width="80" height="140" class="Visitatore" fill="#ffffff"><g><rect width="100%" height="100%" fill="none"></rect><g stroke="black" stroke-width="2"><circle cx="40" cy="25" r="15" stroke="black" fill="white" class="sc-iGgWBj fYmGgq"></circle><line x1="40" y1="40" x2="40" y2="80" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="10" y1="50" x2="70" y2="50" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="10" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="70" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line></g><text x="40" y="130" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Visitatore</text></g></svg><svg x="690" y="370" width="80" height="140" class="Personale Comunale" fill="#ffffff"><g><rect width="100%" height="100%" fill="none"></rect><g stroke="black" stroke-width="2"><circle cx="40" cy="25" r="15" stroke="black" fill="white" class="sc-iGgWBj fYmGgq"></circle><line x1="40" y1="40" x2="40" y2="80" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="10" y1="50" x2="70" y2="50" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="10" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="70" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line></g><text x="40" y="130" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Personale Comunale</text></g></svg><svg x="470" y="460" width="80" height="140" class="Amministratore di Sistema" fill="#ffffff"><g><rect width="100%" height="100%" fill="none"></rect><g stroke="black" stroke-width="2"><circle cx="40" cy="25" r="15" stroke="black" fill="white" class="sc-iGgWBj fYmGgq"></circle><line x1="40" y1="40" x2="40" y2="80" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="10" y1="50" x2="70" y2="50" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="10" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line><line x1="40" y1="80" x2="70" y2="110" stroke="black" class="sc-imWYAI kESMEa"></line></g><text x="40" y="130" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Amministratore di Sistema</text></g></svg><svg x="430" y="260" width="160" height="100" class="Participium" fill="#ffffff"><g><ellipse cx="50%" cy="50%" rx="50%" ry="50%" stroke="black" fill="white" class="sc-kAyceB ldFMTf"></ellipse><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Participium</text></g></svg><svg x="20" y="110" width="270" height="100" class="Servizio mappe (OpenStreetMap)" fill="#ffffff"><g><rect width="100%" height="100%" stroke="black" fill="white" class="sc-fqkvVR uHYUy"></rect><text x="50%" y="16" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Servizio mappe (OpenStreetMap)</text><text x="50%" y="32" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">External System</text></g></svg><svg x="20" y="260" width="260" height="100" class="Servizio di consegna via E-mail" fill="#ffffff"><g><rect width="100%" height="100%" stroke="black" fill="white" class="sc-fqkvVR uHYUy"></rect><text x="50%" y="16" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Servizio di consegna via E-mail</text><text x="50%" y="32" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">External System</text></g></svg><svg x="50" y="420" width="240" height="100" class="Servizio Archiviazione Cloud" fill="#ffffff"><g><rect width="100%" height="100%" stroke="black" fill="white" class="sc-fqkvVR uHYUy"></rect><text x="50%" y="16" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">Servizio Archiviazione Cloud</text><text x="50%" y="32" dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none">External System</text></g></svg><svg x="510" y="160" width="1" height="100" class="" fill="#ffffff"><g><path id="textpath-b1f77856-d224-4586-9096-15d868802ef6" d="
+        M 0 90
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px"><textPath xlink:href="#textpath-b1f77856-d224-4586-9096-15d868802ef6" startOffset="50%"></textPath></text><polyline points="0 100,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="510" y="360" width="1" height="100" class="" fill="#ffffff"><g><path id="textpath-31a470a9-f432-4f0c-823d-389170a9fd0f" d="
+        M 0 90
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px"><textPath xlink:href="#textpath-31a470a9-f432-4f0c-823d-389170a9fd0f" startOffset="50%"></textPath></text><polyline points="0 100,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="590" y="210" width="150" height="100" class="" fill="#ffffff"><g><path id="textpath-16d50ca6-97b5-47cf-96e7-7c1e39d13186" d="
+        M 0 90
+        L 150 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px"><textPath xlink:href="#textpath-16d50ca6-97b5-47cf-96e7-7c1e39d13186" startOffset="50%"></textPath></text><polyline points="0 100,150 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="590" y="310" width="100" height="130" class="" fill="#ffffff"><g><path id="textpath-a0cbde57-6c0c-4d28-94a9-e74134dd4f15" d="
+        M 100 120
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(50, 65)
+            rotate(180)
+            translate(-50, -65)
+          "><textPath xlink:href="#textpath-a0cbde57-6c0c-4d28-94a9-e74134dd4f15" startOffset="50%"></textPath></text><polyline points="100 130,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="290" y="160" width="140" height="150" class="" fill="#ffffff"><g><path id="textpath-3ae20126-0fd0-4766-a835-ada7cb5d393f" d="
+        M 140 140
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(70, 75)
+            rotate(180)
+            translate(-70, -75)
+          "><textPath xlink:href="#textpath-3ae20126-0fd0-4766-a835-ada7cb5d393f" startOffset="50%"></textPath></text><polyline points="140 150,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="280" y="310" width="150" height="1" class="" fill="#ffffff"><g><path id="textpath-a787aa32-9e30-4144-b98c-66f08726018c" d="
+        M 150 -10
+        L 0 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px" transform="
+            translate(75, 0)
+            rotate(180)
+            translate(-75, 0)
+          "><textPath xlink:href="#textpath-a787aa32-9e30-4144-b98c-66f08726018c" startOffset="50%"></textPath></text><polyline points="150 0,0 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg><svg x="290" y="310" width="140" height="160" class="" fill="#ffffff"><g><path id="textpath-efa7e6af-7fde-4700-83d0-ee009e747521" d="
+        M 0 150
+        L 140 -10
+    "></path><text dominant-baseline="middle" text-anchor="middle" font-weight="bold" pointer-events="none" dy="20px"><textPath xlink:href="#textpath-efa7e6af-7fde-4700-83d0-ee009e747521" startOffset="50%"></textPath></text><polyline points="0 160,140 0" stroke-width="1" stroke="black" fill="none" class="sc-aXZVg eMElBf"></polyline></g></svg></svg>
