@@ -1,9 +1,10 @@
 from __future__ import annotations
+from datetime import datetime
 
 from participium.core.utils import parse_date
 
 @pytest.mark.parametrize("value, expected", [
-    ("2026-04-19T11:42:00", datetime("2026-04-19T11:42:00")), # TC-01
+    ("2026-04-19T11:42:00", datetime(2026, 4, 19, 11, 42, 0)), # TC-01
     ("", None),                     # TC-02
     (None, None),                   # TC-03
 ])

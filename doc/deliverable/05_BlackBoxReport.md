@@ -14,19 +14,24 @@ Suggested test file: `test_parse_date.py`
 
 Prototype: `parse_date(value: str | None) -> datetime | None`
 
-ISO-8601 standard datetime string format: `YYYY-MM-DDTHH:mm:ss±hh:mm`
-
 | TC-ID | value | Expected | Fixture |
 | :---- | :---- | :------- | :------ |
-| TC-01 | "2026-04-19T11:42:00" | datetime("2026-04-19T11:42:00") | |
-| TC-02 | "" | None | |
-| TC-03 | None | None | |
-| TC-04 | "19-04-2026" | ValueError | Formato errato (boundary) |
-| TC-05 | "2026-13-01" | ValueError | Mese inesistente (boundary) |
-| TC-06 | "2023-02-29" | ValueError | Anno non bisestile (boundary) |
-| TC-07 | "2026-04-31" | ValueError | Giorno del mese non esistente (boundary) |
-| TC-08 | "1500-13-01" | ValueError | Anno non supportato dal sistema (boundary) |
-| TC-09 | "2026.04.19" | ValueError | Formato errato (boundary) |
+| TC-01 | "2026-04-19T11:42:00" | datetime("2026-04-19T11:42:00") | - |
+| TC-02 | "" | None | - |
+| TC-03 | None | None | - |
+| TC-04 | "19-04-2026" | ValueError | - |
+| TC-05 | "2026-13-01" | ValueError | - |
+| TC-06 | "2023-02-29" | ValueError | - |
+| TC-07 | "2026-04-31" | ValueError | - |
+| TC-08 | "1500-13-01" | ValueError | - |
+| TC-09 | "2026.04.19" | ValueError | - |
+
+- TC-04: Formato errato;
+- TC-05: Mese inesistente;
+- TC-06: Anno non bisestile;
+- TC-07: Giorno del mese non esistente;
+- TC-08: Anno non supportato dal sistema;
+- TC-09: Formato errato;
 
 ## 3 `participium.core.status_flow.ensure_transition_allowed`
 
@@ -105,7 +110,11 @@ Prototype: `create_notification(user: User | None, notification_type: Notificati
 
 | TC-ID | user | notification_type | title | body | report | Expected | Fixture |
 | :---- | :--- | :---------------- | :---- | :--- | :----- | :------- | :------ |
-|  |  |  |  |  |  |  |  |
+| TC-01 | None  | SYSTEM | "Creazione Account" | "Creazione account avvenuta"  | None | None | - |
+| TC-02 | User (id: 1) | STATUS_CHANGE | "Aggiornamento Stato" | "Stato segnalazione aggiornato" | Report | Notification | Esiste User e Report |
+| TC-03 | User (id: 2) | MESSAGE | "Nuovo Messaggio" | "Aggiornamento conversazione operatore" | None | Notification | Esiste User |
+| TC-04 | User (id: 2) | MESSAGE | "" | "Aggiornamento conversazione operatore" | None | Notification | Esiste User |
+| TC-05 | User (id: 2) | MESSAGE | "Nuovo Messaggio" | "" | None | Notification | Esiste User |
 
 ## 10 `participium.services.user_service.UserService.update_profile`
 
