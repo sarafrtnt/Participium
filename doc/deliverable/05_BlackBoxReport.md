@@ -14,9 +14,19 @@ Suggested test file: `test_parse_date.py`
 
 Prototype: `parse_date(value: str | None) -> datetime | None`
 
+ISO-8601 standard datetime string format: `YYYY-MM-DDTHH:mm:ss±hh:mm`
+
 | TC-ID | value | Expected | Fixture |
 | :---- | :---- | :------- | :------ |
-|  |  |  |  |
+| TC-01 | "2026-04-19T11:42:00" | datetime("2026-04-19T11:42:00") | |
+| TC-02 | "" | None | |
+| TC-03 | None | None | |
+| TC-04 | "19-04-2026" | ValueError | Formato errato (boundary) |
+| TC-05 | "2026-13-01" | ValueError | Mese inesistente (boundary) |
+| TC-06 | "2023-02-29" | ValueError | Anno non bisestile (boundary) |
+| TC-07 | "2026-04-31" | ValueError | Giorno del mese non esistente (boundary) |
+| TC-08 | "1500-13-01" | ValueError | Anno non supportato dal sistema (boundary) |
+| TC-09 | "2026.04.19" | ValueError | Formato errato (boundary) |
 
 ## 3 `participium.core.status_flow.ensure_transition_allowed`
 
