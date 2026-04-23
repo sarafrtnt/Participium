@@ -26,6 +26,7 @@ Prototype: `parse_date(value: str | None) -> datetime | None`
 | TC-08 | "1500-13-01" | ValueError | - |
 | TC-09 | "2026.04.19" | ValueError | - |
 
+### Note
 - TC-04: Formato errato;
 - TC-05: Mese inesistente;
 - TC-06: Anno non bisestile;
@@ -111,10 +112,10 @@ Prototype: `create_notification(user: User | None, notification_type: Notificati
 | TC-ID | user | notification_type | title | body | report | Expected | Fixture |
 | :---- | :--- | :---------------- | :---- | :--- | :----- | :------- | :------ |
 | TC-01 | None  | SYSTEM | "Creazione Account" | "Creazione account avvenuta"  | None | None | - |
-| TC-02 | User (id: 1) | STATUS_CHANGE | "Aggiornamento Stato" | "Stato segnalazione aggiornato" | Report | Notification | Esiste User e Report |
-| TC-03 | User (id: 2) | MESSAGE | "Nuovo Messaggio" | "Aggiornamento conversazione operatore" | None | Notification | Esiste User |
-| TC-04 | User (id: 2) | MESSAGE | "" | "Aggiornamento conversazione operatore" | None | Notification | Esiste User |
-| TC-05 | User (id: 2) | MESSAGE | "Nuovo Messaggio" | "" | None | Notification | Esiste User |
+| TC-02 | User | STATUS_CHANGE | "Aggiornamento Stato" | "Stato segnalazione aggiornato" | Report | Notification | Esiste User e Report |
+| TC-03 | User | MESSAGE | "Nuovo Messaggio" | "Aggiornamento conversazione operatore" | None | Notification | Esiste User |
+| TC-04 | User | MESSAGE | "" | "Aggiornamento conversazione operatore" | None | Notification | Esiste User |
+| TC-05 | User | MESSAGE | "Nuovo Messaggio" | "" | None | Notification | Esiste User |
 
 ## 10 `participium.services.user_service.UserService.update_profile`
 
