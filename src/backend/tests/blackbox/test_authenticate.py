@@ -1,17 +1,16 @@
 from __future__ import annotations
-
 import pytest
 from participium.core.exceptions import AuthenticationError
 from participium.models.user import User
 from participium.services.auth_service import AuthService
 
+# --- COSTANTI DI INPUT ---
 VALID_IDENTIFIER = "mario.rossi"
 VALID_EMAIL = "mario.rossi@example.com"
 VALID_PASSWORD = "password123"
 WRONG_PASSWORD = "wrong_password"
 NON_EXISTENT_IDENTIFIER = "non.esisto"
 
-# --- UTENTI GLOBALI ---
 USER_ACTIVE = User(
     id=101,
     username="mario.rossi",
@@ -49,55 +48,36 @@ USER_UNVERIFIED = User(
 )
 
 @pytest.fixture
+def auth_service():
+    """Inizializza il servizio da testare."""
+    return AuthService()
+
+@pytest.fixture
 def seed_authenticate_data() -> None:
-    # Popola il sistema con i tre user definiti sopra
+    """Prepara lo stato del sistema ."""
     pass
 
-def test_authenticate_success_username(seed_authenticate_data: None) -> None:
-    auth_service = AuthService()
-    authenticated_user = auth_service.authenticate(VALID_IDENTIFIER, VALID_PASSWORD)
+@pytest.mark.parametrize("identifier, password, expected_user", [
+    (USER_ACTIVE.username, VALID_PASSWORD, USER_ACTIVE),          # TC-01
+    (USER_ACTIVE.email, VALID_PASSWORD, USER_ACTIVE),             # TC-02
+    (USER_ACTIVE.username.upper(), VALID_PASSWORD, USER_ACTIVE)    # TC-08
+])
+def test_authenticate_success(auth_service, seed_authenticate_data, identifier, password, expected_user):
+    user = auth_service.authenticate(identifier, password)
     
-    assert isinstance(authenticated_user, User)
-    assert authenticated_user.id == USER_ACTIVE.id 
-    assert authenticated_user.username == USER_ACTIVE.username
-    assert authenticated_user.email == USER_ACTIVE.email
+    assert isinstance(user, User)
+    assert user.id == expected_user.id
+    assert user.username == expected_user.username 
+    assert user.is_active is True
+    assert user.is_email_verified is True
 
-def test_authenticate_success_email(seed_authenticate_data: None) -> None:
-    auth_service = AuthService()
-    authenticated_user = auth_service.authenticate(VALID_EMAIL, VALID_PASSWORD)
-    
-    assert isinstance(authenticated_user, User)
-    assert authenticated_user.id == USER_ACTIVE.id 
-    assert authenticated_user.email == USER_ACTIVE.email
-
-def test_authenticate_invalid_credentials(seed_authenticate_data: None) -> None:
-    auth_service = AuthService()
+@pytest.mark.parametrize("identifier, password", [
+    (USER_ACTIVE.username, "wrong_pass"),         # TC-03: Password errata
+    ("non.esisto", VALID_PASSWORD),               # TC-04: Identificativo inesistente
+    (USER_INACTIVE.username, VALID_PASSWORD),     # TC-05: Utente inattivo
+    (USER_UNVERIFIED.email, VALID_PASSWORD),      # TC-06: Email non verificata
+    ("", VALID_PASSWORD),                         # TC-07: Identificativo vuoto
+])
+def test_authenticate_failures(auth_service, seed_authenticate_data, identifier, password):
     with pytest.raises(AuthenticationError):
-        auth_service.authenticate(VALID_IDENTIFIER, WRONG_PASSWORD)
-
-def test_authenticate_user_not_found(seed_authenticate_data: None) -> None:
-    auth_service = AuthService()
-    with pytest.raises(AuthenticationError):
-        auth_service.authenticate(NON_EXISTENT_IDENTIFIER, VALID_PASSWORD)
-
-def test_authenticate_inactive_user(seed_authenticate_data: None) -> None:
-    auth_service = AuthService()
-    with pytest.raises(AuthenticationError):
-        auth_service.authenticate(USER_INACTIVE.username, VALID_PASSWORD) 
-
-def test_authenticate_unverified_email(seed_authenticate_data: None) -> None:
-    auth_service = AuthService()
-    with pytest.raises(AuthenticationError):
-        auth_service.authenticate(USER_UNVERIFIED.email, VALID_PASSWORD) 
-        
-def test_authenticate_empty_identifier(seed_authenticate_data: None) -> None:
-    auth_service = AuthService()
-    with pytest.raises(AuthenticationError):
-        auth_service.authenticate("", VALID_PASSWORD)
-
-def test_authenticate_username_case_insensitive(seed_authenticate_data: None) -> None:
-    auth_service = AuthService()
-    authenticated_user = auth_service.authenticate(USER_ACTIVE.username.upper(), VALID_PASSWORD)
-    
-    assert isinstance(authenticated_user, User)
-    assert authenticated_user.id == USER_ACTIVE.id
+        auth_service.authenticate(identifier, password)

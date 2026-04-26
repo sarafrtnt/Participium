@@ -15,6 +15,8 @@ Prototype: `authenticate(identifier: str, password: str) -> User`
 | TC-07 | `""` | `"password123"` | `AuthenticationError` | Sistema vuoto |
 | TC-08 | `"MARIO.ROSSI"` | `"password123"` | `User` (id=101) | `USER_ACTIVE` esistente |
 
+Come test boundary sono stati presi in considerazione il caso in cui viene passata una stringa vuota come identificatore (TC-07) e il caso in cui come identificatore viene passato uno username con caratteri maiuscoli ma che corrispondono a uno user reale (case insensitive).
+
 ## 2 `participium.core.utils.parse_date`
 
 Suggested test file: `test_parse_date.py`
@@ -23,13 +25,7 @@ Prototype: `parse_date(value: str | None) -> datetime | None`
 
 | TC-ID | value | Expected | Fixture |
 | :---- | :---- | :------- | :------ |
-| TC-01 | `None` | `None` | - |
-| TC-02 | `""` | `None` | - |
-| TC-03 | `"2026-04-18T10:00:00"` | `datetime(2026, 4, 18, 10, 0, 0)`| - |
-| TC-04 | `"2026-04-18"` | `datetime(2026, 4, 18)` | - |
-| TC-05 | `"18-04-2026"` | `ValueError` | - |
-| TC-06 | `"2026-13-01"` | `ValueError` | - |
-| TC-07 | `"non-una-data"` | `ValueError` | - |
+
 
 ## 3 `participium.core.status_flow.ensure_transition_allowed`
 
