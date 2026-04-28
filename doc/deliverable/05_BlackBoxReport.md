@@ -16,15 +16,15 @@ Prototype: `parse_date(value: str | None) -> datetime | None`
 
 | TC-ID | value | Expected | Fixture |
 | :---- | :---- | :------- | :------ |
-| TC-01 | "2026-04-19T11:42:00" | datetime("2026-04-19T11:42:00") | - |
-| TC-02 | "" | None | - |
-| TC-03 | None | None | - |
-| TC-04 | "19-04-2026" | ValueError | - |
-| TC-05 | "2026-13-01" | ValueError | - |
-| TC-06 | "2023-02-29" | ValueError | - |
-| TC-07 | "2026-04-31" | ValueError | - |
-| TC-08 | "1500-13-01" | ValueError | - |
-| TC-09 | "2026.04.19" | ValueError | - |
+| TC-01 | `"2026-04-19T11:42:00"` | `datetime("2026-04-19T11:42:00")` | - |
+| TC-02 | `""` | `None` | - |
+| TC-03 | `None` | `None` | - |
+| TC-04 | `"19-04-2026"` | `ValueError` | - |
+| TC-05 | `"2026-13-01"` | `ValueError` | - |
+| TC-06 | `"2023-02-29"` | `ValueError` | - |
+| TC-07 | `"2026-04-31"` | `ValueError` | - |
+| TC-08 | `"1500-13-01"` | `ValueError` | - |
+| TC-09 | `"2026.04.19"` | `ValueError` | - |
 
 ### Note
 - TC-04: Formato errato;
@@ -111,11 +111,11 @@ Prototype: `create_notification(user: User | None, notification_type: Notificati
 
 | TC-ID | user | notification_type | title | body | report | Expected | Fixture |
 | :---- | :--- | :---------------- | :---- | :--- | :----- | :------- | :------ |
-| TC-01 | None  | SYSTEM | "Creazione Account" | "Creazione account avvenuta"  | None | None | - |
-| TC-02 | User | STATUS_CHANGE | "Aggiornamento Stato" | "Stato segnalazione aggiornato" | Report | Notification | Esiste User e Report |
-| TC-03 | User | MESSAGE | "Nuovo Messaggio" | "Aggiornamento conversazione operatore" | None | Notification | Esiste User |
-| TC-04 | User | MESSAGE | "" | "Aggiornamento conversazione operatore" | None | Notification | Esiste User |
-| TC-05 | User | MESSAGE | "Nuovo Messaggio" | "" | None | Notification | Esiste User |
+| TC-01 | `None`  | `SYSTEM` | `"Creazione Account"` | `"Creazione account avvenuta"`  | `None` | `None` | - |
+| TC-02 | `User` | `STATUS_CHANGE` | `"Aggiornamento Stato"` | `"Stato segnalazione aggiornato"` | `Report` | `Notification` | Esiste `User` e `Report` |
+| TC-03 | `User` | `MESSAGE` | `"Nuovo Messaggio"` | `"Aggiornamento conversazione operatore"` | `None` | `Notification` | Esiste `User` |
+| TC-04 | `User` | `MESSAGE` | `""` | `"Aggiornamento conversazione operatore"` | `None` | `None` | Esiste User |
+| TC-05 | `User` | `MESSAGE` | `"Nuovo Messaggio"` | `""` | `None` | `None` | Esiste `User` |
 
 ## 10 `participium.services.user_service.UserService.update_profile`
 

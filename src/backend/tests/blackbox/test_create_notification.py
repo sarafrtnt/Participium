@@ -52,8 +52,8 @@ ACTIVE_REPORT = Report(
     (USER_RECEIVER_1, NotificationType.STATUS_CHANGE, "Aggiornamento Stato", "Stato segnalazione aggiornato", ACTIVE_REPORT, "success"),
     (USER_RECEIVER_2, NotificationType.MESSAGE, "Nuovo Messaggio", "Aggiornamento conversazione operatore", None, "success"),
     (None, NotificationType.SYSTEM, "Creazione Account", "Creazione account avvenuta", None, None),
-    (USER_RECEIVER_2, NotificationType.MESSAGE, "", "Aggiornamento conversazione operatore", None, "???"),
-    (USER_RECEIVER_2, NotificationType.MESSAGE, "Nuovo Messaggio", "", None, "???"),
+    (USER_RECEIVER_2, NotificationType.MESSAGE, "", "Aggiornamento conversazione operatore", None, None),
+    (USER_RECEIVER_2, NotificationType.MESSAGE, "Nuovo Messaggio", "", None, None),
 ])
 
 def test_create_notification_logic(user, notification_type, title, body, report, expected_status):
