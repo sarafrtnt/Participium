@@ -163,9 +163,105 @@ Suggested test file: `test_update_status.py`
 
 Prototype: `update_status(report_id: int, operator: User, next_status_value: str, note: str | None = None) -> Report`
 
-| TC-ID | report_id | operator | next_status_value | note | Expected | Fixture |
-| :---- | :-------- | :------- | :---------------- | :--- | :------- | :------ |
-|  |  |  |  |  |  |  |
+### Requirement
+
+Il sistema deve permettere agli operatori autorizzati di aggiornare lo stato di una segnalazione (FR-13). Il sistema deve convalidare che la transizione sia permessa richiamando la logica di ensure_transition_allowed. Se lo stato viene impostato su "Rejected", è obbligatorio fornire una nota descrittiva (FR-19). L'accesso è limitato agli utenti con ruolo "operator" o "admin".<br>
+Requirement Ref: FR-13, FR-19 <br>
+Use Case Ref: UC-15, UC-17, UC-18, UC-19, UC-20 <br>
+
+Criterion:
+- ruolo dell'operatore (operator)
+
+Predicate:
+- operator.role è Role.OPERATOR o Role.ADMIN → valido
+- operator.role è Role.CITIZEN → invalido (AuthorizationError)
+
+Criterion:
+- logica di transizione (stato attuale del report vs next_status_value)
+
+Predicate:
+- la transizione tra lo stato persistito e quello richiesto è ammessa dal grafo degli stati → valido
+- la transizione viola le regole di progressione (es.ritorno da uno stato terminale) → invalido (ValidationError)
+
+Criterion: 
+- presenza della nota per stato "Rejected" (FR-19)
+
+Predicate: 
+- next_status_value == REJECTED AND note non vuota → valido
+- next_status_value == REJECTED AND note vuota o None → invalido (ValidationError)
+
+Criterion: 
+- esistenza della segnalazione (report_id)
+
+Predicate: 
+- report_id esistente nel database → valido
+- report_id non esistente → invalido (NotFoundError)
+
+Equivalence Classes (EC)
+
+Per ruolo operatore:
+
+- EC1: utente autorizzato (OPERATOR / ADMIN)
+- EC2: utente non autorizzato (CITIZEN)
+
+Per logica transizione:
+
+- EC3: transizione valida secondo la macchina a stati.
+- EC4: transizione negata (es. tentativo di riaprire un report RESOLVED).
+
+Per nota di rifiuto:
+
+- EC5: stato diverso da REJECTED (nota opzionale)
+- EC6: stato REJECTED con nota valida (stringa non vuota)
+- EC7: stato REJECTED con nota assente o vuota.
+
+Per esistenza report:
+
+- EC8: report_id presente a sistema.
+- EC9: report_id inesistente o ID negativo.
+
+| TC-ID | report_id | operator | next_status_value | note | EC covered | Expected | Fixture |
+| :---- | :-------- | :------- | :---------------- | :--- | :------- | :--------| :------ |
+| TC5-1 | 101 | User(role=Role.OPERATOR) | ReportStatus.ASSIGNED | "In carico" | EC1, EC3, EC5, EC8 | Report | Report#101 in PENDING_APPROVAL |
+| TC5-2 | 101 | User(role=Role.CITIZEN) | ReportStatus.ASSIGNED | "Errore" | EC2, EC8 | AuthorizationError | Report#101 in PENDING_APPROVAL |
+| TC5-3 | 101 | User(role=Role.OPERATOR) | ReportStatus.REJECTED | None | EC1, EC7, EC8 | ValidationError | Report#101 in PENDING_APPROVAL |
+| TC5-4 | 102 | User(role=Role.OPERATOR) | ReportStatus.ASSIGNED | "Reset" | EC1, EC4, EC8 | ValidationError | Report#102 in RESOLVED |
+| TC5-5 | 999 | User(role=Role.OPERATOR) | ReportStatus.ASSIGNED | "Test" | EC1, EC9 | NotFoundError | ID non presente |
+
+
+Boundary: Autorizzazione (Ruolo)
+
+Testiamo il confine tra il ruolo cittadino (non autorizzato) e operatore (autorizzato).
+
+| TC-ID | report_id | operator | next_status_value | note | Boundary covered | Expected | Fixture |
+| :---- | :-------- | :------- | :---------------- | :--- | :------- | :--------| :------ |
+| TCB5-1 | 101 | User(role=Role.OPERATOR) | ReportStatus.ASSIGNED | None | Exact boundary (Min authorized) | Report | Report#101 in PENDING_APPROVAL |
+| TCB5-2 | 101 | User(role=Role.ADMIN) | ReportStatus.ASSIGNED | None | Upper boundary (Max authorized) | Report | Report#101 in PENDING_APPROVAL |
+| TCB5-3 | 101 | User(role=Role.CITIZEN) | ReportStatus.ASSIGNED | None | Immediately below (Unauthorized) | AuthorizationError | Report#101 in PENDING_APPROVAL |
+
+Boundary: Validazione della nota obbligatoria (FR-19)
+
+Testiamo il limite della stringa note quando lo stato è REJECTED.
+
+| TC-ID | report_id | operator | next_status_value | note | Boundary covered | Expected | Fixture |
+| :---- | :-------- | :------- | :---------------- | :--- | :------- | :--------| :------ |
+| TCB5-4 | 101 | User(role=Role.OPERATOR) | ReportStatus.REJECTED | "A" | Exact boundary (min length 1) | Report | Report#101 in PENDING_APPROVAL |
+| TCB5-5 | 101 | User(role=Role.OPERATOR) | ReportStatus.REJECTED | "" | Immediately below (empty string) | ValidationError | Report#101 in PENDING_APPROVAL |
+| TCB5-6 | 101 | User(role=Role.OPERATOR) | ReportStatus.REJECTED | " " | Immediately below (whitespace) | ValidationError | Report#101 in PENDING_APPROVAL |
+
+
+Boundary: esistenza del Report (ID)
+
+Testiamo il confine dell'ID nel database.
+
+| TC-ID | report_id | operator | next_status_value | note | Boundary covered | Expected | Fixture |
+| :---- | :-------- | :------- | :---------------- | :--- | :------- | :--------| :------ |
+| TCB5-7 | 1 | User(role=Role.OPERATOR) | ReportStatus.ASSIGNED | None | Exact boundary (Min valid ID) | Report | Report#1 esistente |
+| TCB5-8 | 0 | User(role=Role.OPERATOR) | ReportStatus.ASSIGNED | None | Immediately below (Invalid ID) | NotFoundError | - |
+
+
+
+
 
 ## 6 `participium.services.report_service.ReportService.list_public_reports`
 
