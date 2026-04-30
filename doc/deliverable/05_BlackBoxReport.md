@@ -70,6 +70,9 @@ Allowed transitions:
 | TC-34 | Resolved | Assigned | Exception |  |
 | TC-35 | Resolved | Suspended | Exception |  |
 | TC-36 | Resolved | Pending Approval | Exception |  |
+| TC-37 | None | None | Exception |  |
+
+#deve esistere il report fixture
 
 ## 4 `participium.services.report_service.ReportService.create_report`
 
@@ -120,10 +123,10 @@ Prototype: `verify_password(password: str, password_hash: str) -> bool`
 
 | TC-ID | password | password_hash | Expected | Fixture |
 | :---- | :------- | :------------ | :------- | :------ |
-| TC-01 | "esempiopassw" | hash(esempiopassw)  | True | Funzione di hash |
-| TC-02 | "passerrata" | hash(esempiopassw)  | False | Funzione di hash  |
-<!-- | TC-03 | None       | hash("")      | False     |  |
-| TC-04 | ""       | None      | False     |  |-->
+| TC-01 | "PASSWORD_101" | hash(PASSWORD_101)  | True | Funzione di hash |
+| TC-02 | "passerrata" | hash(PASSWORD_101)  | False | Funzione di hash  |
+| TC-03 | ""       | hash("")      | False     |  |
+| TC-04 | ""       | None      | False     |  |
 
 ## 9 `participium.services.notification_service.NotificationService.create_notification`
 

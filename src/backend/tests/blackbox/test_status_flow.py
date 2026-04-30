@@ -66,6 +66,7 @@ def test_allowed_transitions(current_status, next_status):
         (ReportStatus.RESOLVED, ReportStatus.REJECTED),
         (ReportStatus.RESOLVED, ReportStatus.PENDING_APPROVAL),
         (ReportStatus.RESOLVED, ReportStatus.SUSPENDED),
+        (None, None),
     ],
 )
 def test_invalid_transitions(current_status, next_status):
