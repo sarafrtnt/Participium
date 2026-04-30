@@ -94,20 +94,18 @@ Prototype: `send_message(report: Report, sender: User, body: str) -> Message`
 
 | TC-ID | report | sender | body | Expected | Fixture |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| TC-1 | VALID_REPORT | CITIZEN_AUTHOR | VALID_BODY | Message | - |
-| TC-2 | VALID_REPORT | OPERATOR_GREEN | VALID_BODY | Message | - |
-| TC-3 | VALID_REPORT | ADMIN_USER | VALID_BODY | Message | - |
-| TC-4 | VALID_REPORT | CITIZEN_STRANGER | VALID_BODY | AuthorizationError | - |
-| TC-5 | VALID_REPORT | OPERATOR_LIGHTS | VALID_BODY | AuthorizationError | - |
-| TC-6 | VALID_REPORT | CITIZEN_AUTHOR | "   " | ValidationError | - |
-| TC-7 | VALID_REPORT | CITIZEN_AUTHOR | "" | ValidationError | - |
-| TC-8 | ORPHAN_REPORT | ADMIN_USER | VALID_BODY | ValidationError | - |
+| TC-1 | VALID_REPORT | CITIZEN_AUTHOR | VALID_BODY | Message | VALID_REPORT, CITIZEN_AUTHOR |
+| TC-2 | VALID_REPORT | OPERATOR_GREEN | VALID_BODY | Message | VALID_REPORT, OPERATOR_GREEN |
+| TC-3 | VALID_REPORT | ADMIN_USER | VALID_BODY | Message | VALID_REPORT, ADMIN_USER |
+| TC-4 | VALID_REPORT | CITIZEN_STRANGER | VALID_BODY | AuthorizationError | VALID_REPORT, CITIZEN_STRANGER |
+| TC-5 | VALID_REPORT | OPERATOR_LIGHTS | VALID_BODY | AuthorizationError | VALID_REPORT, OPERATOR_LIGHTS |
+| TC-6 | VALID_REPORT | CITIZEN_AUTHOR | "   " | ValidationError | VALID_REPORT, CITIZEN_AUTHOR |
+| TC-7 | VALID_REPORT | CITIZEN_AUTHOR | "" | ValidationError | VALID_REPORT, CITIZEN_AUTHOR |
+| TC-8 | REPORT_NO_CAT | ADMIN_USER | VALID_BODY | ValidationError | REPORT_NO_CAT, ADMIN_USER |
+| TC-9 | REPORT_NO_REP | ADMIN_USER | VALID_BODY | ValidationError | REPORT_NO_REP, ADMIN_USER |
 ---
-**Fixture**:<br>
-per i test è necessario che il database sia popolato con gli utenti CITIZEN_AUTHOR, CITIZEN_STRANGER, OPERATOR_GREEN, OPERATOR_LIGHTS e ADMIN_USER.
-<br><br>
 **Note**: si è ipotizzato che un utente può accedere solo al thread di un proprio report (cioè se il campo reporter_id di report coincide con il campo id dello User di tipo CITIZEN) e che un operatore può rispondere solo nei thread che hanno come categoria la stessa del report (parametro category_id di operatore deve coincidere con quello di report_id). Nello specifico: OPERATOR_GREEN si occupa di categoria CAT_GREEN (la stessa del report fatto da CITIZEN_AUTHOR) e OPERATOR_LIGHTS si occupa di CAT_LIGHTS, incompatibile con quella del VALID_REPORT. Utenti di tipo ADMIN possono accedere a qualsiasi thread.<br>
-Il parametro ORPHAN_REPORT serve per coprire il caso in cui un report è pendente, cioè non è più accessibile ma non è stato risolto da un operatore.
+I test 8 e 9 usano REPORT_NO_CAT per un report che non ha category_id (dunque nessun operatore può rispondere) e REPORT_NO_REP per un report senza reporter_id (nessuno User può accedere al thread).
 
 ## 8 `participium.core.security.verify_password`
 
