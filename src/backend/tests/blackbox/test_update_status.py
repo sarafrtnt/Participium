@@ -8,9 +8,7 @@ from participium.core.exceptions import ValidationError, AuthorizationError, Not
 
 @pytest.fixture
 def service(mocker):
-    """
-    Inizializza il ReportService con mock per tutte le dipendenze.
-    """
+    """Inizializza il ReportService con mock per tutte le dipendenze."""
     return ReportService(
         session=mocker.Mock(),
         report_repository=mocker.Mock(),
@@ -27,7 +25,7 @@ def mock_report(mocker):
     report.status = ReportStatus.PENDING_APPROVAL
     return report
 
-# --- TEST COMBINAZIONI (EC) ---
+# TEST COMBINAZIONI (EC) 
 
 def test_TC5_1_success(service, mock_report, mocker):
     """EC1, EC3, EC5, EC8: Cambio stato valido da parte di un operatore."""
@@ -60,7 +58,7 @@ def test_TC5_5_report_not_found(service, mocker):
     with pytest.raises(NotFoundError):
         service.update_status(999, user, ReportStatus.ASSIGNED)
 
-# --- TEST BOUNDARY ---
+# TEST BOUNDARY 
 
 @pytest.mark.parametrize("role, expected_exc", [
     (Role.OPERATOR, None),           # TCB5-1: Confine minimo autorizzato

@@ -52,7 +52,7 @@ def test_invalid_transitions(current_status, next_status):
         # TEST ROBUSTEZZA TIPI (EC2, EC3, TCB3-5) ---
         (None, ReportStatus.ASSIGNED),                # EC2
         (ReportStatus.PENDING_APPROVAL, None),        # EC2
-        ("PENDING_APPROVAL", ReportStatus.ASSIGNED),   # EC3 / TCB3-5
+        ("PENDING_APPROVAL", ReportStatus.ASSIGNED),  # EC3 / TCB3-5
         (123, ReportStatus.ASSIGNED),                 # EC3
         (ReportStatus.PENDING_APPROVAL, 45.5),        # EC3
     ],
