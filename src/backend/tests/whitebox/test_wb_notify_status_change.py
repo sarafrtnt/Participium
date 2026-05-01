@@ -40,26 +40,32 @@ def test_notify_status_change_empty_recipients(notification_service_setup):
     
     service.create_notification.assert_not_called()
 
-def test_notify_status_change_with_none_and_duplicates(notification_service_setup):
+def test_notify_status_change_none_elements(notification_service_setup):
+    setup = notification_service_setup
+    service = setup["service"]
+    
+    service.notify_status_change([None, None], setup["report"], setup["body"])
+    
+    service.create_notification.assert_not_called()
+
+def test_notify_status_change_duplicate_users(notification_service_setup):
     setup = notification_service_setup
     service = setup["service"]
     report = setup["report"]
     body = setup["body"]
     
     user1 = Mock(id=1)
-    user2 = Mock(id=2)
+    user1_duplicate = Mock(id=1)
     
-    recipients = [None, user1, user1, user2]
+    service.notify_status_change([user1, user1_duplicate], report, body)
     
-    service.notify_status_change(recipients, report, body)
-    
-    assert service.create_notification.call_count == 2
-    
-    expected_calls = [
-        call(user1, NotificationType.STATUS_CHANGE, f"Report #{report.id} status updated", body, report=report),
-        call(user2, NotificationType.STATUS_CHANGE, f"Report #{report.id} status updated", body, report=report)
-    ]
-    service.create_notification.assert_has_calls(expected_calls, any_order=True)
+    service.create_notification.assert_called_once_with(
+        user1, 
+        NotificationType.STATUS_CHANGE, 
+        f"Report #{report.id} status updated", 
+        body, 
+        report=report
+    )
 
 def test_notify_status_change_loop_coverage(notification_service_setup):
     setup = notification_service_setup

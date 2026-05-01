@@ -1,6 +1,8 @@
 from __future__ import annotations
 from datetime import datetime
 
+import pytest
+
 from participium.core.utils import parse_date
 
 @pytest.mark.parametrize("value, expected", [
@@ -16,7 +18,7 @@ def test_parse_date_valid(value, expected):
     else:
         assert result == expected
 
-@pytes.mark.parametrize("invalid_value", [
+@pytest.mark.parametrize("invalid_value", [
     ("19-04-2026"),                 # TC-04                 
     ("2026-13-01"),                 # TC-05
     ("2023-02-29"),                 # TC-06

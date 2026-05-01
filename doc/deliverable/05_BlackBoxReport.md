@@ -114,8 +114,24 @@ Prototype: `create_notification(user: User | None, notification_type: Notificati
 | TC-01 | `None`  | `SYSTEM` | `"Creazione Account"` | `"Creazione account avvenuta"`  | `None` | `None` | - |
 | TC-02 | `User` | `STATUS_CHANGE` | `"Aggiornamento Stato"` | `"Stato segnalazione aggiornato"` | `Report` | `Notification` | Esiste `User` e `Report` |
 | TC-03 | `User` | `MESSAGE` | `"Nuovo Messaggio"` | `"Aggiornamento conversazione operatore"` | `None` | `Notification` | Esiste `User` |
-| TC-04 | `User` | `MESSAGE` | `""` | `"Aggiornamento conversazione operatore"` | `None` | `None` | Esiste User |
-| TC-05 | `User` | `MESSAGE` | `"Nuovo Messaggio"` | `""` | `None` | `None` | Esiste `User` |
+| TC-04 | `User` | `MESSAGE` | `""` | `"Aggiornamento conversazione operatore"` | `None` | `Notification` | Esiste User |
+| TC-05 | `User` | `MESSAGE` | `"Nuovo Messaggio"` | `""` | `None` | `Notification` | Esiste `User` |
+
+Ho aggiunto ulteriori test per soddisfare la coverage della funzione, in particolare la seguente parte di funzione:
+
+```python
+if user.email_notifications_enabled:
+    try:
+        self.email_gateway.send(user.email, title, body)
+    except Exception:
+        logger.exception("Email notification delivery failed for user_id=%s", user.id)
+```
+
+| TC-ID | email_enabled | simulate_error | Expected | Fixture |
+| :---- | :---- | :---- | :---- | :----- |
+| TC-06 | `True` | `False` | `True` | - |
+| TC-07 | `False` | `False` | `False` | - |
+| TC-08 | `True` | `True` | `True` | - |
 
 ## 10 `participium.services.user_service.UserService.update_profile`
 

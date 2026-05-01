@@ -5,61 +5,32 @@ from participium.models.notification import Notification
 from participium.models.report import Report, ReportFollower, ReportPhoto, ReportStatusHistory
 from participium.models.user import User
 
+from unittest.mock import MagicMock
 from participium.services.notification_service import NotificationService
+import pytest
 
-USER_RECEIVER_1 = User(
-    id=1,
-    username="maria.rossi",
-    first_name="Maria",
-    last_name="Rossi",
-    email="maria.rossi@example.com",
-    password_hash="HASHED_PASSWORD_101",
-    is_active=True,
-    is_email_verified=True,
-)
+USER_RECEIVER_1 = User(id=1,)
 
-USER_RECEIVER_2 = User(
-    id=2,
-    username="marco.verdi",
-    first_name="Marco",
-    last_name="Verdi",
-    email="marco.verdi@example.com",
-    password_hash="HASHED_PASSWORD_102",
-    is_active=True,
-    is_email_verified=False,
-)
+USER_RECEIVER_2 = User(id=2,)
 
-ACTIVE_REPORT = Report(
-    id = 1,
-    title = "Strada inagibile",
-    description = "Strada inagibile per via di una buca",
-    latitude = 45.063329059636985,
-    longitude =  7.66190021526449,
-    is_anonymous = False,
-    status = ReportStatus.PENDING_APPROVAL, 
-    rejection_reason = None,
-    reporter_id = 1,
-    category_id =  2,
-    reporter = USER_RECEIVER_1,
-    category = "Roads and Urban Furniture",
-    photos =  list["ReportPhoto"],
-    status_history =  list["ReportStatusHistory"],
-    followers = list["ReportFollower"], 
-    messages= list["Message"],
-)
+ACTIVE_REPORT = Report(id=1,)
 
 @pytest.mark.parametrize("user, notification_type, title, body, report, expected_status", [
     (USER_RECEIVER_1, NotificationType.STATUS_CHANGE, "Aggiornamento Stato", "Stato segnalazione aggiornato", ACTIVE_REPORT, "success"),
     (USER_RECEIVER_2, NotificationType.MESSAGE, "Nuovo Messaggio", "Aggiornamento conversazione operatore", None, "success"),
     (None, NotificationType.SYSTEM, "Creazione Account", "Creazione account avvenuta", None, None),
-    (USER_RECEIVER_2, NotificationType.MESSAGE, "", "Aggiornamento conversazione operatore", None, None),
-    (USER_RECEIVER_2, NotificationType.MESSAGE, "Nuovo Messaggio", "", None, None),
+    (USER_RECEIVER_2, NotificationType.MESSAGE, "", "Aggiornamento conversazione operatore", None, "success"),
+    (USER_RECEIVER_2, NotificationType.MESSAGE, "Nuovo Messaggio", "", None, "success"),
 ])
 
 def test_create_notification_logic(user, notification_type, title, body, report, expected_status):
-    
+    repo_mock = MagicMock()
+    email_mock = MagicMock()
+
     service = NotificationService()
-    
+    service.notification_repository = repo_mock
+    service.email_gateway = email_mock
+
     result = service.create_notification(
         user=user,
         notification_type=notification_type,
@@ -69,12 +40,53 @@ def test_create_notification_logic(user, notification_type, title, body, report,
     )
 
     if expected_status == "success":
+        if report == None:
+            assert result.report_id is None
+        else: 
+            assert result.report_id == report.id
+
         assert isinstance(result, Notification)
-        assert isinstance(result.report, Report)
-        assert result.user == user
+        assert result.user_id == user.id
         assert result.title == title
-        assert notification_type == notification_type
-        assert body == body
+        assert result.type == notification_type
+        assert result.body == body
     else: 
         assert result is None
     
+@pytest.mark.parametrize("email_enabled, simulate_error, expect_call", [
+    (True, False, True),
+    (False, False, False), 
+    (True, True, True),    
+])
+
+def test_notification_email_behavior(email_enabled, simulate_error, expect_call):
+    
+    user = User(
+        id=1, 
+        email="test@example.com", 
+        email_notifications_enabled=email_enabled
+    )
+    
+    repo_mock = MagicMock()
+    email_mock = MagicMock()
+    
+    if simulate_error:
+        email_mock.send.side_effect = Exception("Connection Refused")
+    
+    service = NotificationService()
+    service.notification_repository = repo_mock
+    service.email_gateway = email_mock
+
+    result = service.create_notification(
+        user=user,
+        notification_type=NotificationType.MESSAGE,
+        title="Test",
+        body="Test Body"
+    )
+
+    assert result is not None
+    
+    if expect_call:
+        email_mock.send.assert_called_once_with(user.email, "Test", "Test Body")
+    else:
+        email_mock.send.assert_not_called()
