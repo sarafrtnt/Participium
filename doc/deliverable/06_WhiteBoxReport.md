@@ -2,7 +2,7 @@
 
 ### Control Flow Graph
 
-![img](../../data/img/cfg_create_report.svg)
+![img](../../data/img/control_flow_graph_create_report_colored.drawio.svg)
 
 ### Atomic Conditions
 * C1: `category_id is not None`
@@ -67,7 +67,7 @@ Note: è stato specificato il parametro di input che causa il comportamento ipot
 | CC10   | `photos = []` | SUCCESS di try-catch del float(latitude), C6 F, C8 T|
 | CC11  | `photos = [ph1, ph2, ph3, ph4]` | C6 T, C7a T, C7b T, C8 F, C9 T|
 |   CC12   | `photos = [ph1, None, photo.filename = None]`| C7a F, C7b F| 
-| CC13   | - | `self.get_report(report.id)`| C9 F|
+| CC13   | tutti parametri validi passati | C9 F|
 
 ### Loop Coverage
 | Test| Input (photos) |Obiettivo Loop Coverage|Risultato Atteso |
@@ -79,8 +79,44 @@ Note: è stato specificato il parametro di input che causa il comportamento ipot
 |LC5 |`photos = [p1, p2, p3, p4]`| Oltre il limite |ValidationError (Max 3 photos)|
 
 ### Path Coverage
+Ogni volta che è presente un if o un except che lancia una ValidationError si interrompe un path, dunque il numero di path è limitato. Senza considerare che il for può avere n iterazioni e quindi creare infiniti path, e trattandolo come un bivio dove o si entra nel for o si esce si hanno:
+* Path 1: errore nella conversione int(category_id)
+* Path 2: categoria non trovata (Category è None)
+* Path 3: categoria trovata ma non attiva
+* Path 4: titolo mancante (not title)
+* Path 5: titolo presente, ma descrizione mancante (not description)
+* Path 6: latitudine mancante (latitude is None)
+* Path 7: latitudine presente, ma longitudine mancante (longitude is None)
+* Path 8: errore nella conversione float() delle coordinate
+* Path 9: nessuna foto valida dopo il filtraggio (not valid_photos)
+* Path 10: troppe foto valide (len > 3)
+* Path 11: Tutti i controlli passano
 
 ### Minimal Suite Test
+
+Questa suite soddisfa i criteri di Node, Edge, Condition, Loop (0, 1, 3, >3 iterazioni) e Path Coverage.
+
+| ID | Scenario di Test | Input | Obiettivo di Copertura | Risultato Atteso |
+| :--- | :--- | :--- | :--- | :--- |
+| T01 | Conversione ID fallita | `category_id = "non_num"` | Node (Exception 1), Edge (Try-Except) | `ValidationError` |
+| T02 | Categoria assente | `category_id = None` | Edge (Ternario), C3a | `ValidationError` |
+| T03 | Categoria disattivata | `is_active = False` | C3b | `ValidationError` |
+| T04 | Titolo mancante | `title = ""` | C4a | `ValidationError` |
+| T05 | Descrizione mancante | `description = ""` | C4b | `ValidationError` |
+| T06 | Latitudine mancante | `latitude = None` | C5a | `ValidationError` |
+| T07 | Longitudine mancante | `longitude = None` | C5b| `ValidationError` |
+| T08 | Coordinate invalide | `latitude = "abc"` | Node (Exception 2), Edge (Try-Except) | `ValidationError` |
+| T09 | Lista foto vuota | `photos = []` | Loop (0 iterazioni), C8 | `ValidationError` |
+| T10 | Filtraggio foto | `photos = [ph1, None, ph_no_name]` | C7a, C7b, Loop (Filtro) | Successo (1 foto) |
+| T11 | Limite massimo foto | `photos = [p1, p2, p3, p4]` | Loop (>3), C9 | `ValidationError` |
+| T12 | Path di successo con numero minimo di foto | Dati corretti, 1 foto | Loop (1 iterazione), Path (Successo) | `Report Object` |
+| T13 | Path di successo con numero massimod di foto | Dati corretti, 3 foto | Loop (3 iterazioni) | `Report Object` |
+
+### Giustificazione della Suite
+
+*   Analisi delle Condizioni: i test T04-T05 e T06-T07 sono separati per garantire che entrambi i lati degli operatori `OR` siano stati valutati singolarmente
+*   Copertura dei Cicli: copre i casi critici del Loop Coverage: skip (T09), iterazione singola (T12), limite massimo (T13) e violazione del limite (T11)
+*   Integrità del filtro delle foto non valide: il test T10 si assicura che il flusso scarti i dati sporchi senza interrompere l'intero processo
 
 ## 2 `MessagingService._resolve_recipient`
 

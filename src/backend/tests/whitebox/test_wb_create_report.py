@@ -92,7 +92,7 @@ def valid_multiple_photos_case(validation_case: dict[str, object]) -> dict[str, 
         999,    # Inesistente
     ]
 )
-@pytest.mark.skip(reason="Disabled.")
+#@pytest.mark.skip(reason="Disabled.")
 def test_create_report_raises_error_with_invalid_category(
     report_service_bundle: dict[str, object],
     invalid_category_id: int | str | None,
@@ -130,7 +130,7 @@ def test_create_report_raises_error_with_invalid_category(
         ("", ""),
     ]
 )
-@pytest.mark.skip(reason="Disabled.")
+#@pytest.mark.skip(reason="Disabled.")
 def test_create_report_raises_error_when_title_or_description_is_missing(
     validation_case: dict[str, object],
     invalid_title: str | None,
@@ -164,7 +164,7 @@ def test_create_report_raises_error_when_title_or_description_is_missing(
         (45.0, "abc"),
     ]
 )
-@pytest.mark.skip(reason="Disabled.")
+#@pytest.mark.skip(reason="Disabled.")
 def test_create_report_raises_error_with_invalid_coordinates(
     validation_case: dict[str, object],
     invalid_lat: float | str | None,
@@ -174,7 +174,7 @@ def test_create_report_raises_error_with_invalid_coordinates(
     reporter = validation_case["reporter"]
     report_repository = validation_case["report_repository"]
 
-    with pytest.raises(ValidationError, match="Invalid latitude or longitude"):
+    with pytest.raises(ValidationError, match=r"Latitude and longitude (are required|must be valid numbers)\."):
         service.create_report(
             reporter=reporter,
             category_id=5,
@@ -188,7 +188,7 @@ def test_create_report_raises_error_with_invalid_coordinates(
     report_repository.add.assert_not_called()
 
 
-@pytest.mark.skip(reason="Disabled.")
+#@pytest.mark.skip(reason="Disabled.")
 def test_create_report_raises_error_when_no_valid_photos_are_provided(
     validation_case: dict[str, object],
 ) -> None:
@@ -211,7 +211,7 @@ def test_create_report_raises_error_when_no_valid_photos_are_provided(
     report_repository.add.assert_not_called()
 
 
-@pytest.mark.skip(reason="Disabled.")
+#@pytest.mark.skip(reason="Disabled.")
 def test_create_report_raises_error_when_too_many_photos_are_provided(
     validation_case: dict[str, object],
 ) -> None:
@@ -240,7 +240,7 @@ def test_create_report_raises_error_when_too_many_photos_are_provided(
     report_repository.add.assert_not_called()
 
 # Test di successo
-@pytest.mark.skip(reason="Disabled.")
+#@pytest.mark.skip(reason="Disabled.")
 def test_create_report_persists_successfully_with_single_photo(
     valid_single_photo_case: dict[str, object],
 ) -> None:
@@ -274,7 +274,7 @@ def test_create_report_persists_successfully_with_single_photo(
     assert result == "returned_report_instance"
 
 
-@pytest.mark.skip(reason="Disabled.")
+#@pytest.mark.skip(reason="Disabled.")
 def test_create_report_filters_invalid_photos_and_processes_multiple_valid_ones(
     valid_multiple_photos_case: dict[str, object],
 ) -> None:
