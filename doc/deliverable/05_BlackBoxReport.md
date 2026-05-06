@@ -33,69 +33,6 @@ Allowed transitions:
 `Rejected -> Rejected`;
 `Resolved -> Resolved`.
 
-### Requirement
-
-Il sistema deve convalidare se una transizione di stato è permessa per garantire la corretta progressione burocratica delle segnalazioni (FR-13). Se la transizione viola le regole di business o gli input non sono del tipo corretto, il sistema deve sollevare un ValidationError. <br>
-Requirement Ref: FR-13 <br>
-Use Case Ref: UC-15 <br>
-
-Criterion:
-- tipo di input (current_status e next_status)
-
-Predicate: 
-- entrambi gli input sono istanze della Enum ReportStatus → valido
-- almeno uno dei due non è un ReportStatus (es. None, str, int) → invalido (ValidationError) 
-
-Criterion:
-- logica della transizione (coppia current -> next)
-
-Predicate:
-- la coppia appartiene all'insieme rappresentato dal grafo delle transizioni permesse -> valido (restituisce true)
-- la coppia viola le regole di progressione (es. ritorno da uno stato terminale) -> invalido (ValidationError)
-
-Equivalence Classes (EC)
-
-Per tipo di input:
-
-- EC1: input di tipo ReportStatus (valido)
-- EC2: input None (invalido)
-- EC3: input di tipo errato, es. stringa o intero (invalido)
-
-Per logica di transizione (assumendo EC1 valido):
-
-- EC4: transizione permessa di avanzamento (es. Pending Approval  -> Assigned)
-- EC5: transizione riflessiva di stasi (Assigned -> Assigned)
-- EC6: transizione vietata a ritroso (Resolved -> Assigned)
-- EC7: salto di stato non autorizzato (es. Pending Approval -> Resolved)
-
-| TC-ID | current_status | next_status | EC covered | Expected | Fixture |
-| :---- | :------------- | :---------- | :-------  |:--------| :------ |
-| TC3-1 | ReportStatus.PENDING_APPROVAL | ReportStatus.ASSIGNED | EC1, EC4 | True | - |
-| TC3-2 | ReportStatus.ASSIGNED | ReportStatus.ASSIGNED | EC1, EC5 | True | - |
-| TC3-3 | ReportStatus.RESOLVED | ReportStatus.PENDING_APPROVAL | EC1, EC6 | ValidationError | - |
-| TC3-4 | ReportStatus.PENDING_APPROVAL | ReportStatus.RESOLVED | EC1, EC7 | ValidationError | - |
-| TC3-5 | None | ReportStatus.ASSIGNED | EC2, EC1 | ValidationError | - |
-| TC3-6 | 123 | ReportStatus.ASSIGNED | EC3, EC1 | ValidationError | - |
-
-Boundary: Terminal states stasis (limiti del flusso)
-
-Questo confine separa il corretto mantenimento dello stato finale dal tentativo illegale di riaprire una pratica chiusa.
-
-| TC-ID | current_status | next_status | Boundary covered | Expected | Fixture |
-| :---- | :------------- | :---------- | :-------  |:--------| :------ |
-| TCB3-1 | ReportStatus.RESOLVED | ReportStatus.RESOLVED | exact boundary (terminal stasis) | True | - |
-| TCB3-2 | ReportStatus.RESOLVED | ReportStatus.IN_PROGRESS | immediately below (illegal reversal) | ValidationError | - |
-| TCB3-3 | ReportStatus.REJECTED | ReportStatus.REJECTED | exact boundary (terminal stasis) | True | - |
-
-Boundary: Type recognition (confine di interfaccia)
-
-Qui testiamo il confine tra l'oggetto Enum reale e una sua rappresentazione testuale (che per il sistema è un tipo diverso).
-
-| TC-ID | current_status | next_status | Boundary covered | Expected | Fixture |
-| :---- | :------------- | :---------- | :-------  |:--------| :------ |
-| TCB3-4 | ReportStatus.PENDING_APPROVAL | ReportStatus.ASSIGNED | exact boundary (correct Enum object) | True | - |
-| TCB3-5 | "PENDING_APPROVAL" | ReportStatus.ASSIGNED |  immediately below (string instead of Enum) | ValidationError | - |
-
 
 
 ## 4 `participium.services.report_service.ReportService.create_report`
@@ -148,6 +85,13 @@ Predicate:
 - report_id esistente nel database → valido
 - report_id non esistente → invalido (NotFoundError)
 
+Criterion:
+- competenza per categoria 
+
+Predicate:
+- operator.category_id == report.category_id (o role == ADMIN) → valido
+- operator.category_id != report.category_id → invalido (AuthorizationError)
+
 Equivalence Classes (EC)
 
 Per ruolo operatore:
@@ -167,29 +111,40 @@ Per esistenza report:
 - EC8: report_id presente a sistema
 - EC9: report_id inesistente o report_id < 0
 
+Per competenza categoria:
+- EC10: categoria operatore corrispondente a quella del report (o utente ADMIN)
+- EC11: categoria operatore non corrispondente
+
 Combinations of equivalence classes
 
 Poiché il comportamento dipende sia dall'input che dallo stato caricato dal database, le combinazioni sono:
 ```
-EC1 × EC8 × EC3 × EC5
-EC1 × EC8 × EC3 × EC6
-EC1 × EC8 × EC3 × EC7
+EC1 × EC8 × EC3 × EC5 × EC10
+EC1 × EC8 × EC3 × EC6 × EC10
+EC1 × EC8 × EC3 × EC7 × EC10
+EC1 × EC8 × EC4 × EC10
 EC1 × EC9
 EC2 × EC8
+EC1 × EC8 × EC3 × EC10
 ```
 
 | TC-ID | report_id | operator | next_status_value | note | EC covered | Expected | Fixture |
 | :---- | :-------- | :------- | :---------------- | :--- | :------- | :--------| :------ |
-| TC5-1 | `101` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `"In carico"` | EC1, EC3, EC5, EC8 | `Report` | Report#101 in PENDING_APPROVAL |
-| TC5-2 | `101` | `User(role=Role.CITIZEN)` | `ReportStatus.ASSIGNED` | `"Errore"` | EC2, EC8 | `AuthorizationError` | Report#101 in PENDING_APPROVAL |
-| TC5-3 | `101` | `User(role=Role.OPERATOR)` | `ReportStatus.REJECTED` | `None` | EC1, EC7, EC8 | `ValidationError` | Report#101 in PENDING_APPROVAL |
-| TC5-4 | `102` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `"Reset"` | EC1, EC4, EC8 | `ValidationError` | Report#102 in RESOLVED |
-| TC5-5 | `999` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `"Test"` | EC1, EC9 | `NotFoundError` | ID non presente |
+| TC5-1 | `101` | `User(role=Role.ADMIN)` | `ReportStatus.ASSIGNED` | `"In carico"` | EC1, EC8, EC3, EC5, EC10 | `Report` | Report#101 in PENDING_APPROVAL |
+| TC5-2 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.REJECTED` | `"Documentazione insufficiente"` | EC1, EC8, EC3, EC6, EC10 | `Report` | Report#101 (cat.1) in PENDING_APPROVAL |
+| TC5-3 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.REJECTED` | `None` | EC1, EC8, EC3, EC7, EC10 | `ValidationError` | Report#101 in PENDING_APPROVAL |
+| TC5-4 | `102` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.ASSIGNED` | `"Reset"` | EC1, EC8, EC4, EC10 | `ValidationError` | Report#102 in RESOLVED |
+| TC5-5 | `101` | `User(role=Role.CITIZEN)` | `ReportStatus.ASSIGNED` | `"Errore"` | EC2, EC8 | `AuthorizationError` | Report#101 in PENDING_APPROVAL |
+| TC5-6 | `999` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `"Test"` | EC1, EC9 | `NotFoundError` | ID non presente |
+| TC5-7 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.ASSIGNED` | `"Test"` | EC1, EC8, EC3, EC11 | `AuthorizationError` | Report#101 (cat.1) in PENDING_APPROVAL |
+
 
 #### Note:
 - Le combinazioni di classi di equivalenza identificate riflettono la gerarchia di controllo del sistema. Le classi EC9 (ID inesistente) e EC2 (Operatore non autorizzato) sono considerate "bloccanti": qualora queste condizioni si verifichino, il sistema interrompe l'esecuzione sollevando rispettivamente un NotFoundError o un AuthorizationError. In questi scenari, la validazione delle altre classi (come la correttezza della transizione o la presenza della nota) non viene eseguita, rendendo superfluo il test delle loro combinazioni.
 
 - La colonna Fixture indica la pre-condizione necessaria nel database affinché il test sia significativo. Questo è fondamentale per le classi EC3 (transizione valida) e EC4 (transizione negata): la logica di update_status non riceve lo stato corrente come parametro, ma lo recupera dal database. Pertanto, i test vengono eseguiti manipolando preventivamente lo stato di partenza del report nel sistema (es. impostando il report in PENDING_APPROVAL o RESOLVED) prima di invocare il comando di aggiornamento.
+
+- Il criterio di competenza per categoria (EC10, EC11) modella il vincolo per cui un OPERATOR può gestire solo segnalazioni appartenenti alla propria categoria (competenza territoriale/funzionale). La classe EC10 include sia il caso di corrispondenza tra category_id dell'operatore e del report, sia il caso del ruolo ADMIN, il quale possiede privilegi globali e scavalca nativamente il controllo di categoria. La classe EC11 rappresenta invece la violazione di tale vincolo, che deve sollevare un AuthorizationError.
 
 Boundary: Autorizzazione (ruolo)
 
@@ -292,7 +247,7 @@ Per intervallo temporale:
 
 Per privacy e anonimato (FR-09):
 - EC3: segnalazione marcata come anonima (is_anonymous == True)
-- EC4: segnalazione non anonima (is_anonymous == False).
+- EC4: segnalazione non anonima (is_anonymous == False)
 
 Per filtri e corrispondenza dati:
 - EC5: almeno un filtro applicato con occorrenze presenti nel database
