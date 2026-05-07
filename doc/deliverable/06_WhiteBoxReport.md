@@ -24,7 +24,7 @@
 
 ### Control Flow Graph
 
-- ![CFG _resolve_recipient](../data/img/ControlFlowGraph_resolve_recipient.svg)
+- ![CFG _resolve_recipient](../../data/img/ControlFlowGraph_resolve_recipient.svg)
 
 ### Atomic Conditions
 
