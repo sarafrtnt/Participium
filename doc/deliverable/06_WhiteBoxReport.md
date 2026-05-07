@@ -2,7 +2,7 @@
 
 ### Control Flow Graph
 
-![img](../../data/img/control_flow_graph_create_report_colored.drawio.svg)
+![img](../../data/img/control_flow_graph_create_report_colored.svg)
 
 ### Atomic Conditions
 * C1: `category_id is not None`

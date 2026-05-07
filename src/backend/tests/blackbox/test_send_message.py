@@ -8,9 +8,43 @@ from participium.models.message import Message
 from participium.services.messaging_service import MessagingService
 from participium.core.exceptions import AuthorizationError, ValidationError
 
-@pytest.fixture
-def seed_message_data() -> None:
-    pass
+from unittest.mock import Mock
+
+
+# DA RIVEDERE LA FIXTURE
+@pytest.fixture(autouse=True)
+def seed_message_data(monkeypatch):
+    
+    mock_session = Mock()
+    mock_msg_repo = Mock()
+    mock_notif_svc = Mock()
+
+    service_instance = MessagingService()
+    service_instance.session = mock_session
+    service_instance.message_repository = mock_msg_repo
+    service_instance.notification_service = mock_notif_svc
+
+    def mock_ensure_access(report, sender):
+
+        if sender.id == CITIZEN_STRANGER.id:
+            raise AuthorizationError("Citizen cannot access this thread")
+        if sender.id == OPERATOR_LIGHTS.id:
+            raise AuthorizationError("Operator category mismatch")
+    
+
+    def mock_resolve_recipient(report, sender):
+
+        if report.id == 404:
+            return None
+
+        return ADMIN_USER
+
+
+    service_instance._ensure_access = mock_ensure_access
+    service_instance._resolve_recipient = mock_resolve_recipient
+    service_instance._sender_name = lambda s: s.username
+
+    monkeypatch.setattr(MessagingService, "send_message", service_instance.send_message)*/
 
 CAT_GREEN = 1
 CAT_LIGHTS = 2
