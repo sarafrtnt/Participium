@@ -3,7 +3,8 @@ from __future__ import annotations
 import pytest
 
 from participium.services.notification_service import NotificationService
-
+from participium.models.notification import Notification
+from unittest.mock import Mock
 
 pytestmark = pytest.mark.whitebox
 
@@ -19,15 +20,6 @@ pytestmark = pytest.mark.whitebox
             counts[notification.report_id] = counts.get(notification.report_id, 0) + 1
         return counts '''
 
-from __future__ import annotations
-
-from unittest.mock import Mock
-
-import pytest
-
-from participium.models.notification import Notification
-from participium.models.enums import NotificationType
-from participium.services.notification_service import NotificationService
 
 
 def _notification(*, notification_id: int, user_id: int, report_id: int | None) -> Notification:
@@ -35,9 +27,6 @@ def _notification(*, notification_id: int, user_id: int, report_id: int | None) 
         id=notification_id,
         user_id=user_id,
         report_id=report_id,
-        #type=NotificationType.MESSAGE,
-        #title="Unread message notification",
-        #body="Unread message",
         is_read=False,
     )
 
@@ -108,7 +97,7 @@ def multiple_notifications_case(
     return notification_service_bundle
 
 
-@pytest.mark.skip(reason="Disabled.")
+#@pytest.mark.skip(reason="Disabled.")
 def test_count_empty_notifications(empty_notifications_case: dict[str, object],
 ) -> None:
     service = empty_notifications_case["service"]
@@ -123,7 +112,7 @@ def test_count_empty_notifications(empty_notifications_case: dict[str, object],
     )
 
 
-@pytest.mark.skip(reason="Disabled.")
+#@pytest.mark.skip(reason="Disabled.")
 def test_count_single_valid_notification(single_valid_notification_case: dict[str, object],
 ) -> None:
     service = single_valid_notification_case["service"]
@@ -135,7 +124,7 @@ def test_count_single_valid_notification(single_valid_notification_case: dict[st
     }
 
 
-@pytest.mark.skip(reason="Disabled.")
+#@pytest.mark.skip(reason="Disabled.")
 def test_count_without_report_id(single_none_notification_case: dict[str, object],
 ) -> None:
     service = single_none_notification_case["service"]
@@ -145,7 +134,7 @@ def test_count_without_report_id(single_none_notification_case: dict[str, object
     assert counts == {}
 
 
-@pytest.mark.skip(reason="Disabled.")
+#@pytest.mark.skip(reason="Disabled.")
 def test_count_valid_report_id(multiple_notifications_case: dict[str, object],
 ) -> None:
     service = multiple_notifications_case["service"]

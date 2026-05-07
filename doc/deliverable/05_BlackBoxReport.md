@@ -34,7 +34,7 @@ Allowed transitions:
 
 | TC-ID | current_status | next_status | Expected | Fixture |
 | :---- | :------------- | :---------- | :------- | :------ |
-| TC-01 | Pending Approval | Pending Approval | True |  |
+| TC-01 | Pending Approval | Pending Approval | True | * |
 | TC-02 | Pending Approval | Assigned | True |  |
 | TC-03 | Pending Approval | Rejected | True |  |
 | TC-04 | Pending Approval | In Progress | Exception |  |
@@ -72,7 +72,7 @@ Allowed transitions:
 | TC-36 | Resolved | Pending Approval | Exception |  |
 | TC-37 | None | None | Exception |  |
 
-#deve esistere il report fixture
+N.B. per tutti i casi la fixture comprende l'esistenza di un report
 
 ## 4 `participium.services.report_service.ReportService.create_report`
 
@@ -123,10 +123,10 @@ Prototype: `verify_password(password: str, password_hash: str) -> bool`
 
 | TC-ID | password | password_hash | Expected | Fixture |
 | :---- | :------- | :------------ | :------- | :------ |
-| TC-01 | "esempiopassw" | hash(esempiopassw)  | True | Funzione di hash |
+| TC-01 | "corretta" | hash(esempiopassw)  | True | Funzione di hash |
 | TC-02 | "passerrata" | hash(esempiopassw)  | False | Funzione di hash  |
-| TC-03 | ""       | hash("")      | False     |  |
-| TC-04 | ""       | None      | False     |  |
+| TC-03 | "corretta"   | "INVALID"      | False     |  |
+| TC-04 | ""       | "INVALID"      | False     |  |
 
 ## 9 `participium.services.notification_service.NotificationService.create_notification`
 

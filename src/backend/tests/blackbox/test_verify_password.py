@@ -1,14 +1,10 @@
 from __future__ import annotations
 
-from participium.core.security import verify_password
+from participium.core.security import *
 from participium.models.user import User
 
 import pytest
 
-@pytest.fixture
-def function_hash(password: str) -> str:
-   fix_hash = hash(password)
-   return fix_hash
 
 RIGHT_PASSWORD = User(
     id=101,
@@ -16,7 +12,7 @@ RIGHT_PASSWORD = User(
     first_name="Maria",
     last_name="Rossi",
     email="maria.rossi@example.com",
-    password_hash="HASHED_PASSWORD_101",
+    password_hash=hash_password("corretta"),
     is_active=True,
     is_email_verified=False,
 )
@@ -27,7 +23,7 @@ EMPTY_HASH = User(
     first_name="Luca",
     last_name="Bianchi",
     email="luca.bianchi@example.com",
-    password_hash="",
+    password_hash=hash_password(""),
     is_active=True,
     is_email_verified=True,
 )
@@ -38,7 +34,7 @@ INVALID_HASH = User(
     first_name="Luca",
     last_name="Bianchi",
     email="luca.bianchi@example.com",
-    password_hash=None,
+    password_hash="INVALID",
     is_active=True,
     is_email_verified=True,
 )
@@ -46,23 +42,22 @@ INVALID_HASH = User(
 
 @pytest.fixture
 def seed_verify_password_data() -> None:
-    # placeholder
     pass
 
-@pytest.mark.skip(reason="Disabled.")
+#@pytest.mark.skip(reason="Disabled.")
 def test_verify_password_success(seed_verify_password_data: None) -> None:
 
-    password_user =  verify_password("PASSWORD_101", RIGHT_PASSWORD.password_hash)
+    password_user =  verify_password("corretta", RIGHT_PASSWORD.password_hash)
 
     assert password_user is True
 
 
-@pytest.mark.skip(reason="Disabled.")
+#@pytest.mark.skip(reason="Disabled.")
 def test_verify_password_invalid(seed_verify_password_data: None) -> None:
 
-    password_errata = verify_password("passerrata", RIGHT_PASSWORD.password_hash)
-    pass_invalida = verify_password("", EMPTY_HASH.password_hash)
-    hash_invalido = verify_password("PASSWORD_101", INVALID_HASH.password_hash)
+    password_errata = verify_password("errata", RIGHT_PASSWORD.password_hash)
+    pass_invalida = verify_password("", INVALID_HASH.password_hash)
+    hash_invalido = verify_password("corretta", INVALID_HASH.password_hash)
     
 
     assert password_errata is False
