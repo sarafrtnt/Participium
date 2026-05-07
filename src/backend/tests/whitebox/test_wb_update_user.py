@@ -87,6 +87,7 @@ def test_validation_conflicts(user_mario, payload, conflict_side, expected_msg):
             "email": "new@test.it", 
             "last_name": 123, 
             "is_active": False, 
+            "email_notifications_enabled": True,
             "role": "admin"
         },
         {
@@ -94,6 +95,7 @@ def test_validation_conflicts(user_mario, payload, conflict_side, expected_msg):
             "email": "new@test.it", 
             "last_name": 123, 
             "is_active": False, 
+            "email_notifications_enabled": True,
             "role": Role.ADMIN
         },
         Mock(id=10)
