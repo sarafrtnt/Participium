@@ -58,7 +58,47 @@ Allowed transitions:
 `Rejected -> Rejected`;
 `Resolved -> Resolved`.
 
+| TC-ID | current_status | next_status | Expected | Fixture |
+| :---- | :------------- | :---------- | :------- | :------ |
+| TC-01 | Pending Approval | Pending Approval | True | * |
+| TC-02 | Pending Approval | Assigned | True |  |
+| TC-03 | Pending Approval | Rejected | True |  |
+| TC-04 | Pending Approval | In Progress | Exception |  |
+| TC-05 | Pending Approval | Resolved | Exception |  |
+| TC-06 | Assigned | Assigned | True |  |
+| TC-07 | Assigned | In Progress | True |  |
+| TC-08 | Assigned | Suspended | True |  |
+| TC-09 | Assigned | Pending Approval | Exception |  |
+| TC-10 | Assigned | Resolved | True |  |
+| TC-11 | In Progress | In Progress | True |  |
+| TC-12 | In Progress | Suspended | True |  |
+| TC-13 | In Progress | Resolved | True |  |
+| TC-14 | In Progress | Assigned | Exception |  |
+| TC-15 | In Progress | Rejected | Exception |  |
+| TC-16 | In Progress | Pending Approval | Exception |  |
+| TC-17 | Pending Approval | Suspended | Exception |  |
+| TC-18 | Assigned | Rejected | Exception |  |
+| TC-19 | Suspended | Suspended | True |  |
+| TC-20 | Suspended | In Progress | True |  |
+| TC-21 | Suspended | Resolved | True |  |
+| TC-22 | Suspended | Assigned | Exception |  |
+| TC-23 | Suspended | Rejected | Exception |  |
+| TC-24 | Suspended | Pending Approval | Exception |  |
+| TC-25 | Rejected | Rejected | True |  |
+| TC-26 | Rejected | In Progress | Exception |  |
+| TC-27 | Rejected | Resolved | Exception |  |
+| TC-28 | Rejected | Assigned | Exception |  |
+| TC-29 | Rejected | Suspended | Exception |  |
+| TC-30 | Rejected | Pending Approval | Exception |  |
+| TC-31 | Resolved | Resolved | True |  |
+| TC-32 | Resolved | In Progress | Exception |  |
+| TC-33 | Resolved | Rejected | Exception |  |
+| TC-34 | Resolved | Assigned | Exception |  |
+| TC-35 | Resolved | Suspended | Exception |  |
+| TC-36 | Resolved | Pending Approval | Exception |  |
+| TC-37 | None | None | Exception |  |
 
+N.B. per tutti i casi la fixture comprende l'esistenza di un report
 
 ## 4 `participium.services.report_service.ReportService.create_report`
 
@@ -401,7 +441,10 @@ Prototype: `verify_password(password: str, password_hash: str) -> bool`
 
 | TC-ID | password | password_hash | Expected | Fixture |
 | :---- | :------- | :------------ | :------- | :------ |
-|  |  |  |  |  |
+| TC-01 | "corretta" | hash(esempiopassw)  | True | Funzione di hash |
+| TC-02 | "passerrata" | hash(esempiopassw)  | False | Funzione di hash  |
+| TC-03 | "corretta"   | "INVALID"      | False     |  |
+| TC-04 | ""       | "INVALID"      | False     |  |
 
 ## 9 `participium.services.notification_service.NotificationService.create_notification`
 
