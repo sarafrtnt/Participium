@@ -26,7 +26,23 @@ Prototype: `parse_date(value: str | None) -> datetime | None`
 
 | TC-ID | value | Expected | Fixture |
 | :---- | :---- | :------- | :------ |
+| TC-01 | `"2026-04-19T11:42:00"` | `datetime("2026-04-19T11:42:00")` | - |
+| TC-02 | `""` | `None` | - |
+| TC-03 | `None` | `None` | - |
+| TC-04 | `"19-04-2026"` | `ValueError` | - |
+| TC-05 | `"2026-13-01"` | `ValueError` | - |
+| TC-06 | `"2023-02-29"` | `ValueError` | - |
+| TC-07 | `"2026-04-31"` | `ValueError` | - |
+| TC-08 | `"1500-13-01"` | `ValueError` | - |
+| TC-09 | `"2026.04.19"` | `ValueError` | - |
 
+### Note
+- TC-04: Formato errato;
+- TC-05: Mese inesistente;
+- TC-06: Anno non bisestile;
+- TC-07: Giorno del mese non esistente;
+- TC-08: Anno non supportato dal sistema;
+- TC-09: Formato errato;
 
 ## 3 `participium.core.status_flow.ensure_transition_allowed`
 
@@ -365,7 +381,27 @@ Prototype: `create_notification(user: User | None, notification_type: Notificati
 
 | TC-ID | user | notification_type | title | body | report | Expected | Fixture |
 | :---- | :--- | :---------------- | :---- | :--- | :----- | :------- | :------ |
-|  |  |  |  |  |  |  |  |
+| TC-01 | `None`  | `SYSTEM` | `"Creazione Account"` | `"Creazione account avvenuta"`  | `None` | `None` | - |
+| TC-02 | `User` | `STATUS_CHANGE` | `"Aggiornamento Stato"` | `"Stato segnalazione aggiornato"` | `Report` | `Notification` | Esiste `User` e `Report` |
+| TC-03 | `User` | `MESSAGE` | `"Nuovo Messaggio"` | `"Aggiornamento conversazione operatore"` | `None` | `Notification` | Esiste `User` |
+| TC-04 | `User` | `MESSAGE` | `""` | `"Aggiornamento conversazione operatore"` | `None` | `Notification` | Esiste User |
+| TC-05 | `User` | `MESSAGE` | `"Nuovo Messaggio"` | `""` | `None` | `Notification` | Esiste `User` |
+
+Ho aggiunto ulteriori test per soddisfare la coverage della funzione, in particolare la seguente parte di funzione:
+
+```python
+if user.email_notifications_enabled:
+    try:
+        self.email_gateway.send(user.email, title, body)
+    except Exception:
+        logger.exception("Email notification delivery failed for user_id=%s", user.id)
+```
+
+| TC-ID | email_enabled | simulate_error | Expected | Fixture |
+| :---- | :---- | :---- | :---- | :----- |
+| TC-06 | `True` | `False` | `True` | - |
+| TC-07 | `False` | `False` | `False` | - |
+| TC-08 | `True` | `True` | `True` | - |
 
 
 
