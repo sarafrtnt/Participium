@@ -29,6 +29,16 @@ from participium.core.exceptions import ValidationError
 
         (ReportStatus.REJECTED, ReportStatus.REJECTED),
         (ReportStatus.RESOLVED, ReportStatus.RESOLVED),
+        (None, None),
+
+        (None, ReportStatus.PENDING_APPROVAL),
+        (None, ReportStatus.ASSIGNED),
+        (None, ReportStatus.IN_PROGRESS),
+        (None, ReportStatus.SUSPENDED),
+        (None, ReportStatus.REJECTED),
+        (None, ReportStatus.RESOLVED),
+
+
     ],
 )
 
@@ -66,7 +76,14 @@ def test_allowed_transitions(current_status, next_status):
         (ReportStatus.RESOLVED, ReportStatus.REJECTED),
         (ReportStatus.RESOLVED, ReportStatus.PENDING_APPROVAL),
         (ReportStatus.RESOLVED, ReportStatus.SUSPENDED),
-        (None, None),
+
+        (ReportStatus.PENDING_APPROVAL, None),
+        (ReportStatus.ASSIGNED, None),
+        (ReportStatus.IN_PROGRESS, None),
+        (ReportStatus.SUSPENDED, None),
+        (ReportStatus.REJECTED, None),
+        (ReportStatus.RESOLVED, None),
+        
     ],
 )
 def test_invalid_transitions(current_status, next_status):

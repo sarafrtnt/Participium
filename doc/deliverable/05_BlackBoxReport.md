@@ -123,8 +123,8 @@ Prototype: `verify_password(password: str, password_hash: str) -> bool`
 
 | TC-ID | password | password_hash | Expected | Fixture |
 | :---- | :------- | :------------ | :------- | :------ |
-| TC-01 | "PASSWORD_101" | hash(PASSWORD_101)  | True | Funzione di hash |
-| TC-02 | "passerrata" | hash(PASSWORD_101)  | False | Funzione di hash  |
+| TC-01 | "esempiopassw" | hash(esempiopassw)  | True | Funzione di hash |
+| TC-02 | "passerrata" | hash(esempiopassw)  | False | Funzione di hash  |
 | TC-03 | ""       | hash("")      | False     |  |
 | TC-04 | ""       | None      | False     |  |
 
