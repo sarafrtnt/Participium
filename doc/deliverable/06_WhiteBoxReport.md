@@ -92,7 +92,7 @@
 
 ### Control Flow Graph
 
-- ![](../data/img/xxx.xxx)
+ ![](../../data/img/UserService.update_user_colored.drawio.svg)
 
 ### Atomic Conditions
 
@@ -123,7 +123,7 @@ Ci sono 3 punti in cui esce la funzione: 2 raise e 1 return. La structural Lower
 | :--- | :--- | :--- | :--- |
 | **TC-01** | Conflitto Username | `{"username": "luca"}` | Nodo dove viene lanciata l'eccezione `ValidationError` per lo username. |
 | **TC-02** | Conflitto Email | `{"email": "duplicata@test.it"}` | Nodo dove viene lanciata l'eccezione `ValidationError`  per l'email. |
-| **TC-03** | Update Completo  | `{"username": "new.mario", "email": "new@test.it", "last_name": 123, "is_active": False, "role": "admin"}` | 1. Nodo `setattr` (copre sia ramo stringa che non-stringa).<br>2. Nodi di assegnazione Role e Category.<br>3. Nodi di conversione booleana.<br>4. Nodi finali: `session.commit()` e `return user`. |
+| **TC-03** | Update Completo  | `{"username": "new.mario", "email": "new@test.it", "last_name": 123, "is_active": False, "email_notifications_enabled": True, "role": "admin"}` | 1. Nodo `setattr` (copre sia ramo stringa che non-stringa).<br>2. Nodi di assegnazione Role e Category.<br>3. Nodi di conversione booleana.<br>4. Nodi finali: `session.commit()` e `return user`. |
 | **TC-04** | Categoria Fallita | `{"role": "op", "category_id": 99}` | Nodo di assegnazione `user.category_id = None` (ramo else del ternario di risoluzione della categoria). |
 | **TC-05** | Payload Minimale | `{"username": "mario.super"}` | 1. Nodo update username.<br>2. Verifica del corretto salto (skip) dei nodi opzionali non presenti nel payload. |
 
