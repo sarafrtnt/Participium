@@ -7,7 +7,16 @@ Prototype: `authenticate(identifier: str, password: str) -> User`
 
 | TC-ID | identifier | password | Expected | Fixture |
 | :---- | :--------- | :------- | :------- | :------ |
-|  |  |  |  |  |
+| TC-01 | `"mario.rossi"` | `"password123"` | `User` (id=101) | `USER_ACTIVE` esistente |
+| TC-02 | `"mario.rossi@example.com"` | `"password123"` | `User` (id=101) | `USER_ACTIVE` esistente |
+| TC-03 | `"mario.rossi"` | `"wrong_pass"` | `AuthenticationError` | `USER_ACTIVE` esistente |
+| TC-04 | `"non.esisto"` | `"password123"` | `AuthenticationError` | Nessun utente corrispondente |
+| TC-05 | `"luca.inattivo"` | `"password123"` | `AuthenticationError` | `USER_INACTIVE` esistente |
+| TC-06 | `"giulia.neri@example.com"` | `"password123"` | `AuthenticationError` | `USER_UNVERIFIED` esistente |
+| TC-07 | `""` | `"password123"` | `AuthenticationError` | Sistema vuoto |
+| TC-08 | `"MARIO.ROSSI"` | `"password123"` | `User` (id=101) | `USER_ACTIVE` esistente |
+
+Come test boundary sono stati presi in considerazione il caso in cui viene passata una stringa vuota come identificatore (TC-07) e il caso in cui come identificatore viene passato uno username con caratteri maiuscoli ma che corrispondono a uno user reale (case insensitive).
 
 ## 2 `participium.core.utils.parse_date`
 
@@ -17,7 +26,23 @@ Prototype: `parse_date(value: str | None) -> datetime | None`
 
 | TC-ID | value | Expected | Fixture |
 | :---- | :---- | :------- | :------ |
-|  |  |  |  |
+| TC-01 | `"2026-04-19T11:42:00"` | `datetime("2026-04-19T11:42:00")` | - |
+| TC-02 | `""` | `None` | - |
+| TC-03 | `None` | `None` | - |
+| TC-04 | `"19-04-2026"` | `ValueError` | - |
+| TC-05 | `"2026-13-01"` | `ValueError` | - |
+| TC-06 | `"2023-02-29"` | `ValueError` | - |
+| TC-07 | `"2026-04-31"` | `ValueError` | - |
+| TC-08 | `"1500-13-01"` | `ValueError` | - |
+| TC-09 | `"2026.04.19"` | `ValueError` | - |
+
+### Note
+- TC-04: Formato errato;
+- TC-05: Mese inesistente;
+- TC-06: Anno non bisestile;
+- TC-07: Giorno del mese non esistente;
+- TC-08: Anno non supportato dal sistema;
+- TC-09: Formato errato;
 
 ## 3 `participium.core.status_flow.ensure_transition_allowed`
 
@@ -33,7 +58,47 @@ Allowed transitions:
 `Rejected -> Rejected`;
 `Resolved -> Resolved`.
 
+| TC-ID | current_status | next_status | Expected | Fixture |
+| :---- | :------------- | :---------- | :------- | :------ |
+| TC-01 | Pending Approval | Pending Approval | True | * |
+| TC-02 | Pending Approval | Assigned | True |  |
+| TC-03 | Pending Approval | Rejected | True |  |
+| TC-04 | Pending Approval | In Progress | Exception |  |
+| TC-05 | Pending Approval | Resolved | Exception |  |
+| TC-06 | Assigned | Assigned | True |  |
+| TC-07 | Assigned | In Progress | True |  |
+| TC-08 | Assigned | Suspended | True |  |
+| TC-09 | Assigned | Pending Approval | Exception |  |
+| TC-10 | Assigned | Resolved | True |  |
+| TC-11 | In Progress | In Progress | True |  |
+| TC-12 | In Progress | Suspended | True |  |
+| TC-13 | In Progress | Resolved | True |  |
+| TC-14 | In Progress | Assigned | Exception |  |
+| TC-15 | In Progress | Rejected | Exception |  |
+| TC-16 | In Progress | Pending Approval | Exception |  |
+| TC-17 | Pending Approval | Suspended | Exception |  |
+| TC-18 | Assigned | Rejected | Exception |  |
+| TC-19 | Suspended | Suspended | True |  |
+| TC-20 | Suspended | In Progress | True |  |
+| TC-21 | Suspended | Resolved | True |  |
+| TC-22 | Suspended | Assigned | Exception |  |
+| TC-23 | Suspended | Rejected | Exception |  |
+| TC-24 | Suspended | Pending Approval | Exception |  |
+| TC-25 | Rejected | Rejected | True |  |
+| TC-26 | Rejected | In Progress | Exception |  |
+| TC-27 | Rejected | Resolved | Exception |  |
+| TC-28 | Rejected | Assigned | Exception |  |
+| TC-29 | Rejected | Suspended | Exception |  |
+| TC-30 | Rejected | Pending Approval | Exception |  |
+| TC-31 | Resolved | Resolved | True |  |
+| TC-32 | Resolved | In Progress | Exception |  |
+| TC-33 | Resolved | Rejected | Exception |  |
+| TC-34 | Resolved | Assigned | Exception |  |
+| TC-35 | Resolved | Suspended | Exception |  |
+| TC-36 | Resolved | Pending Approval | Exception |  |
+| TC-37 | None | None | Exception |  |
 
+N.B. per tutti i casi la fixture comprende l'esistenza di un report
 
 ## 4 `participium.services.report_service.ReportService.create_report`
 
@@ -43,8 +108,27 @@ Prototype: `create_report(reporter: User, category_id: int | str | None, title: 
 
 | TC-ID | reporter | category_id | title | description | latitude | longitude | photos | is_anonymous | Expected | Fixture |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-|  |  |  |  |  |  |  |  |  |  |  |
-
+| TC-1 | VALID_REPORTER | 1 | "Title" | "Description" | 1.0 | 1.0 | [VALID_PHOTO] | True | Report | - |
+| TC-2 | VALID_REPORTER | None | "Title" | "Description" | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
+| TC-3 | VALID_REPORTER | "1" | "Title" | "Description" | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
+| TC-4 | VALID_REPORTER | 999 | "Title" | "Description" | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
+| TC-5 | VALID_REPORTER | INACTIVE_CATEGORY.id | "Title" | "Description" | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
+| TC-6 | VALID_REPORTER | 1 | None | "Description" | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
+| TC-7 | VALID_REPORTER | 1 | "Title" | None | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
+| TC-8 | VALID_REPORTER | 1 | None | None | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
+| TC-9 | VALID_REPORTER | 1 | "Title" | "Description" | None | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
+| TC-10 | VALID_REPORTER | 1 | "Title" | "Description" | 1.0 | None | [VALID_PHOTO] | True | ValidationError | - |
+| TC-11 | VALID_REPORTER | 1 | "Title" | "Description" | None | None | [VALID_PHOTO] | True | ValidationError | - |
+| TC-12 | VALID_REPORTER | 1 | "Title" | "Description" | "abc" | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
+| TC-13 | VALID_REPORTER | 1 | "Title" | "Description" | 1.0 | "abc" | [VALID_PHOTO] | True | ValidationError | - |
+| TC-14 | VALID_REPORTER | 1 | "Title" | "Description" | "abc" | "abc" | [VALID_PHOTO] | True | ValidationError | - |
+| TC-15 | VALID_REPORTER | 1 | "Title" | "Description" | 1.0 | 1.0 | [] | True | ValidationError | - |
+| TC-16 | VALID_REPORTER | 1 | "Title" | "Description" | 1.0 | 1.0 | INVALID_SET_PHOTO_NO_FILENAME | True | ValidationError | - |
+| TC-17 | VALID_REPORTER | 1 | "Title" | "Description" | 1.0 | 1.0 | INVALID_SET_PHOTO_TOO_MANY | True | ValidationError | - |
+---
+**Fixture**:
+per i test è necessario che il database sia popolato almeno da un VALID_REPORTER (tipo User v), un INACTIVE_CATEGORY (Tipo Category con attributo is_active=False) e VALID_PHOTO e INVALID_PHOTO (tipo FileStorage la prima con filename valido, la seconda con filename=none).<br><br>
+**Note**: nel test TC-4 si considera il caso in cui ci sia ValidationError a causa dell'inserimento di un id di uno User che non è presente nel database.
 ## 5 `participium.services.report_service.ReportService.update_status`
 
 Suggested test file: `test_update_status.py`
@@ -336,7 +420,18 @@ Prototype: `send_message(report: Report, sender: User, body: str) -> Message`
 
 | TC-ID | report | sender | body | Expected | Fixture |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-|  |  |  |  |  |  |
+| TC-1 | VALID_REPORT | CITIZEN_AUTHOR | VALID_BODY | Message | VALID_REPORT, CITIZEN_AUTHOR |
+| TC-2 | VALID_REPORT | OPERATOR_GREEN | VALID_BODY | Message | VALID_REPORT, OPERATOR_GREEN |
+| TC-3 | VALID_REPORT | ADMIN_USER | VALID_BODY | Message | VALID_REPORT, ADMIN_USER |
+| TC-4 | VALID_REPORT | CITIZEN_STRANGER | VALID_BODY | AuthorizationError | VALID_REPORT, CITIZEN_STRANGER |
+| TC-5 | VALID_REPORT | OPERATOR_LIGHTS | VALID_BODY | AuthorizationError | VALID_REPORT, OPERATOR_LIGHTS |
+| TC-6 | VALID_REPORT | CITIZEN_AUTHOR | "   " | ValidationError | VALID_REPORT, CITIZEN_AUTHOR |
+| TC-7 | VALID_REPORT | CITIZEN_AUTHOR | "" | ValidationError | VALID_REPORT, CITIZEN_AUTHOR |
+| TC-8 | REPORT_NO_CAT | ADMIN_USER | VALID_BODY | ValidationError | REPORT_NO_CAT, ADMIN_USER |
+| TC-9 | REPORT_NO_REP | ADMIN_USER | VALID_BODY | ValidationError | REPORT_NO_REP, ADMIN_USER |
+---
+**Note**: si è ipotizzato che un utente può accedere solo al thread di un proprio report (cioè se il campo reporter_id di report coincide con il campo id dello User di tipo CITIZEN) e che un operatore può rispondere solo nei thread che hanno come categoria la stessa del report (parametro category_id di operatore deve coincidere con quello di report_id). Nello specifico: OPERATOR_GREEN si occupa di categoria CAT_GREEN (la stessa del report fatto da CITIZEN_AUTHOR) e OPERATOR_LIGHTS si occupa di CAT_LIGHTS, incompatibile con quella del VALID_REPORT. Utenti di tipo ADMIN possono accedere a qualsiasi thread.<br>
+I test 8 e 9 usano REPORT_NO_CAT per un report che non ha category_id (dunque nessun operatore può rispondere) e REPORT_NO_REP per un report senza reporter_id (nessuno User può accedere al thread).
 
 ## 8 `participium.core.security.verify_password`
 
@@ -346,7 +441,10 @@ Prototype: `verify_password(password: str, password_hash: str) -> bool`
 
 | TC-ID | password | password_hash | Expected | Fixture |
 | :---- | :------- | :------------ | :------- | :------ |
-|  |  |  |  |  |
+| TC-01 | "corretta" | hash(esempiopassw)  | True | Funzione di hash |
+| TC-02 | "passerrata" | hash(esempiopassw)  | False | Funzione di hash  |
+| TC-03 | "corretta"   | "INVALID"      | False     |  |
+| TC-04 | ""       | "INVALID"      | False     |  |
 
 ## 9 `participium.services.notification_service.NotificationService.create_notification`
 
@@ -356,7 +454,27 @@ Prototype: `create_notification(user: User | None, notification_type: Notificati
 
 | TC-ID | user | notification_type | title | body | report | Expected | Fixture |
 | :---- | :--- | :---------------- | :---- | :--- | :----- | :------- | :------ |
-|  |  |  |  |  |  |  |  |
+| TC-01 | `None`  | `SYSTEM` | `"Creazione Account"` | `"Creazione account avvenuta"`  | `None` | `None` | - |
+| TC-02 | `User` | `STATUS_CHANGE` | `"Aggiornamento Stato"` | `"Stato segnalazione aggiornato"` | `Report` | `Notification` | Esiste `User` e `Report` |
+| TC-03 | `User` | `MESSAGE` | `"Nuovo Messaggio"` | `"Aggiornamento conversazione operatore"` | `None` | `Notification` | Esiste `User` |
+| TC-04 | `User` | `MESSAGE` | `""` | `"Aggiornamento conversazione operatore"` | `None` | `Notification` | Esiste User |
+| TC-05 | `User` | `MESSAGE` | `"Nuovo Messaggio"` | `""` | `None` | `Notification` | Esiste `User` |
+
+Ho aggiunto ulteriori test per soddisfare la coverage della funzione, in particolare la seguente parte di funzione:
+
+```python
+if user.email_notifications_enabled:
+    try:
+        self.email_gateway.send(user.email, title, body)
+    except Exception:
+        logger.exception("Email notification delivery failed for user_id=%s", user.id)
+```
+
+| TC-ID | email_enabled | simulate_error | Expected | Fixture |
+| :---- | :---- | :---- | :---- | :----- |
+| TC-06 | `True` | `False` | `True` | - |
+| TC-07 | `False` | `False` | `False` | - |
+| TC-08 | `True` | `True` | `True` | - |
 
 
 
@@ -368,4 +486,11 @@ Prototype: `update_profile(user: User, username: str | None = None, first_name: 
 
 | TC-ID | user | username | first_name | last_name | email_notifications_enabled | profile_picture | Expected | Fixture |
 | :---- | :--- | :------- | :--------- | :-------- | :-------------------------- | :-------------- | :------- | :------ |
-|  |  |  |  |  |  |  |  |  |
+| TC-01 | `user1` | `"nuovo.nome"` | `"Mario"` | `"Rossi"` | `True` | `FileStorage(filename="av.png")` | `User` aggiornato | `user1` esistente |
+| TC-02 | `user1` | `None` | `"SoloNome"` | `None` | `None` | `None` | `User` (solo nome cambiato) | `user1` esistente |
+| TC-03 | `user1` | `"user2.preso"` | `None` | `None` | `None` | `None` | `ValidationError` | `user1`, `user2` esistenti |
+| TC-04 | `user1` | `None` | `None` | `None` | `None` | `None` | `User` (nessun cambiamento) | `user1` esistente |
+| TC-05 | `user1` | `"user.originale"` | `None` | `None` | `None` | `None` | `User` (successo, stesso nick) | `user1` esistente |
+| TC-06 | `user1` | `""` | `None` | `None` | `None` | `None` | `ValidationError` | `user1` esistente |
+| TC-07 | `user1` | `None` | `None` | `None` | `False` | `FileStorage(filename="new.jpg")` | `User` (notifiche/foto cambiate) | `user1` esistente |
+| TC-08 | `user1` | `"   "` | `None` | `None` | `None` | `None` | `ValidationError` | `user1` esistente |
