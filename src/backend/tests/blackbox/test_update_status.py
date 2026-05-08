@@ -14,9 +14,8 @@ from participium.models.user import User
 from participium.services.report_service import ReportService
 
 
-# =========================================================
-# FAKE INFRASTRUCTURE
-# =========================================================
+
+# Fake Infrastructure
 
 class FakeSession:
     def commit(self):
@@ -66,9 +65,8 @@ class FakeReportRepository:
         self.status_entries.append(entry)
 
 
-# =========================================================
-# USERS
-# =========================================================
+
+# Users
 
 ADMIN = User(
     id=1,
@@ -121,9 +119,8 @@ CITIZEN = User(
 )
 
 
-# =========================================================
-# FIXTURE
-# =========================================================
+
+# Fixture
 
 @pytest.fixture
 def report_service():
@@ -178,15 +175,9 @@ def report_service():
     )
 
 
-# =========================================================
-# EQUIVALENCE CLASS TESTS
-# =========================================================
+# Equivalence Class Tests
 
-# ---------------------------------------------------------
-# TC5-1
-# authorized operator/admin
-# ---------------------------------------------------------
-
+# TC5-1 (authorized operator/admin)
 def test_TC5_1_admin_assignment(report_service):
 
     result = report_service.update_status(
@@ -199,11 +190,7 @@ def test_TC5_1_admin_assignment(report_service):
     assert result.status == ReportStatus.ASSIGNED
 
 
-# ---------------------------------------------------------
-# TC5-2
-# rejected with valid note
-# ---------------------------------------------------------
-
+# TC5-2 (rejected with valid note)
 def test_TC5_2_success_rejection(report_service):
 
     result = report_service.update_status(
@@ -217,11 +204,8 @@ def test_TC5_2_success_rejection(report_service):
     assert result.rejection_reason == "Documentazione insufficiente"
 
 
-# ---------------------------------------------------------
-# TC5-3
-# rejected without note
-# ---------------------------------------------------------
 
+# TC5-3 (rejected without note)
 def test_TC5_3_rejection_no_note(report_service):
 
     with pytest.raises(ValidationError):
@@ -234,11 +218,8 @@ def test_TC5_3_rejection_no_note(report_service):
         )
 
 
-# ---------------------------------------------------------
-# TC5-4
-# invalid transition
-# ---------------------------------------------------------
 
+# TC5-4 (invalid transition)
 def test_TC5_4_transition_denied(report_service):
 
     with pytest.raises(ValidationError):
@@ -251,11 +232,8 @@ def test_TC5_4_transition_denied(report_service):
         )
 
 
-# ---------------------------------------------------------
-# TC5-5
-# unauthorized citizen
-# ---------------------------------------------------------
 
+# TC5-5 (unauthorized citizen)
 def test_TC5_5_citizen_unauthorized(report_service):
 
     with pytest.raises(AuthorizationError):
@@ -268,11 +246,8 @@ def test_TC5_5_citizen_unauthorized(report_service):
         )
 
 
-# ---------------------------------------------------------
-# TC5-6
-# report not found
-# ---------------------------------------------------------
 
+# TC5-6 (report not found)
 def test_TC5_6_report_not_found(report_service):
 
     with pytest.raises(NotFoundError):
@@ -285,11 +260,8 @@ def test_TC5_6_report_not_found(report_service):
         )
 
 
-# ---------------------------------------------------------
-# TC5-7
-# category mismatch
-# ---------------------------------------------------------
 
+# TC5-7 (category mismatch)
 def test_TC5_7_wrong_category(report_service):
 
     with pytest.raises(AuthorizationError):
@@ -302,11 +274,7 @@ def test_TC5_7_wrong_category(report_service):
         )
 
 
-# ---------------------------------------------------------
-# TC5-8
-# invalid status value (not in Enum)
-# ---------------------------------------------------------
-
+# TC5-8 (invalid status value: not in Enum)
 def test_TC5_8_invalid_status_value(report_service):
 
     with pytest.raises(ValidationError, match="Invalid report status."):
@@ -319,15 +287,9 @@ def test_TC5_8_invalid_status_value(report_service):
         )
 
 
-# =========================================================
-# BOUNDARY VALUE ANALYSIS
-# =========================================================
+#  Boundary value analysis 
 
-# ---------------------------------------------------------
-# TCB5-1
-# minimum authorized role
-# ---------------------------------------------------------
-
+# TCB5-1 (minimum authorized role)
 def test_TCB5_1_operator_authorized(report_service):
 
     result = report_service.update_status(
@@ -340,11 +302,7 @@ def test_TCB5_1_operator_authorized(report_service):
     assert result.status == ReportStatus.ASSIGNED
 
 
-# ---------------------------------------------------------
-# TCB5-2
-# maximum privilege role
-# ---------------------------------------------------------
-
+# TCB5-2 (maximum privilege role)
 def test_TCB5_2_admin_authorized(report_service):
 
     result = report_service.update_status(
@@ -357,11 +315,7 @@ def test_TCB5_2_admin_authorized(report_service):
     assert result.status == ReportStatus.ASSIGNED
 
 
-# ---------------------------------------------------------
-# TCB5-3
-# unauthorized role
-# ---------------------------------------------------------
-
+# TCB5-3 (unauthorized role)
 def test_TCB5_3_citizen_forbidden(report_service):
 
     with pytest.raises(AuthorizationError):
@@ -374,11 +328,7 @@ def test_TCB5_3_citizen_forbidden(report_service):
         )
 
 
-# ---------------------------------------------------------
-# TCB5-4
-# minimum valid note length
-# ---------------------------------------------------------
-
+# TCB5-4 (minimum valid note length)
 def test_TCB5_4_note_min_valid(report_service):
 
     result = report_service.update_status(
@@ -391,11 +341,7 @@ def test_TCB5_4_note_min_valid(report_service):
     assert result.rejection_reason == "A"
 
 
-# ---------------------------------------------------------
-# TCB5-5
-# empty note
-# ---------------------------------------------------------
-
+# TCB5-5 (empty note)
 def test_TCB5_5_note_empty(report_service):
 
     with pytest.raises(ValidationError):
@@ -408,11 +354,7 @@ def test_TCB5_5_note_empty(report_service):
         )
 
 
-# ---------------------------------------------------------
-# TCB5-6
-# whitespace note
-# ---------------------------------------------------------
-
+# TCB5-6 (whitespace note)
 def test_TCB5_6_note_whitespace(report_service):
 
     result = report_service.update_status(
@@ -426,15 +368,7 @@ def test_TCB5_6_note_whitespace(report_service):
     assert result.rejection_reason == " "
 
 
-# =========================================================
-# REPORT ID BOUNDARY
-# =========================================================
-
-# ---------------------------------------------------------
-# TCB5-7
-# minimum valid id
-# ---------------------------------------------------------
-
+# TCB5-7 (minimum valid id)
 def test_TCB5_7_report_id_min(report_service):
 
     result = report_service.update_status(
@@ -447,11 +381,7 @@ def test_TCB5_7_report_id_min(report_service):
     assert result.status == ReportStatus.ASSIGNED
 
 
-# ---------------------------------------------------------
-# TCB5-8
-# invalid id below boundary
-# ---------------------------------------------------------
-
+# TCB5-8 (invalid id below boundary
 def test_TCB5_8_report_id_zero(report_service):
 
     with pytest.raises(NotFoundError):

@@ -9,9 +9,7 @@ from participium.models.report import Report
 from participium.services.report_service import ReportService
 
 
-# =========================================================
-# FAKE INFRASTRUCTURE
-# =========================================================
+# Fake Infrastructure
 
 class FakeSession:
     def commit(self):
@@ -91,10 +89,7 @@ class FakeReportRepository:
 
         return results
 
-
-# =========================================================
-# FIXTURE
-# =========================================================
+# Fixture
 
 @pytest.fixture
 def report_service():
@@ -155,12 +150,9 @@ def report_service():
 
     return service
 
+# Equivalence Class Tests
 
-# =========================================================
-# TC6-1
-# EC1 × EC5 × EC9 × EC10
-# =========================================================
-
+# TC6-1 (EC1 × EC5 × EC9 × EC10)
 def test_TC6_1_no_filters_default_sort(report_service):
 
     reports = report_service.list_public_reports()
@@ -173,11 +165,8 @@ def test_TC6_1_no_filters_default_sort(report_service):
     assert reports[2].id == 1
 
 
-# =========================================================
-# TC6-2
-# EC2 × EC5 × EC8 × EC10
-# =========================================================
 
+# TC6-2 (EC2 × EC5 × EC8 × EC10)
 def test_TC6_2_category_filter(report_service):
 
     reports = report_service.list_public_reports(
@@ -191,11 +180,8 @@ def test_TC6_2_category_filter(report_service):
         assert r.category_id == 1
 
 
-# =========================================================
-# TC6-3
-# EC3 × EC5 × EC8 × EC10
-# =========================================================
 
+# TC6-3 (EC3 × EC5 × EC8 × EC10)
 def test_TC6_3_status_filter(report_service):
 
     reports = report_service.list_public_reports(
@@ -209,11 +195,8 @@ def test_TC6_3_status_filter(report_service):
         assert r.status == ReportStatus.ASSIGNED
 
 
-# =========================================================
-# TC6-4
-# EC4 × EC6 × EC7 × EC10
-# =========================================================
 
+# TC6-4 (EC4 × EC6 × EC7 × EC10)
 def test_TC6_4_combined_filters(report_service):
 
     reports = report_service.list_public_reports(
@@ -231,11 +214,8 @@ def test_TC6_4_combined_filters(report_service):
     assert reports[0].status == ReportStatus.ASSIGNED
 
 
-# =========================================================
-# TC6-5
-# EC4 × EC5 × EC8 × EC11
-# =========================================================
 
+# TC6-5 (EC4 × EC5 × EC8 × EC11)
 def test_TC6_5_no_match(report_service):
 
     reports = report_service.list_public_reports(
@@ -246,15 +226,9 @@ def test_TC6_5_no_match(report_service):
 
     assert reports == []
 
-# =========================================================
-# REPORT ID BOUNDARY
-# =========================================================
+# Boundary value analysis 
 
-# ---------------------------------------------------------
-# TCB6-1
-# Limite date: date_from uguale a date_to (stesso istante)
-# ---------------------------------------------------------
-
+# TCB6-1 (limite date: date_from uguale a date_to)
 def test_TCB6_1_boundary_exact_date_match(report_service):
     # La data esatta del report ID 2 è datetime(2026, 1, 20)
     reports = report_service.list_public_reports(
@@ -266,10 +240,7 @@ def test_TCB6_1_boundary_exact_date_match(report_service):
 
 
 
-# ---------------------------------------------------------
-# TCB6-2
-# Limite sort: stringa non valida (verifica che non esploda e applichi un fallback)
-# ---------------------------------------------------------
+# TCB6-2 (Limite sort di stringa non valida: verifica che non esploda e applichi un fallback)
 def test_TCB6_2_boundary_invalid_sort(report_service):
     # Siccome il codice fa `reverse = sort == "desc"`, qualsiasi altra 
     # stringa (es. "pippo") farà `reverse=False`, comportandosi come "asc"

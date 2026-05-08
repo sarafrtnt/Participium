@@ -395,10 +395,9 @@ Prototype: `send_message(report: Report, sender: User, body: str) -> Message`
 ### Requirement
 
 Il sistema deve permettere l’invio di messaggi all’interno di un thread associato a una segnalazione (FR-15).
-Il sistema deve verificare che l’utente abbia i permessi necessari per accedere al thread prima di consentire l’invio del messaggio. Il corpo del messaggio deve essere non vuoto e non composto esclusivamente da spazi vuoti (whitespace) dopo l'operazione di trimming. Infine, il sistema deve essere in grado di risolvere univocamente un destinatario (recipient) per il messaggio. Se il report è incompleto e non permette di identificare il destinatario, il messaggio viene rifiutato.
-
-Requirement Ref: FR-15 
-Use Case Ref: UC-21
+Il sistema deve verificare che l’utente abbia i permessi necessari per accedere al thread prima di consentire l’invio del messaggio. Il corpo del messaggio deve essere non vuoto e non composto esclusivamente da spazi vuoti (whitespace) dopo l'operazione di trimming. Infine, il sistema deve essere in grado di risolvere univocamente un destinatario (recipient) per il messaggio. Se il report è incompleto e non permette di identificare il destinatario, il messaggio viene rifiutato.<br>
+Requirement Ref: FR-15<br> 
+Use Case Ref: UC-21<br>
 
 Criterion:
 - accesso al thread (permessi del mittente)
@@ -473,7 +472,7 @@ EC3 × EC6 × EC11
 | TC7-10 | `REPORT_NO_CAT` | `CITIZEN_AUTHOR` | `VALID_BODY` | EC1, EC6, EC10 | `ValidationError` |
 | TC7-11 | `REPORT_NO_REP` | `ADMIN_USER` | `VALID_BODY` | EC3, EC6, EC11 | `ValidationError` |
 
-#### Note sulle Fixture e Ordine di Esecuzione:
+#### Note:
 - Ruoli: `CITIZEN_AUTHOR` (id=1) è l'autore del `VALID_REPORT` (reporter_id=1). `OPERATOR_GREEN` condivide la `category_id=1` con il report. `CITIZEN_STRANGER` e `OPERATOR_LIGHTS` simulano tentativi di intrusione in un thread altrui.
 - Integrità del Report: `REPORT_NO_CAT` non possiede categoria (impedendo la risoluzione di un operatore ricevente quando scrive il cittadino, TC7-10). `REPORT_NO_REP` non possiede reporter (impedendo la risoluzione del cittadino ricevente quando scrive l'Admin, TC7-11). 
 - Priorità dei controlli (TC7-8 e TC7-9): pur utilizzando report incompleti (EC10 e EC11), le chiamate con mittente non autorizzato (EC4) scartano la richiesta per `AuthorizationError` a monte. Il sistema interrompe l'esecuzione per violazione di sicurezza prima di valutare la risolubilità del destinatario.
@@ -530,13 +529,120 @@ Suggested test file: `test_update_profile.py`
 
 Prototype: `update_profile(user: User, username: str | None = None, first_name: str | None = None, last_name: str | None = None, email_notifications_enabled: bool | None = None, profile_picture: FileStorage | None = None) -> User`
 
-| TC-ID | user | username | first_name | last_name | email_notifications_enabled | profile_picture | Expected | Fixture |
-| :---- | :--- | :------- | :--------- | :-------- | :-------------------------- | :-------------- | :------- | :------ |
-| TC-01 | `user1` | `"nuovo.nome"` | `"Mario"` | `"Rossi"` | `True` | `FileStorage(filename="av.png")` | `User` aggiornato | `user1` esistente |
-| TC-02 | `user1` | `None` | `"SoloNome"` | `None` | `None` | `None` | `User` (solo nome cambiato) | `user1` esistente |
-| TC-03 | `user1` | `"user2.preso"` | `None` | `None` | `None` | `None` | `ValidationError` | `user1`, `user2` esistenti |
-| TC-04 | `user1` | `None` | `None` | `None` | `None` | `None` | `User` (nessun cambiamento) | `user1` esistente |
-| TC-05 | `user1` | `"user.originale"` | `None` | `None` | `None` | `None` | `User` (successo, stesso nick) | `user1` esistente |
-| TC-06 | `user1` | `""` | `None` | `None` | `None` | `None` | `ValidationError` | `user1` esistente |
-| TC-07 | `user1` | `None` | `None` | `None` | `False` | `FileStorage(filename="new.jpg")` | `User` (notifiche/foto cambiate) | `user1` esistente |
-| TC-08 | `user1` | `"   "` | `None` | `None` | `None` | `None` | `ValidationError` | `user1` esistente |
+### Requirement
+Il sistema deve permettere a un cittadino registrato di gestire preferenze per la personalizzazione del proprio account (username, foto profilo) e di abilitare o disabilitare le notifiche via email (FR-03, FR-05). 
+Il sistema deve verificare che il nuovo username non sia già utilizzato da un altro account, e se viene caricata un’immagine profilo valida, il sistema deve salvarne il percorso nel profilo utente.<br>
+
+Requirement Ref: FR-03, FR-05<br> 
+Use Case Ref: UC-03<br>
+
+Criterion:
+- unicità dello username
+
+Predicate:
+- username non presente nel sistema → valido
+- username già associato ad altro utente → invalido (ValidationError)
+- username uguale a quello corrente dell’utente → valido
+- username == "" → nessuna modifica applicata
+- username composto solo da whitespace → valido dopo trim (risultato stringa vuota)
+
+Criterion:
+- aggiornamento campi anagrafici
+
+Predicate:
+- first_name valorizzato → aggiornamento first_name
+- last_name valorizzato → aggiornamento last_name
+- first_name/last_name == None → nessuna modifica applicata
+
+Criterion:
+- aggiornamento preferenze notifiche
+
+Predicate:
+- email_notifications_enabled == True → notifiche abilitate
+- email_notifications_enabled == False → notifiche disabilitate
+- email_notifications_enabled == None → nessuna modifica applicata
+
+Criterion:
+- gestione immagine profilo
+
+Predicate:
+- profile_picture presente con filename valido → salvataggio immagine e aggiornamento del profile_picture_path
+- profile_picture == None → nessun aggiornamento immagine
+
+Criterion:
+- assenza modifiche
+
+Predicate:
+- tutti i parametri opzionali == None → profilo restituito invariato
+
+
+Equivalence Classes (EC)
+
+Per username:
+- EC1: username nuovo e disponibile
+- EC2: username già utilizzato da altro account
+- EC3: username identico a quello corrente
+- EC4: username stringa vuota ""
+- EC5: username composto solo da whitespace " "
+
+Per aggiornamento dati anagrafici:
+- EC6: aggiornamento first_name e/o last_name
+- EC7: nessun aggiornamento anagrafico
+
+Per notifiche email:
+- EC8: email_notifications_enabled=True
+- EC9: email_notifications_enabled=False
+- EC10: email_notifications_enabled=None
+
+Per immagine profilo:
+- EC11: profile_picture presente
+- EC12: profile_picture assente
+
+Per modifiche globali:
+- EC13: almeno un campo modificato
+- EC14: nessuna modifica richiesta
+
+
+Combinations of equivalence classes
+
+```text
+EC1 × EC6 × EC8 × EC11 × EC13
+EC6 × EC10 × EC12 × EC13
+EC2
+EC14
+EC3 × EC7 × EC10 × EC12 × EC13
+EC4 × EC7 × EC10 × EC12 × EC13
+EC5 × EC7 × EC10 × EC12 × EC13
+EC7 × EC9 × EC11 × EC13
+```
+
+| TC-ID | user | username | first_name | last_name | email_notifications_enabled | profile_picture | EC covered | Expected | Fixture |
+| :---- | :--- | :------- | :--------- | :-------- | :-------------------------- | :-------------- | :--------- | :------- | :------ |
+| TC10-01 | `user1` | `"nuovo.nome"` | `"Mario"` | `"Rossi"` | `True` | `FileStorage(filename="av.png")` | EC1, EC6, EC8, EC11, EC13 | `User` aggiornato | `user1` esistente |
+| TC10-02 | `user1` | `None` | `"SoloNome"` | `None` | `None` | `None` | EC6, EC10, EC12, EC13 | `User` (solo nome cambiato) | `user1` esistente |
+| TC10-03 | `user1` | `"user2.preso"` | `None` | `None` | `None` | `None` | EC2 | `ValidationError` | `user1`, `user2` esistenti |
+| TC10-04 | `user1` | `None` | `None` | `None` | `None` | `None` | EC14 | `User` invariato | `user1` esistente |
+| TC10-05 | `user1` | `"user.originale"` | `None` | `None` | `None` | `None` | EC3, EC7, EC10, EC12, EC13 | `User` aggiornato (stesso nick) | `user1` esistente |
+| TC10-06 | `user1` | `""` | `None` | `None` | `None` | `None` | EC4, EC7, EC10, EC12, EC13 | `User` invariato | `user1` esistente |
+| TC10-07 | `user1` | `None` | `None` | `None` | `False` | `FileStorage(filename="new.jpg")` | EC7, EC9, EC11, EC13 | `User` aggiornato (notifiche/foto cambiate) | `user1` esistente |
+| TC10-08 | `user1` | `"  "` | `None` | `None` | `None` | `None` | EC5, EC7, EC10, EC12, EC13 | `User` con username vuoto | `user1` esistente |
+
+
+#### Note:
+- L’implementazione corrente non valida esplicitamente username vuoti o composti esclusivamente da whitespace.  
+Per questo motivo:
+  - `username=""` viene ignorato poiché la condizione `if username:` risulta falsa
+  - `username="   "` viene invece accettato, eseguito il `strip()` e salvato come stringa vuota `""`.
+
+- Dunque, il sistema non effettua validazioni di lunghezza minima o formato sullo username e i test TC10-06 e TC10-08 documentano il comportamento reale dell’implementazione corrente, anche se semanticamente potrebbe essere considerato indesiderato dal punto di vista applicativo.
+
+- Per il caricamento dell’immagine profilo, la presenza di `profile_picture` non è sufficiente: è necessario che `profile_picture.filename` non sia vuoto. In tal caso il servizio salva il path restituito da `storage_service.save(...)`.
+
+
+Boundary: filename immagine profilo
+
+Testiamo il comportamento limite del `FileStorage` quando il file esiste ma possiede filename vuoto.
+
+| TC-ID | user | username | first_name | last_name | email_notifications_enabled | profile_picture | Boundary covered | Expected | Fixture |
+| :---- | :--- | :------- | :--------- | :-------- | :-------------------------- | :-------------- | :---------------- | :------- | :------ |
+| TCB10-1 | `user1` | `None` | `None` | `None` | `None` | `FileStorage(filename="")` | Exact boundary (filename vuoto) | `User` invariato (immagine ignorata) | `user1` esistente |

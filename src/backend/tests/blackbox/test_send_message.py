@@ -153,6 +153,7 @@ REPORT_NO_REP = FakeReport(
 def test_send_message(report, sender, body, expected):
 
     service = MessagingService(
+        
         session=FakeSession(),
         message_repository=FakeMessageRepo([
             FakeMessage(
