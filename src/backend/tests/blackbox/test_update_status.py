@@ -183,7 +183,7 @@ def report_service():
 # =========================================================
 
 # ---------------------------------------------------------
-# EC1
+# TC5-1
 # authorized operator/admin
 # ---------------------------------------------------------
 
@@ -200,7 +200,7 @@ def test_TC5_1_admin_assignment(report_service):
 
 
 # ---------------------------------------------------------
-# EC1 + EC6
+# TC5-2
 # rejected with valid note
 # ---------------------------------------------------------
 
@@ -218,7 +218,7 @@ def test_TC5_2_success_rejection(report_service):
 
 
 # ---------------------------------------------------------
-# EC7
+# TC5-3
 # rejected without note
 # ---------------------------------------------------------
 
@@ -235,7 +235,7 @@ def test_TC5_3_rejection_no_note(report_service):
 
 
 # ---------------------------------------------------------
-# EC4
+# TC5-4
 # invalid transition
 # ---------------------------------------------------------
 
@@ -252,7 +252,7 @@ def test_TC5_4_transition_denied(report_service):
 
 
 # ---------------------------------------------------------
-# EC2
+# TC5-5
 # unauthorized citizen
 # ---------------------------------------------------------
 
@@ -269,7 +269,7 @@ def test_TC5_5_citizen_unauthorized(report_service):
 
 
 # ---------------------------------------------------------
-# EC9
+# TC5-6
 # report not found
 # ---------------------------------------------------------
 
@@ -286,7 +286,7 @@ def test_TC5_6_report_not_found(report_service):
 
 
 # ---------------------------------------------------------
-# EC11
+# TC5-7
 # category mismatch
 # ---------------------------------------------------------
 
@@ -299,6 +299,23 @@ def test_TC5_7_wrong_category(report_service):
             OPERATOR_WRONG_CATEGORY,
             ReportStatus.ASSIGNED.value,
             "Test",
+        )
+
+
+# ---------------------------------------------------------
+# TC5-8
+# invalid status value (not in Enum)
+# ---------------------------------------------------------
+
+def test_TC5_8_invalid_status_value(report_service):
+
+    with pytest.raises(ValidationError, match="Invalid report status."):
+
+        report_service.update_status(
+            101, 
+            OPERATOR, 
+            "pippo_stato_inventato", 
+            "Test"
         )
 
 
@@ -391,16 +408,34 @@ def test_TCB5_5_note_empty(report_service):
         )
 
 
+# ---------------------------------------------------------
+# TCB5-6
+# whitespace note
+# ---------------------------------------------------------
+
+def test_TCB5_6_note_whitespace(report_service):
+
+    result = report_service.update_status(
+        101,
+        OPERATOR,
+        ReportStatus.REJECTED.value,
+        " ",
+    )
+
+    assert result.status == ReportStatus.REJECTED
+    assert result.rejection_reason == " "
+
+
 # =========================================================
 # REPORT ID BOUNDARY
 # =========================================================
 
 # ---------------------------------------------------------
-# TCB5-6
+# TCB5-7
 # minimum valid id
 # ---------------------------------------------------------
 
-def test_TCB5_6_report_id_min(report_service):
+def test_TCB5_7_report_id_min(report_service):
 
     result = report_service.update_status(
         1,
@@ -413,11 +448,11 @@ def test_TCB5_6_report_id_min(report_service):
 
 
 # ---------------------------------------------------------
-# TCB5-7
+# TCB5-8
 # invalid id below boundary
 # ---------------------------------------------------------
 
-def test_TCB5_7_report_id_zero(report_service):
+def test_TCB5_8_report_id_zero(report_service):
 
     with pytest.raises(NotFoundError):
 

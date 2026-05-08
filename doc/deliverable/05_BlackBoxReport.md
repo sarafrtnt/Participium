@@ -177,6 +177,13 @@ Predicate:
 - operator.category_id == report.category_id (o role == ADMIN) → valido
 - operator.category_id != report.category_id → invalido (AuthorizationError)
 
+Criterion:
+- validità formale dello stato richiesto (next_status_value)
+
+Predicate:
+- next_status_value appartiene ai valori dell'Enum ReportStatus → valido
+- next_status_value non appartiene all'Enum (es. stringa inventata) → invalido (ValidationError)
+
 Equivalence Classes (EC)
 
 Per ruolo operatore:
@@ -200,28 +207,35 @@ Per competenza categoria:
 - EC10: categoria operatore corrispondente a quella del report (o utente ADMIN)
 - EC11: categoria operatore non corrispondente
 
+Per validità formale dello stato:
+- EC12: next_status_value è una stringa di stato valida
+- EC13: next_status_value è una stringa non valida o non presente nell'Enum
+
 Combinations of equivalence classes
 
 Poiché il comportamento dipende sia dall'input che dallo stato caricato dal database, le combinazioni sono:
+
 ```
-EC1 × EC8 × EC3 × EC5 × EC10
-EC1 × EC8 × EC3 × EC6 × EC10
-EC1 × EC8 × EC3 × EC7 × EC10
-EC1 × EC8 × EC4 × EC10
+EC1 × EC8 × EC12 × EC3 × EC5 × EC10
+EC1 × EC8 × EC12 × EC3 × EC6 × EC10
+EC1 × EC8 × EC12 × EC3 × EC7 × EC10
+EC1 × EC8 × EC12 × EC4 × EC10
 EC1 × EC9
 EC2 × EC8
-EC1 × EC8 × EC3 × EC11
+EC1 × EC8 × EC12 × EC3 × EC11
+EC1 × EC8 × EC13
 ```
 
 | TC-ID | report_id | operator | next_status_value | note | EC covered | Expected | Fixture |
 | :---- | :-------- | :------- | :---------------- | :--- | :------- | :--------| :------ |
-| TC5-1 | `101` | `User(role=Role.ADMIN)` | `ReportStatus.ASSIGNED` | `"In carico"` | EC1, EC8, EC3, EC5, EC10 | `Report` | Report#101 in PENDING_APPROVAL |
-| TC5-2 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.REJECTED` | `"Documentazione insufficiente"` | EC1, EC8, EC3, EC6, EC10 | `Report` | Report#101 (cat.1) in PENDING_APPROVAL |
-| TC5-3 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.REJECTED` | `None` | EC1, EC8, EC3, EC7, EC10 | `ValidationError` | Report#101 in PENDING_APPROVAL |
-| TC5-4 | `102` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.ASSIGNED` | `"Reset"` | EC1, EC8, EC4, EC10 | `ValidationError` | Report#102 in RESOLVED |
+| TC5-1 | `101` | `User(role=Role.ADMIN)` | `ReportStatus.ASSIGNED` | `"In carico"` | EC1, EC8, EC12, EC3, EC5, EC10 | `Report` | Report#101 in PENDING_APPROVAL |
+| TC5-2 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.REJECTED` | `"Documentazione insufficiente"` | EC1, EC8, EC12, EC3, EC6, EC10 | `Report` | Report#101 (cat.1) in PENDING_APPROVAL |
+| TC5-3 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.REJECTED` | `None` | EC1, EC8, EC12, EC3, EC7, EC10 | `ValidationError` | Report#101 in PENDING_APPROVAL |
+| TC5-4 | `102` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.ASSIGNED` | `"Reset"` | EC1, EC8, EC12, EC4, EC10 | `ValidationError` | Report#102 in RESOLVED |
 | TC5-5 | `101` | `User(role=Role.CITIZEN)` | `ReportStatus.ASSIGNED` | `"Errore"` | EC2, EC8 | `AuthorizationError` | Report#101 in PENDING_APPROVAL |
 | TC5-6 | `999` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `"Test"` | EC1, EC9 | `NotFoundError` | ID non presente |
-| TC5-7 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.ASSIGNED` | `"Test"` | EC1, EC8, EC3, EC11 | `AuthorizationError` | Report#101 (cat.1) in PENDING_APPROVAL |
+| TC5-7 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.ASSIGNED` | `"Test"` | EC1, EC8, EC12, EC3, EC11 | `AuthorizationError` | Report#101 (cat.1) in PENDING_APPROVAL |
+| TC5-8 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `"pippo_stato_inventato"` | `"Test"` | EC1, EC8, EC13 | `ValidationError` | Report#101 in PENDING_APPROVAL |
 
 
 #### Note:
@@ -251,6 +265,7 @@ Testiamo il limite della stringa note quando lo stato è REJECTED.
 | TCB5-5 | `101` | `User(role=Role.OPERATOR)` | `ReportStatus.REJECTED` | `""` | Immediately below (empty string) | `ValidationError` | Report#101 in PENDING_APPROVAL |
 
 
+#### Nota:
 Il caso " " (solo whitespace) non viene modellato come boundary invalidante poiché l'implementazione corrente lo considera valido.
 
 
@@ -264,8 +279,6 @@ Testiamo il confine dell'ID nel database.
 | TCB5-7 | `0` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `None` | Immediately below (Invalid ID) | `NotFoundError` | - |
 
 
-
-
 ## 6 `participium.services.report_service.ReportService.list_public_reports`
 
 Suggested test file: `test_public_reports.py`
@@ -274,7 +287,7 @@ Prototype: `list_public_reports(category_id: int | None = None, status: ReportSt
 
 ### Requirement
 
-Il sistema deve fornire filtri di ricerca per categoria, stato della segnalazione e intervallo temporale di inserimento (FR-11). Deve, inoltre, validare che l'intervallo temporale sia logicamente corretto (data inizio precedente o uguale a data fine).<br>
+Il sistema deve fornire filtri di ricerca per categoria, stato della segnalazione e intervallo temporale di inserimento (FR-11). <br>
 Requirement Ref: FR-11 <br>
 Use Case Ref: UC-06 <br>
 
@@ -306,7 +319,6 @@ Predicate:
 - sort == "asc" → ordinamento crescente  
 - sort == "desc" → ordinamento decrescente 
 - sort omesso → applicazione del default "desc"
-
 
 Criterion:
 - presenza risultati
@@ -355,6 +367,22 @@ EC4 × EC5 × EC8 × EC11
 | TC6-4 | `1` | `ReportStatus.ASSIGNED`  | `2026-01-01`  | `2026-01-31` | `"asc"`  | EC4 × EC6 × EC7 × EC10 | `list[Report]` | Match presenti |
 | TC6-5 | `999` | `ReportStatus.RESOLVED`  | `None`  | `None` | `"desc"`  | EC4, EC5, EC8, EC11 | `[]` | Nessun match nel DB |
 
+Boundary: Intervallo temporale (date_from, date_to)
+
+Testiamo il limite esatto in cui la data di inizio e la data di fine coincidono, ed equivalgono all'istante preciso di creazione di un report.
+
+
+| TC-ID | category_id | status | date_from | date_to | sort | Boundary covered | Expected | Fixture |
+| :---- | :---------- | :----- | :-------- | :------ | :--- | :------- | :------ | :-------|
+| TCB6-1 | `None` | `None`  | `2026-01-20`  | `2026-01-20` | `"desc"`  | Exact boundary (date_from == date_to) | `list[Report]` | Report con created_at == 2026-01-20 |
+
+Boundary: Ordinamento (sort string)
+
+Testiamo il comportamento di fallback del sistema quando riceve una stringa di ordinamento imprevista (né asc né desc). Poiché il codice implementa reverse = sort == "desc", qualsiasi altra stringa viene interpretata come reverse=False (comportamento "asc").
+
+| TC-ID | category_id | status | date_from | date_to | sort | Boundary covered | Expected | Fixture |
+| :---- | :---------- | :----- | :-------- | :------ | :--- | :------- | :------ | :-------|
+| TCB6-1 | `None` | `None`  | `None`  | `None` | `"pippo"`  | Invalid sort string (fallback to asc) | `list[Report]` | Report pubblici presenti |
 
 
 
@@ -363,6 +391,72 @@ EC4 × EC5 × EC8 × EC11
 Suggested test file: `test_send_message.py`
 
 Prototype: `send_message(report: Report, sender: User, body: str) -> Message`
+
+### Requirement
+
+Il sistema deve permettere l’invio di messaggi all’interno di un thread associato a una segnalazione (FR-15).  
+Il sistema deve verificare che l’utente abbia accesso al thread prima di consentire l’invio del messaggio.  
+Il corpo del messaggio deve essere non vuoto e non composto solo da whitespace.  
+
+Requirement Ref: FR-15, FR-20  
+Use Case Ref: UC-21, UC-22  
+
+---
+
+### Criterion
+
+**Criterion: accesso al thread**
+
+Predicate:
+- CITIZEN può accedere solo ai thread dei propri report (`report.reporter_id == sender.id`) → valido
+- OPERATOR può accedere solo ai thread della propria categoria (`operator.category_id == report.category_id`) → valido
+- ADMIN può accedere a qualsiasi thread → valido
+- qualunque altro caso → invalido (AuthorizationError)
+
+---
+
+**Criterion: validazione body messaggio**
+
+Predicate:
+- body non vuoto e non whitespace-only → valido
+- body == "" → invalido (ValidationError)
+- body == "   " → invalido (ValidationError)
+
+---
+
+**Criterion: validità del report**
+
+Predicate:
+- report con `reporter_id != None` e coerenza accesso → valido
+- report senza category_id o reporter_id ma accesso non consentito → invalido (AuthorizationError)
+
+---
+
+### Equivalence Classes (EC)
+
+**Accesso thread**
+- EC1: CITIZEN proprietario del report
+- EC2: OPERATOR con categoria corrispondente
+- EC3: ADMIN (accesso globale)
+- EC4: utente non autorizzato
+
+---
+
+**Validazione body**
+- EC5: body valido (stringa non vuota e non whitespace)
+- EC6: body vuoto `""`
+- EC7: body whitespace `"   "`
+
+---
+
+**Validità report**
+- EC8: report valido (reporter e/o categoria presenti e coerenti)
+- EC9: report senza category_id
+- EC10: report senza reporter_id
+
+---
+
+### Combinations of equivalence classes
 
 | TC-ID | report | sender | body | Expected | Fixture |
 | :--- | :--- | :--- | :--- | :--- | :--- |

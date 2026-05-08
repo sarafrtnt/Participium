@@ -245,3 +245,36 @@ def test_TC6_5_no_match(report_service):
     )
 
     assert reports == []
+
+# =========================================================
+# REPORT ID BOUNDARY
+# =========================================================
+
+# ---------------------------------------------------------
+# TCB6-1
+# Limite date: date_from uguale a date_to (stesso istante)
+# ---------------------------------------------------------
+
+def test_TCB6_1_boundary_exact_date_match(report_service):
+    # La data esatta del report ID 2 è datetime(2026, 1, 20)
+    reports = report_service.list_public_reports(
+        date_from=datetime(2026, 1, 20),
+        date_to=datetime(2026, 1, 20),
+    )
+    assert len(reports) == 1
+    assert reports[0].id == 2
+
+
+
+# ---------------------------------------------------------
+# TCB6-2
+# Limite sort: stringa non valida (verifica che non esploda e applichi un fallback)
+# ---------------------------------------------------------
+def test_TCB6_2_boundary_invalid_sort(report_service):
+    # Siccome il codice fa `reverse = sort == "desc"`, qualsiasi altra 
+    # stringa (es. "pippo") farà `reverse=False`, comportandosi come "asc"
+    reports = report_service.list_public_reports(sort="pippo")
+    
+    assert len(reports) == 3
+    # Ordine crescente (asc): ID 1, 2, 3
+    assert reports[0].id == 1
