@@ -44,7 +44,7 @@ def seed_message_data(monkeypatch):
     service_instance._resolve_recipient = mock_resolve_recipient
     service_instance._sender_name = lambda s: s.username
 
-    monkeypatch.setattr(MessagingService, "send_message", service_instance.send_message)*/
+    monkeypatch.setattr(MessagingService, "send_message", service_instance.send_message)
 
 CAT_GREEN = 1
 CAT_LIGHTS = 2

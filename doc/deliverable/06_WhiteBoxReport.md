@@ -122,7 +122,7 @@ Questa suite soddisfa i criteri di Node, Edge, Condition, Loop (0, 1, 3, >3 iter
 
 ### Control Flow Graph
 
-- ![CFG _resolve_recipient](../../data/img/ControlFlowGraph_resolve_recipient.svg)
+![CFG_resolve_recipient](../../data/img/ControlFlowGraph_resolve_recipient.drawio.svg)
 
 ### Atomic Conditions
 

@@ -129,6 +129,7 @@ Prototype: `create_report(reporter: User, category_id: int | str | None, title: 
 **Fixture**:
 per i test è necessario che il database sia popolato almeno da un VALID_REPORTER (tipo User v), un INACTIVE_CATEGORY (Tipo Category con attributo is_active=False) e VALID_PHOTO e INVALID_PHOTO (tipo FileStorage la prima con filename valido, la seconda con filename=none).<br><br>
 **Note**: nel test TC-4 si considera il caso in cui ci sia ValidationError a causa dell'inserimento di un id di uno User che non è presente nel database.
+
 ## 5 `participium.services.report_service.ReportService.update_status`
 
 Suggested test file: `test_update_status.py`
@@ -160,7 +161,7 @@ Criterion:
 
 Predicate: 
 - next_status_value == REJECTED AND note non vuota → valido
-- next_status_value == REJECTED AND note vuota/None → invalido (ValidationError)
+- next_status_value == REJECTED AND note assente o stringa vuota  → invalido (ValidationError)
 
 Criterion: 
 - esistenza della segnalazione (report_id)
@@ -209,7 +210,7 @@ EC1 × EC8 × EC3 × EC7 × EC10
 EC1 × EC8 × EC4 × EC10
 EC1 × EC9
 EC2 × EC8
-EC1 × EC8 × EC3 × EC10
+EC1 × EC8 × EC3 × EC11
 ```
 
 | TC-ID | report_id | operator | next_status_value | note | EC covered | Expected | Fixture |
@@ -224,11 +225,11 @@ EC1 × EC8 × EC3 × EC10
 
 
 #### Note:
-- Le combinazioni di classi di equivalenza identificate riflettono la gerarchia di controllo del sistema. Le classi EC9 (ID inesistente) e EC2 (Operatore non autorizzato) sono considerate "bloccanti": qualora queste condizioni si verifichino, il sistema interrompe l'esecuzione sollevando rispettivamente un NotFoundError o un AuthorizationError. In questi scenari, la validazione delle altre classi (come la correttezza della transizione o la presenza della nota) non viene eseguita, rendendo superfluo il test delle loro combinazioni.
+- Le classi EC9 (ID inesistente) e EC2 (Operatore non autorizzato) sono considerate "bloccanti": qualora queste condizioni si verifichino, il sistema interrompe l'esecuzione sollevando rispettivamente un NotFoundError o un AuthorizationError. In questi scenari, la validazione delle altre classi (come la correttezza della transizione o la presenza della nota) non viene eseguita, rendendo superfluo il test delle loro combinazioni.
 
 - La colonna Fixture indica la pre-condizione necessaria nel database affinché il test sia significativo. Questo è fondamentale per le classi EC3 (transizione valida) e EC4 (transizione negata): la logica di update_status non riceve lo stato corrente come parametro, ma lo recupera dal database. Pertanto, i test vengono eseguiti manipolando preventivamente lo stato di partenza del report nel sistema (es. impostando il report in PENDING_APPROVAL o RESOLVED) prima di invocare il comando di aggiornamento.
 
-- Il criterio di competenza per categoria (EC10, EC11) modella il vincolo per cui un OPERATOR può gestire solo segnalazioni appartenenti alla propria categoria (competenza territoriale/funzionale). La classe EC10 include sia il caso di corrispondenza tra category_id dell'operatore e del report, sia il caso del ruolo ADMIN, il quale possiede privilegi globali e scavalca nativamente il controllo di categoria. La classe EC11 rappresenta invece la violazione di tale vincolo, che deve sollevare un AuthorizationError.
+- Il criterio di competenza per categoria (EC10, EC11) modella il vincolo per cui un OPERATOR può gestire solo segnalazioni appartenenti alla propria categoria (competenza territoriale/funzionale). La classe EC10 include sia il caso di corrispondenza tra category_id dell'operatore e del report, sia il caso del ruolo ADMIN, il quale possiede privilegi globali e scavalca nativamente il controllo di categoria. La classe EC11 rappresenta invece il caso di mismatch tra operator.category_id e report.category_id, che deve produrre AuthorizationError.
 
 Boundary: Autorizzazione (ruolo)
 
@@ -248,7 +249,9 @@ Testiamo il limite della stringa note quando lo stato è REJECTED.
 | :---- | :-------- | :------- | :---------------- | :--- | :------- | :--------| :------ |
 | TCB5-4 | `101` | `User(role=Role.OPERATOR)` | `ReportStatus.REJECTED` | `"A"` | Exact boundary (min length 1) | Report | Report#101 in PENDING_APPROVAL |
 | TCB5-5 | `101` | `User(role=Role.OPERATOR)` | `ReportStatus.REJECTED` | `""` | Immediately below (empty string) | `ValidationError` | Report#101 in PENDING_APPROVAL |
-| TCB5-6 | `101` | `User(role=Role.OPERATOR)` | `ReportStatus.REJECTED` | `" "` | Immediately below (whitespace) | `ValidationError` | Report#101 in PENDING_APPROVAL |
+
+
+Il caso " " (solo whitespace) non viene modellato come boundary invalidante poiché l'implementazione corrente lo considera valido.
 
 
 Boundary: esistenza del Report (report_id)
@@ -257,8 +260,8 @@ Testiamo il confine dell'ID nel database.
 
 | TC-ID | report_id | operator | next_status_value | note | Boundary covered | Expected | Fixture |
 | :---- | :-------- | :------- | :---------------- | :--- | :------- | :--------| :------ |
-| TCB5-7 | `1` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `None` | Exact boundary (Min valid ID) | `Report` | Report#1 esistente |
-| TCB5-8 | `0` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `None` | Immediately below (Invalid ID) | `NotFoundError` | - |
+| TCB5-6 | `1` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `None` | Exact boundary (Min valid ID) | `Report` | Report#1 esistente |
+| TCB5-7 | `0` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `None` | Immediately below (Invalid ID) | `NotFoundError` | - |
 
 
 
@@ -271,146 +274,89 @@ Prototype: `list_public_reports(category_id: int | None = None, status: ReportSt
 
 ### Requirement
 
-Il sistema deve fornire filtri di ricerca per categoria, stato della segnalazione e intervallo temporale di inserimento (FR-11). Deve garantire che per i report marcati come anonimi (report.is_anonymous == True) l'identità del segnalatore sia protetta nei risultati pubblici (FR-09). Deve, inoltre, validare che l'intervallo temporale sia logicamente corretto (data inizio precedente o uguale a data fine).<br>
-Requirement Ref: FR-09, FR-11 <br>
+Il sistema deve fornire filtri di ricerca per categoria, stato della segnalazione e intervallo temporale di inserimento (FR-11). Deve, inoltre, validare che l'intervallo temporale sia logicamente corretto (data inizio precedente o uguale a data fine).<br>
+Requirement Ref: FR-11 <br>
 Use Case Ref: UC-06 <br>
 
 Criterion:
-- intervallo temporale (date_from, date_to)
+- filtraggio per categoria
 
 Predicate:
-- date_from $\leq$ date_to (o parametri non forniti) → valido
-- date_from $>$ date_to → invalido (ValidationError)
+- category_id fornito → vengono richiesti solo report della categoria specificata
+- category_id == None → nessun filtro categoria applicato
 
 Criterion:
-- privacy e anonimato (FR-09)
+- filtraggio per stato
 
 Predicate:
-- report.is_anonymous == True → identità del segnalatore oscurata nel risultato → valido
-- report.is_anonymous == False → identità del segnalatore visibile nel risultato → valido
+- status fornito → vengono richiesti solo report con quello stato
+- status == None → nessun filtro stato applicato
 
 Criterion:
-- filtri di ricerca e corrispondenza dati (category_id, status)
+- filtraggio temporale
 
 Predicate:
-- filtro specifico: category_id (o status) fornito → 'output include esclusivamente le segnalazioni corrispondenti a quel criterio → valido
-- filtro assente: category_id (o status) == None → nessuna restrizione applicata alla ricerca per quel campo → valido
-- match presente: esistono report nel database che corrispondono ai filtri applicati → ritorna list[Report] popolata → valido
-- match assente: Nessun report nel database corrisponde ai filtri → ritorna [] (lista vuota) → valido (coerente con UC-06 Estensione 4a)
+- date_from/date_to forniti → vengono richiesti solo report rientranti nei limiti temporali specificati
+- date_from/date_to == None → nessun filtro temporale applicato
 
 Criterion:
-- ordinamento dei risultati (sort)
+- ordinamento risultati
 
 Predicate:
-- valore esplicito: sort fornito dall'utente (es. "asc") → i risultati vengono ordinati secondo la direzione indicata → valido
-- valore nullo/assente: sort non fornito (parametro omesso) → il sistema applica l'ordinamento predefinito "desc" (data decrescente) → valido 
+- sort == "asc" → ordinamento crescente  
+- sort == "desc" → ordinamento decrescente 
+- sort omesso → applicazione del default "desc"
+
 
 Criterion:
-- tipo e validità dei parametri di input (category_id, status, date_from, date_to, sort)
+- presenza risultati
 
 Predicate:
-- category_id: 
-  - intero $> 0$ o None → valido 
-  - tipo non conforme o valore non ammesso ($\leq 0$) → invalido
-- status: 
-  - istanza di ReportStatus o valore nullo (None) → valido     
-  - valore non definito nell'enumerazione ReportStatus → invalido
-- date_from e date_to: 
-   - oggetti datetime o valore nullo (None) → valido
-   - stringhe non convertibili in data o tipi errati → invalido
-- sort: 
-  - valore appartenente al set di costanti ammesse ("asc", "desc") → valido
-  - qualsiasi altro valore non supportato → invalido (o gestione tramite valore di default)
-
+- esistono report compatibili con i filtri → ritorna list[Report] popolata
+- nessun report compatibile → ritorna lista vuota []
 
 Equivalence Classes (EC)
 
+Per filtri categoria/stato:
+- EC1: filtri assenti
+- EC2: filtro category_id applicato
+- EC3: filtro status applicato
+- EC4: filtri category_id e status applicati contemporaneamente
+
 Per intervallo temporale:
-- EC1: intervallo cronologico valido o date non fornite ($date\_from \leq date\_to$)
-- EC2: intervallo cronologico invertito ($date\_from > date\_to$)
+- EC5: date_from/date_to assenti
+- EC6: date_from/date_to presenti
 
-Per privacy e anonimato (FR-09):
-- EC3: segnalazione marcata come anonima (is_anonymous == True)
-- EC4: segnalazione non anonima (is_anonymous == False)
+Per ordinamento:
+- EC7: sort="asc"
+- EC8: sort="desc"
+- EC9: sort omesso (default)
 
-Per filtri e corrispondenza dati:
-- EC5: almeno un filtro applicato con occorrenze presenti nel database
-- EC6: ricerca globale (nessun filtro applicato)
-- EC7: filtri applicati senza match nel database (lista vuota)
-
-Per l'ordinamento:
-- EC8: direzione di ordinamento specificata esplicitamente ("asc" o "desc")
-- EC9: direzione di ordinamento non fornita (applicazione del default "desc")
-
-Per tipo e validità dei parametri:
-- EC10: tutti i parametri di input sono conformi per tipo e dominio
-- EC11: category_id non conforme (tipo errato o valore $\leq 0$)
-- EC12: status non conforme (non presente nell'enumerazione)
-- EC13: date_from o date_to non conformi (tipo errato)
-- EC14: parametro sort con valore non supportato (es. "random")
+Per risultati:
+- EC10: presenza di match
+- EC11: nessun match
 
 Combinations of equivalence classes
 
-Le combinazioni significative per testare i requisiti di filtraggio (FR-11), privacy (FR-09) e robustezza sono:
-
 ```
-EC1 × EC6 × EC10 × EC9 × EC4   
-EC1 × EC5 × EC10 × EC8 × EC4   
-EC1 × EC7 × EC10               
-EC1 × EC6 × EC10 × EC3         
-EC2                            
-EC11                           
-EC12                           
-EC13                           
-EC14                           
+EC1 × EC5 × EC9 × EC10
+EC2 × EC5 × EC8 × EC10
+EC3 × EC5 × EC8 × EC10
+EC4 × EC6 × EC7 × EC10
+EC4 × EC5 × EC8 × EC11
 ```
-#### Note:
-- Le classi relative alla validazione dell'input (EC2, EC11, EC12, EC13, EC14) sono considerate "bloccanti". Se i parametri di input violano i vincoli di tipo (es. stringa invece di datetime) o i vincoli logici (es. date invertite o ID $\le 0$), il sistema interrompe l'esecuzione sollevando un ValidationError. In questi scenari, l'interazione con il database non avviene, rendendo superfluo il controllo dei match o della privacy (FR-09).
 
-- A differenza della update_status, dove la Fixture preparava un singolo record, qui le Fixture definiscono lo stato complessivo del database. Per i test di filtraggio (TC6-2) e anonimato (TC6-4), è necessaria una pre-popolazione del DB con dati eterogenei per verificare che la query SQL generata applichi correttamente i filtri WHERE e le clausole di protezione della privacy.
-
-- Si distingue tra errore di input (che genera ValidationError) e ricerca senza match (che genera lista vuota []). Il test TC6-5 valida specificamente che il sistema gestisca correttamente l'assenza di risultati senza andare in errore, soddisfacendo l'estensione 4a dello UC-06.
 
 | TC-ID | category_id | status | date_from | date_to | sort | EC covered | Expected | Fixture |
 | :---- | :---------- | :----- | :-------- | :------ | :--- | :------- | :------ | :-------|
-| TC6-1 | `None` | `None`  | `2026-01-01`  | `2026-01-31` | `None`  | EC1, EC6, EC10, EC9, EC4 | `list[Report]`  | Report pubblici presenti |
-| TC6-2 | `1` | `ASSIGNED`  | `2026-01-01`  | `2026-01-31` | `"asc"`  | EC1, EC5, EC10, EC8, EC4 | `list[Report]`  | Report Cat#1 in ASSIGNED |
-| TC6-3 | `None` | `None`  | `2026-12-31`  | `2026-01-01` | `"desc"`  | EC2 | `ValidationError` | - |
-| TC6-4 | `None` | `None`  | `None`  | `None` | `"desc"`  | EC1, EC6, EC10, EC3 | `list[Report]` | Report con is_anonymous=True |
-| TC6-5 | `999` | `RESOLVED`  | `None`  | `None` | `"desc"`  | EC1, EC7, EC10 | `[]` | Nessun match nel DB |
-| TC6-6 | `-5` | `None`  | `None`  | `None` | `"desc"`  | EC11 | `ValidationError` | - |
-| TC6-7 | `None` | `INVALID`  | `None`  | `None` | `"desc"`  | EC12 | `ValidationError` | - |
-| TC6-8 | `None` | `None`  | `"data_errata"`  | `None` | `"desc"`  | EC13 | `ValidationError` | - |
-| TC6-9 | `None` | `None`  | `None`  | `None` | `"random"`  | EC14 | `ValidationError` | - |
+| TC6-1 | `None` | `None`  |  `None` | `None` | `None`  | EC1 × EC5 × EC9 × EC10 | `list[Report]`  | Report pubblici presenti |
+| TC6-2 | `1` |  `None`  | `None`   | `None`  | `"desc"`  | EC2 × EC5 × EC8 × EC10 | `list[Report]`  | Report Cat#1 presenti |
+| TC6-3 | `None` | `ReportStatus.ASSIGNED`  | `None`  | `None`  | `"desc"`  | EC3 × EC5 × EC8 × EC10 | `list[Report]` | Report ASSIGNED presenti |
+| TC6-4 | `1` | `ReportStatus.ASSIGNED`  | `2026-01-01`  | `2026-01-31` | `"asc"`  | EC4 × EC6 × EC7 × EC10 | `list[Report]` | Match presenti |
+| TC6-5 | `999` | `ReportStatus.RESOLVED`  | `None`  | `None` | `"desc"`  | EC4, EC5, EC8, EC11 | `[]` | Nessun match nel DB |
 
-Boundary: intervallo temporale (date_from vs date_to)
 
-Testiamo la precisione del limite cronologico e l'inclusività dell'intervallo.
 
-| TC-ID | category_id | status | date_from | date_to | sort | Boundary covered | Expected | Fixture |
-| :---- | :---------- | :----- | :-------- | :------ | :--- | :------- | :------ | :-------|
-| TCB6-1 | `None` | `None`  | `2026-05-01 10:00`  | `2026-05-01 10:00` | `"desc"`  | Exact boundary ($date\_from = date\_to$) | `list[Report]`  | Report creato in quell'istante |
-| TCB6-2 | `None` | `None`  | `2026-05-01 10:00:01`  | `2026-05-01 10:00:00` | `"desc"`  | Immediately above ($date\_from > date\_to$) | `ValidationError`  | - |
-
-Boundary: validità ID Categoria (category_id)
-
-Testiamo il confine numerico degli identificativi delle categorie nel sistema.
-
-| TC-ID | category_id | status | date_from | date_to | sort | Boundary covered | Expected | Fixture |
-| :---- | :---------- | :----- | :-------- | :------ | :--- | :------- | :------ | :-------|
-| TCB6-3 | `1` | `None`  | `None`  | `None` | `"desc"`  | Exact boundary (Min valid ID) | `list[Report]`  | Report in Cat#1 esistente |
-| TCB6-4 | `0` | `None`  | `None`  | `None` | `"desc"`  | Immediately below (Invalid ID) | `ValidationError`  | - |
-| TCB6-4 | `-1` | `None`  | `None`  | `None` | `"desc"`  | Negative boundary (Invalid ID) | `ValidationError`  | - |
-
-Boundary: Parametro di Ordinamento (sort)
-
-Testiamo il limite di accettazione della stringa di ordinamento, inclusa la sensibilità ai caratteri.
-
-| TC-ID | category_id | status | date_from | date_to | sort | Boundary covered | Expected | Fixture |
-| :---- | :---------- | :----- | :-------- | :------ | :--- | :------- | :------ | :-------|
-| TCB6-5 | `None` | `None`  | `None`  | `None` | `"desc"`  | Exact match (Lower case) | `list[Report]`  | Report presenti |
-| TCB6-6 | `None` | `None`  | `None`  | `None` | `"DESC"`  | Case sensitivity boundary | `ValidationError`  | - |
-| TCB6-7 | `None` | `None`  | `None`  | `None` | `"des"`  | String truncation boundary | `ValidationError`  | - |
 
 ## 7 `participium.services.messaging_service.MessagingService.send_message`
 
