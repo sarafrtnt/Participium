@@ -394,84 +394,90 @@ Prototype: `send_message(report: Report, sender: User, body: str) -> Message`
 
 ### Requirement
 
-Il sistema deve permettere l’invio di messaggi all’interno di un thread associato a una segnalazione (FR-15).  
-Il sistema deve verificare che l’utente abbia accesso al thread prima di consentire l’invio del messaggio.  
-Il corpo del messaggio deve essere non vuoto e non composto solo da whitespace.  
+Il sistema deve permettere l’invio di messaggi all’interno di un thread associato a una segnalazione (FR-15).
+Il sistema deve verificare che l’utente abbia i permessi necessari per accedere al thread prima di consentire l’invio del messaggio. Il corpo del messaggio deve essere non vuoto e non composto esclusivamente da spazi vuoti (whitespace) dopo l'operazione di trimming. Infine, il sistema deve essere in grado di risolvere univocamente un destinatario (recipient) per il messaggio. Se il report è incompleto e non permette di identificare il destinatario, il messaggio viene rifiutato.
 
-Requirement Ref: FR-15, FR-20  
-Use Case Ref: UC-21, UC-22  
+Requirement Ref: FR-15 
+Use Case Ref: UC-21
 
----
-
-### Criterion
-
-**Criterion: accesso al thread**
+Criterion:
+- accesso al thread (permessi del mittente)
 
 Predicate:
-- CITIZEN può accedere solo ai thread dei propri report (`report.reporter_id == sender.id`) → valido
-- OPERATOR può accedere solo ai thread della propria categoria (`operator.category_id == report.category_id`) → valido
-- ADMIN può accedere a qualsiasi thread → valido
-- qualunque altro caso → invalido (AuthorizationError)
+- sender è CITIZEN e sender.id == report.reporter_id (proprietario) → valido
+- sender è OPERATOR e sender.category_id == report.category_id → valido
+- sender è ADMIN (accesso globale) → valido
+- qualunque altro caso (cittadino estraneo, operatore di altra categoria) → invalido (AuthorizationError)
 
----
-
-**Criterion: validazione body messaggio**
-
-Predicate:
-- body non vuoto e non whitespace-only → valido
-- body == "" → invalido (ValidationError)
-- body == "   " → invalido (ValidationError)
-
----
-
-**Criterion: validità del report**
+Criterion:
+- validazione formale del corpo del messaggio (body)
 
 Predicate:
-- report con `reporter_id != None` e coerenza accesso → valido
-- report senza category_id o reporter_id ma accesso non consentito → invalido (AuthorizationError)
+- body.strip() non è una stringa vuota → valido
+- body è una stringa vuota ("") o contiene solo spazi ("   ") → invalido (ValidationError)
 
----
+Criterion:
+- risolubilità del destinatario (integrità del report)
 
-### Equivalence Classes (EC)
+Predicate:
+- Esiste una controparte valida a cui recapitare il messaggio → valido
+- Il mittente è un cittadino ma il report non ha category_id (nessun operatore a cui inviare) → invalido (ValidationError)
+- Il mittente è un operatore/admin ma il report non ha reporter_id (nessun cittadino a cui inviare) → invalido (ValidationError)
 
-**Accesso thread**
+Equivalence Classes (EC)
+
+Per accesso thread:
 - EC1: CITIZEN proprietario del report
 - EC2: OPERATOR con categoria corrispondente
 - EC3: ADMIN (accesso globale)
-- EC4: utente non autorizzato
+- EC4: utente non autorizzato (CITIZEN estraneo)
+- EC5: utente non autorizzato (OPERATOR fuori competenza)
 
----
+Per validazione body:
+- EC6: body valido (testo significativo)
+- EC7: body invalido (stringa vuota "")
+- EC8: body invalido (stringa di soli spazi "   ")
 
-**Validazione body**
-- EC5: body valido (stringa non vuota e non whitespace)
-- EC6: body vuoto `""`
-- EC7: body whitespace `"   "`
+Per validità report (risolubilità destinatario):
+- EC9: report valido (reporter_id e category_id presenti)
+- EC10: report invalido (manca category_id)
+- EC11: report invalido (manca reporter_id)
 
----
+Combinations of equivalence classes
 
-**Validità report**
-- EC8: report valido (reporter e/o categoria presenti e coerenti)
-- EC9: report senza category_id
-- EC10: report senza reporter_id
+```
+EC1 × EC6 × EC9
+EC2 × EC6 × EC9
+EC3 × EC6 × EC9
+EC4 × EC6 × EC9
+EC5 × EC6 × EC9
+EC1 × EC7 × EC9
+EC1 × EC8 × EC9
+EC4 × EC6 × EC10
+EC4 × EC6 × EC11
+EC1 × EC6 × EC10
+EC3 × EC6 × EC11
+```
 
----
+| TC-ID | report | sender | body | EC covered | Expected |
+| :---- | :----- | :----- | :--- | :--------- | :------- |
+| TC7-1 | `VALID_REPORT` | `CITIZEN_AUTHOR` | `VALID_BODY` | EC1, EC6, EC9 | `Message` |
+| TC7-2 | `VALID_REPORT` | `OPERATOR_GREEN` | `VALID_BODY` | EC2, EC6, EC9 | `Message` |
+| TC7-3 | `VALID_REPORT` | `ADMIN_USER` | `VALID_BODY` | EC3, EC6, EC9 | `Message` |
+| TC7-4 | `VALID_REPORT` | `CITIZEN_STRANGER` | `VALID_BODY` | EC4, EC6, EC9 | `AuthorizationError` |
+| TC7-5 | `VALID_REPORT` | `OPERATOR_LIGHTS` | `VALID_BODY` | EC5, EC6, EC9 | `AuthorizationError` |
+| TC7-6 | `VALID_REPORT` | `CITIZEN_AUTHOR` | `""` | EC1, EC7, EC9 | `ValidationError` |
+| TC7-7 | `VALID_REPORT` | `CITIZEN_AUTHOR` | `"   "` | EC1, EC8, EC9 | `ValidationError` |
+| TC7-8 | `REPORT_NO_CAT` | `CITIZEN_STRANGER` | `VALID_BODY` | EC4, EC6, EC10 | `AuthorizationError` |
+| TC7-9 | `REPORT_NO_REP` | `CITIZEN_STRANGER` | `VALID_BODY` | EC4, EC6, EC11 | `AuthorizationError` |
+| TC7-10 | `REPORT_NO_CAT` | `CITIZEN_AUTHOR` | `VALID_BODY` | EC1, EC6, EC10 | `ValidationError` |
+| TC7-11 | `REPORT_NO_REP` | `ADMIN_USER` | `VALID_BODY` | EC3, EC6, EC11 | `ValidationError` |
 
-### Combinations of equivalence classes
+#### Note sulle Fixture e Ordine di Esecuzione:
+- Ruoli: `CITIZEN_AUTHOR` (id=1) è l'autore del `VALID_REPORT` (reporter_id=1). `OPERATOR_GREEN` condivide la `category_id=1` con il report. `CITIZEN_STRANGER` e `OPERATOR_LIGHTS` simulano tentativi di intrusione in un thread altrui.
+- Integrità del Report: `REPORT_NO_CAT` non possiede categoria (impedendo la risoluzione di un operatore ricevente quando scrive il cittadino, TC7-10). `REPORT_NO_REP` non possiede reporter (impedendo la risoluzione del cittadino ricevente quando scrive l'Admin, TC7-11). 
+- Priorità dei controlli (TC7-8 e TC7-9): pur utilizzando report incompleti (EC10 e EC11), le chiamate con mittente non autorizzato (EC4) scartano la richiesta per `AuthorizationError` a monte. Il sistema interrompe l'esecuzione per violazione di sicurezza prima di valutare la risolubilità del destinatario.
 
-| TC-ID | report | sender | body | Expected | Fixture |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| TC-1 | VALID_REPORT | CITIZEN_AUTHOR | VALID_BODY | Message | VALID_REPORT, CITIZEN_AUTHOR |
-| TC-2 | VALID_REPORT | OPERATOR_GREEN | VALID_BODY | Message | VALID_REPORT, OPERATOR_GREEN |
-| TC-3 | VALID_REPORT | ADMIN_USER | VALID_BODY | Message | VALID_REPORT, ADMIN_USER |
-| TC-4 | VALID_REPORT | CITIZEN_STRANGER | VALID_BODY | AuthorizationError | VALID_REPORT, CITIZEN_STRANGER |
-| TC-5 | VALID_REPORT | OPERATOR_LIGHTS | VALID_BODY | AuthorizationError | VALID_REPORT, OPERATOR_LIGHTS |
-| TC-6 | VALID_REPORT | CITIZEN_AUTHOR | "   " | ValidationError | VALID_REPORT, CITIZEN_AUTHOR |
-| TC-7 | VALID_REPORT | CITIZEN_AUTHOR | "" | ValidationError | VALID_REPORT, CITIZEN_AUTHOR |
-| TC-8 | REPORT_NO_CAT | ADMIN_USER | VALID_BODY | ValidationError | REPORT_NO_CAT, ADMIN_USER |
-| TC-9 | REPORT_NO_REP | ADMIN_USER | VALID_BODY | ValidationError | REPORT_NO_REP, ADMIN_USER |
----
-**Note**: si è ipotizzato che un utente può accedere solo al thread di un proprio report (cioè se il campo reporter_id di report coincide con il campo id dello User di tipo CITIZEN) e che un operatore può rispondere solo nei thread che hanno come categoria la stessa del report (parametro category_id di operatore deve coincidere con quello di report_id). Nello specifico: OPERATOR_GREEN si occupa di categoria CAT_GREEN (la stessa del report fatto da CITIZEN_AUTHOR) e OPERATOR_LIGHTS si occupa di CAT_LIGHTS, incompatibile con quella del VALID_REPORT. Utenti di tipo ADMIN possono accedere a qualsiasi thread.<br>
-I test 8 e 9 usano REPORT_NO_CAT per un report che non ha category_id (dunque nessun operatore può rispondere) e REPORT_NO_REP per un report senza reporter_id (nessuno User può accedere al thread).
 
 ## 8 `participium.core.security.verify_password`
 

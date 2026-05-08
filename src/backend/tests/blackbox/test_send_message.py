@@ -141,6 +141,12 @@ REPORT_NO_REP = FakeReport(
         # -----------------
         (REPORT_NO_CAT, CITIZEN_STRANGER, VALID_BODY, AuthorizationError),
         (REPORT_NO_REP, CITIZEN_STRANGER, VALID_BODY, AuthorizationError),
+
+        # -----------------
+        # UNRESOLVABLE RECIPIENT (Copre le righe 57 e 58 rosse!)
+        # -----------------
+        (REPORT_NO_CAT, CITIZEN_AUTHOR, VALID_BODY, ValidationError), # <-- Modificato qui!
+        (REPORT_NO_REP, ADMIN_USER, VALID_BODY, ValidationError),
         
     ],
 )
