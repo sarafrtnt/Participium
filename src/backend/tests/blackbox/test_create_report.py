@@ -1,71 +1,355 @@
 from __future__ import annotations
-from unittest.mock import Mock
+
 import pytest
 
-from participium.services.report_service import ReportService
-from participium.core.exceptions import ValidationError
-from participium.models.user import User
-from participium.models.report import Report
-from participium.models.category import Category
 from werkzeug.datastructures import FileStorage
 
-VALID_REPORTER = User(id=1, username="reporter.test")
-VALID_CATEGORY = Category(id=1, is_active=True)
-INACTIVE_CATEGORY = Category(id=2, is_active=False)
-VALID_PHOTO = FileStorage(filename="image.jpg")
-INVALID_PHOTO = FileStorage(filename=None)
-INVALID_SET_PHOTO_NO_FILENAME = [INVALID_PHOTO]
-INVALID_SET_PHOTO_TOO_MANY = [VALID_PHOTO, VALID_PHOTO, VALID_PHOTO, VALID_PHOTO]
+from participium.core.exceptions import ValidationError
+from participium.models.category import Category
+from participium.models.enums import ReportStatus, Role
+from participium.models.report import Report
+from participium.models.user import User
+from participium.services.report_service import ReportService
+
+
+
+# Fake Infrastructure
+
+class FakeSession:
+
+    def commit(self):
+        pass
+
+    def flush(self):
+        pass
+
+
+class FakeStorageService:
+
+    def save(self, file):
+        return "fake_path/image.jpg"
+
+
+class FakeCategoryRepository:
+
+    def get_by_id(self, category_id):
+
+        if category_id == 1:
+
+            return Category(
+                id=1,
+                name="Roads",
+                is_active=True,
+            )
+
+        if category_id == 2:
+
+            return Category(
+                id=2,
+                name="Lighting",
+                is_active=False,
+            )
+
+        return None
+
+
+class FakeReportRepository:
+
+    def __init__(self):
+
+        self.reports = {}
+        self.photos = []
+        self.status_entries = []
+        self.next_id = 1
+
+    def add(self, report):
+
+        if getattr(report, "id", None) is None:
+            report.id = self.next_id
+            self.next_id += 1
+
+        self.reports[report.id] = report
+
+    def add_photo(self, photo):
+
+        self.photos.append(photo)
+
+    def add_status_entry(self, entry):
+
+        self.status_entries.append(entry)
+
+    def get_by_id(self, report_id):
+
+        return self.reports.get(report_id)
+
+
+
+# Fixtures Data
+
+VALID_REPORTER = User(
+    id=1,
+    username="citizen",
+    first_name="Mario",
+    last_name="Rossi",
+    email="citizen@test.com",
+    password_hash="hash",
+    role=Role.CITIZEN,
+    is_active=True,
+    is_email_verified=True,
+)
+
+VALID_PHOTO = FileStorage(
+    filename="image.jpg",
+    content_type="image/jpeg",
+)
+
+INVALID_PHOTO = FileStorage(
+    filename=None,
+)
+
+INVALID_SET_PHOTO_NO_FILENAME = [
+    INVALID_PHOTO,
+]
+
+INVALID_SET_PHOTO_TOO_MANY = [
+    VALID_PHOTO,
+    VALID_PHOTO,
+    VALID_PHOTO,
+    VALID_PHOTO,
+]
+
+
+
+# Fixture
 
 @pytest.fixture
 def report_service():
 
-    mock_session = Mock()
-    mock_rep_repo = Mock()
-    mock_cat_repo = Mock()
-    mock_storage = Mock()
+    repo = FakeReportRepository()
 
-    def mock_get_cat(cat_id):
-        if cat_id == 1: return VALID_CATEGORY
-        if cat_id == 2: return INACTIVE_CATEGORY
-        return None
-    mock_cat_repo.get_by_id = mock_get_cat
-
-    service = ReportService(
-        session=mock_session,
-        report_repository=mock_rep_repo,
-        category_repository=mock_cat_repo,
-        storage_service=mock_storage
+    return ReportService(
+        session=FakeSession(),
+        report_repository=repo,
+        category_repository=FakeCategoryRepository(),
+        storage_service=FakeStorageService(),
     )
 
-    service.get_report = Mock(return_value=Report(id=1, title="Titolo"))
 
-    return service
 
-@pytest.mark.parametrize("reporter, category_id, title, description, latitude, longitude, photos, is_anonymous, expected", [
-    (VALID_REPORTER, 1, "Title", "description", 1.0, 1.0, [VALID_PHOTO], True, Report),        # Successo
-    (VALID_REPORTER, None, "Title", "Description", 1.0, 1.0, [VALID_PHOTO], True, ValidationError),
-    (VALID_REPORTER, "abc", "Title", "Description", 1.0, 1.0, [VALID_PHOTO], True, ValidationError),
-    (VALID_REPORTER, 999, "Title", "Description", 1.0, 1.0, [VALID_PHOTO], True, ValidationError),
-    (VALID_REPORTER, 2, "Title", "Description", 1.0, 1.0, [VALID_PHOTO], True, ValidationError), # Inattiva (ID 2)
-    (VALID_REPORTER, 1, None, "Description", 1.0, 1.0, [VALID_PHOTO], True, ValidationError),
-    (VALID_REPORTER, 1, "Title", None, 1.0, 1.0, [VALID_PHOTO], True, ValidationError),
-    (VALID_REPORTER, 1, "Title", "Description", None, 1.0, [VALID_PHOTO], True, ValidationError),
-    (VALID_REPORTER, 1, "Title", "Description", 1.0, "abc", [VALID_PHOTO], True, ValidationError),
-    (VALID_REPORTER, 1, "Title", "Description", 1.0, 1.0, [], True, ValidationError),
-    (VALID_REPORTER, 1, "Title", "Description", 1.0, 1.0, INVALID_SET_PHOTO_NO_FILENAME, True, ValidationError),
-    (VALID_REPORTER, 1, "Title", "Description", 1.0, 1.0, INVALID_SET_PHOTO_TOO_MANY, True, ValidationError),
-])
-def test_create_report(report_service, reporter, category_id, title, description, latitude, longitude, photos, is_anonymous, expected):
+# Equivalence Class Tests
+
+@pytest.mark.parametrize(
+    "category_id, title, description, latitude, longitude, photos, expected",
+    [
+
+        # TC4-01
+        (
+            1,
+            "Title",
+            "Description",
+            1.0,
+            1.0,
+            [VALID_PHOTO],
+            Report,
+        ),
+
+        # TC4-02
+        (
+            None,
+            "Title",
+            "Description",
+            1.0,
+            1.0,
+            [VALID_PHOTO],
+            ValidationError,
+        ),
+
+        # TC4-03
+        (
+            "abc",
+            "Title",
+            "Description",
+            1.0,
+            1.0,
+            [VALID_PHOTO],
+            ValidationError,
+        ),
+
+        # TC4-04
+        (
+            999,
+            "Title",
+            "Description",
+            1.0,
+            1.0,
+            [VALID_PHOTO],
+            ValidationError,
+        ),
+
+        # TC4-05
+        (
+            2,
+            "Title",
+            "Description",
+            1.0,
+            1.0,
+            [VALID_PHOTO],
+            ValidationError,
+        ),
+
+        # TC4-06
+        (
+            1,
+            None,
+            "Description",
+            1.0,
+            1.0,
+            [VALID_PHOTO],
+            ValidationError,
+        ),
+
+        # TC4-07
+        (
+            1,
+            "Title",
+            None,
+            1.0,
+            1.0,
+            [VALID_PHOTO],
+            ValidationError,
+        ),
+
+        # TC4-08
+        (
+            1,
+            None,
+            None,
+            1.0,
+            1.0,
+            [VALID_PHOTO],
+            ValidationError,
+        ),
+
+        # TC4-09
+        (
+            1,
+            "Title",
+            "Description",
+            None,
+            1.0,
+            [VALID_PHOTO],
+            ValidationError,
+        ),
+
+        # TC4-10
+        (
+            1,
+            "Title",
+            "Description",
+            1.0,
+            None,
+            [VALID_PHOTO],
+            ValidationError,
+        ),
+
+        # TC4-11
+        (
+            1,
+            "Title",
+            "Description",
+            "abc",
+            1.0,
+            [VALID_PHOTO],
+            ValidationError,
+        ),
+
+        # TC4-12
+        (
+            1,
+            "Title",
+            "Description",
+            1.0,
+            "abc",
+            [VALID_PHOTO],
+            ValidationError,
+        ),
+
+        # TC4-13
+        (
+            1,
+            "Title",
+            "Description",
+            1.0,
+            1.0,
+            [],
+            ValidationError,
+        ),
+
+        # TC4-14
+        (
+            1,
+            "Title",
+            "Description",
+            1.0,
+            1.0,
+            INVALID_SET_PHOTO_NO_FILENAME,
+            ValidationError,
+        ),
+
+        # TC4-15
+        (
+            1,
+            "Title",
+            "Description",
+            1.0,
+            1.0,
+            INVALID_SET_PHOTO_TOO_MANY,
+            ValidationError,
+        ),
+    ],
+)
+
+def test_create_report(
+    report_service,
+    category_id,
+    title,
+    description,
+    latitude,
+    longitude,
+    photos,
+    expected,
+):
+
     if expected == ValidationError:
+
         with pytest.raises(ValidationError):
+
             report_service.create_report(
-                reporter, category_id, title, description, 
-                latitude, longitude, photos, is_anonymous
+                reporter=VALID_REPORTER,
+                category_id=category_id,
+                title=title,
+                description=description,
+                latitude=latitude,
+                longitude=longitude,
+                photos=photos,
+                is_anonymous=True,
             )
+
     else:
+
         result = report_service.create_report(
-            reporter, category_id, title, description, 
-            latitude, longitude, photos, is_anonymous
+            reporter=VALID_REPORTER,
+            category_id=category_id,
+            title=title,
+            description=description,
+            latitude=latitude,
+            longitude=longitude,
+            photos=photos,
+            is_anonymous=True,
         )
+
         assert isinstance(result, Report)
+
+        assert result.status == ReportStatus.PENDING_APPROVAL
+
+        assert result.reporter_id == VALID_REPORTER.id

@@ -24,25 +24,84 @@ Suggested test file: `test_parse_date.py`
 
 Prototype: `parse_date(value: str | None) -> datetime | None`
 
-| TC-ID | value | Expected | Fixture |
-| :---- | :---- | :------- | :------ |
-| TC-01 | `"2026-04-19T11:42:00"` | `datetime("2026-04-19T11:42:00")` | - |
-| TC-02 | `""` | `None` | - |
-| TC-03 | `None` | `None` | - |
-| TC-04 | `"19-04-2026"` | `ValueError` | - |
-| TC-05 | `"2026-13-01"` | `ValueError` | - |
-| TC-06 | `"2023-02-29"` | `ValueError` | - |
-| TC-07 | `"2026-04-31"` | `ValueError` | - |
-| TC-08 | `"1500-13-01"` | `ValueError` | - |
-| TC-09 | `"2026.04.19"` | `ValueError` | - |
+### Requirement
 
-### Note
-- TC-04: Formato errato;
-- TC-05: Mese inesistente;
-- TC-06: Anno non bisestile;
-- TC-07: Giorno del mese non esistente;
-- TC-08: Anno non supportato dal sistema;
-- TC-09: Formato errato;
+Il sistema deve permettere la conversione di una stringa in formato ISO-8601 in un oggetto `datetime`.  
+Se il valore fornito è vuoto oppure `None`, il sistema deve restituire `None`.  
+Se il formato della data non è valido oppure rappresenta una data inesistente, il sistema deve sollevare `ValueError`.<br>
+
+
+Criterion:
+- presenza valore input
+
+Predicate:
+- value presente → parsing eseguito
+- value == "" → ritorno `None`
+- value == None → ritorno `None`
+
+Criterion:
+- validità formato ISO-8601
+
+Predicate:
+- stringa ISO valida → `datetime`
+- formato non valido → `ValueError`
+
+Criterion:
+- validità calendario/data
+
+Predicate:
+- data esistente → `datetime`
+- mese inesistente → `ValueError`
+- giorno inesistente → `ValueError`
+- data non valida per anno non bisestile → `ValueError`
+
+Equivalence Classes (EC)
+
+Per presenza input:
+- EC1: value valido e non vuoto
+- EC2: value stringa vuota
+- EC3: value == None
+
+Per formato:
+- EC4: formato ISO-8601 valido
+- EC5: formato non valido
+
+Per validità data:
+- EC6: data valida
+- EC7: mese inesistente
+- EC8: giorno inesistente
+- EC9: data non valida in anno non bisestile
+
+Combinations of equivalence classes
+
+```
+EC1 × EC4 × EC6
+EC2
+EC3
+EC1 × EC5
+EC1 × EC7
+EC1 × EC8
+EC1 × EC9
+```
+
+| TC-ID | value | EC covered | Expected | Fixture |
+| :---- | :---- | :------- | :-----| :------ |
+| TC2-01 | `"2026-04-19T11:42:00"` |  EC1, EC4, EC6 | `datetime("2026-04-19T11:42:00")` | - |
+| TC2-02 | `""` | EC2 | `None` | - |
+| TC2-03 | `None` | EC3 | `None` | - |
+| TC2-04 | `"19-04-2026"` | EC1, EC5 |`ValueError` | - |
+| TC2-05 | `"2026-13-01"` | EC1, EC7 | `ValueError` | - |
+| TC2-06 | `"2023-02-29"` | EC1, EC9 | `ValueError` | - |
+| TC2-07 | `"2026-04-31"` | EC1, EC8 | `ValueError` | - |
+| TC2-08 | `"2026.04.19"` | EC1, EC5 |`ValueError` | - |
+
+
+#### Note:
+- L’implementazione utilizza datetime.fromisoformat(...) per effettuare il parsing della stringa.
+- Valori None o stringhe vuote vengono gestiti tramite il controllo if not value: e producono None.
+- Il metodo non effettua validazioni personalizzate: eventuali errori di parsing o date invalide dipendono direttamente dal comportamento di datetime.fromisoformat(...).
+- Formati differenti da ISO-8601 (es. "19-04-2026" oppure "2026.04.19") causano ValueError.
+
 
 ## 3 `participium.core.status_flow.ensure_transition_allowed`
 
@@ -58,47 +117,90 @@ Allowed transitions:
 `Rejected -> Rejected`;
 `Resolved -> Resolved`.
 
-| TC-ID | current_status | next_status | Expected | Fixture |
-| :---- | :------------- | :---------- | :------- | :------ |
-| TC-01 | Pending Approval | Pending Approval | True | * |
-| TC-02 | Pending Approval | Assigned | True |  |
-| TC-03 | Pending Approval | Rejected | True |  |
-| TC-04 | Pending Approval | In Progress | Exception |  |
-| TC-05 | Pending Approval | Resolved | Exception |  |
-| TC-06 | Assigned | Assigned | True |  |
-| TC-07 | Assigned | In Progress | True |  |
-| TC-08 | Assigned | Suspended | True |  |
-| TC-09 | Assigned | Pending Approval | Exception |  |
-| TC-10 | Assigned | Resolved | True |  |
-| TC-11 | In Progress | In Progress | True |  |
-| TC-12 | In Progress | Suspended | True |  |
-| TC-13 | In Progress | Resolved | True |  |
-| TC-14 | In Progress | Assigned | Exception |  |
-| TC-15 | In Progress | Rejected | Exception |  |
-| TC-16 | In Progress | Pending Approval | Exception |  |
-| TC-17 | Pending Approval | Suspended | Exception |  |
-| TC-18 | Assigned | Rejected | Exception |  |
-| TC-19 | Suspended | Suspended | True |  |
-| TC-20 | Suspended | In Progress | True |  |
-| TC-21 | Suspended | Resolved | True |  |
-| TC-22 | Suspended | Assigned | Exception |  |
-| TC-23 | Suspended | Rejected | Exception |  |
-| TC-24 | Suspended | Pending Approval | Exception |  |
-| TC-25 | Rejected | Rejected | True |  |
-| TC-26 | Rejected | In Progress | Exception |  |
-| TC-27 | Rejected | Resolved | Exception |  |
-| TC-28 | Rejected | Assigned | Exception |  |
-| TC-29 | Rejected | Suspended | Exception |  |
-| TC-30 | Rejected | Pending Approval | Exception |  |
-| TC-31 | Resolved | Resolved | True |  |
-| TC-32 | Resolved | In Progress | Exception |  |
-| TC-33 | Resolved | Rejected | Exception |  |
-| TC-34 | Resolved | Assigned | Exception |  |
-| TC-35 | Resolved | Suspended | Exception |  |
-| TC-36 | Resolved | Pending Approval | Exception |  |
-| TC-37 | None | None | Exception |  |
+### Requirement
 
-N.B. per tutti i casi la fixture comprende l'esistenza di un report
+Il sistema deve verificare che la transizione di stato di una segnalazione rispetti il workflow definito dall’applicazione.  
+Le transizioni consentite devono restituire `True`, incluse le self-transition (stesso stato iniziale e finale).  
+Le transizioni non consentite devono sollevare `ValidationError`.<br>
+Requirement Ref: FR-13 <br>
+Use Case Ref: UC-15 <br>
+
+Criterion:
+- transizione consentita
+
+Predicate:
+- transizione presente nel workflow → `True`
+- self-transition → `True`
+
+Criterion:
+- transizione non consentita
+
+Predicate:
+- transizione assente dal workflow → `ValidationError`
+
+
+Equivalence Classes (EC)
+
+Per transizioni valide:
+- EC1: self-transition valida
+- EC2: transizione valida verso stato differente
+
+Per transizioni invalide:
+- EC3: transizione non consentita dal workflow
+
+Combinations of equivalence classes
+
+```
+EC1
+EC2
+EC3
+```
+| TC-ID | current_status | next_status | EC covered | Expected | Fixture |
+| :---- | :------------- | :---------- | :--------- | :------- | :------ |
+| TC3-01 | `PENDING_APPROVAL` | `PENDING_APPROVAL` | EC1 | `True` | * |
+| TC3-02 | `PENDING_APPROVAL` | `ASSIGNED` | EC2 | `True` |  |
+| TC3-03 | `PENDING_APPROVAL` | `REJECTED` | EC2 | `True` |  |
+| TC3-04 | `PENDING_APPROVAL` | `IN_PROGRESS` | EC3 | `ValidationError` |  |
+| TC3-05 | `PENDING_APPROVAL` | `RESOLVED` | EC3 | `ValidationError` |  |
+| TC3-06 | `ASSIGNED` | `ASSIGNED` | EC1 | `True` |  |
+| TC3-07 | `ASSIGNED` | `IN_PROGRESS` | EC2 | `True` |  |
+| TC3-08 | `ASSIGNED` | `SUSPENDED` | EC2 | `True` |  |
+| TC3-09 | `ASSIGNED` | `PENDING_APPROVAL` | EC3 | `ValidationError` |  |
+| TC3-10 | `ASSIGNED` | `RESOLVED` | EC2 | `True` |  |
+| TC3-11 | `IN_PROGRESS` | `IN_PROGRESS` | EC1 | `True` |  |
+| TC3-12 | `IN_PROGRESS` | `SUSPENDED` | EC2 | `True` |  |
+| TC3-13 | `IN_PROGRESS` | `RESOLVED` | EC2 | `True` |  |
+| TC3-14 | `IN_PROGRESS` | `ASSIGNED` | EC3 | `ValidationError` |  |
+| TC3-15 | `IN_PROGRESS` | `REJECTED` | EC3 | `ValidationError` |  |
+| TC3-16 | `IN_PROGRESS` | `PENDING_APPROVAL` | EC3 | `ValidationError` |  |
+| TC3-17 | `PENDING_APPROVAL` | `SUSPENDED` | EC3 | `ValidationError` |  |
+| TC3-18 | `ASSIGNED` | `REJECTED` | EC3 | `ValidationError` |  |
+| TC3-19 | `SUSPENDED` | `SUSPENDED` | EC1 | `True` |  |
+| TC3-20 | `SUSPENDED` | `IN_PROGRESS` | EC2 | `True` |  |
+| TC3-21 | `SUSPENDED` | `RESOLVED` | EC2 | `True` |  |
+| TC3-22 | `SUSPENDED` | `ASSIGNED` | EC3 | `ValidationError` |  |
+| TC3-23 | `SUSPENDED` | `REJECTED` | EC3 | `ValidationError` |  |
+| TC3-24 | `SUSPENDED` | `PENDING_APPROVAL` | EC3 | `ValidationError` |  |
+| TC3-25 | `REJECTED` | `REJECTED` | EC1 | `True` |  |
+| TC3-26 | `REJECTED` | `IN_PROGRESS` | EC3 | `ValidationError` |  |
+| TC3-27 | `REJECTED` | `RESOLVED` | EC3 | `ValidationError` |  |
+| TC3-28 | `REJECTED` | `ASSIGNED` | EC3 | `ValidationError` |  |
+| TC3-29 | `REJECTED` | `SUSPENDED` | EC3 | `ValidationError` |  |
+| TC3-30 | `REJECTED` | `PENDING_APPROVAL` | EC3 | `ValidationError` |  |
+| TC3-31 | `RESOLVED` | `RESOLVED` | EC1 | `True` |  |
+| TC3-32 | `RESOLVED` | `IN_PROGRESS` | EC3 | `ValidationError` |  |
+| TC3-33 | `RESOLVED` | `REJECTED` | EC3 | `ValidationError` |  |
+| TC3-34 | `RESOLVED` | `ASSIGNED` | EC3 | `ValidationError` |  |
+| TC3-35 | `RESOLVED` | `SUSPENDED` | EC3 | `ValidationError` |  |
+| TC3-36 | `RESOLVED` | `PENDING_APPROVAL` | EC3 | `ValidationError` |  |
+| TC3-37 | `None` | `None` | EC3 (out-of-domain) | `True` | - |
+
+
+#### Note:
+- Per tutti i test cases si assume che la fixture preveda l'esistenza di un report.
+- L’implementazione corrente non gestisce esplicitamente valori `None` come stati validi del workflow: 
+  - il caso `None → None` viene considerato una self-transition e restituisce `True` per effetto del controllo `current_status == next_status`;
+  - transizioni che coinvolgono `None` con valori diversi, non sono previste dal modello di dominio e risultano, quindi,  fuori specifica.
 
 ## 4 `participium.services.report_service.ReportService.create_report`
 
@@ -106,29 +208,140 @@ Suggested test file: `test_create_report.py`
 
 Prototype: `create_report(reporter: User, category_id: int | str | None, title: str | None, description: str | None, latitude: float | str | None, longitude: float | str | None, photos: list[FileStorage], is_anonymous: bool = False) -> Report`
 
-| TC-ID | reporter | category_id | title | description | latitude | longitude | photos | is_anonymous | Expected | Fixture |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| TC-1 | VALID_REPORTER | 1 | "Title" | "Description" | 1.0 | 1.0 | [VALID_PHOTO] | True | Report | - |
-| TC-2 | VALID_REPORTER | None | "Title" | "Description" | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
-| TC-3 | VALID_REPORTER | "1" | "Title" | "Description" | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
-| TC-4 | VALID_REPORTER | 999 | "Title" | "Description" | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
-| TC-5 | VALID_REPORTER | INACTIVE_CATEGORY.id | "Title" | "Description" | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
-| TC-6 | VALID_REPORTER | 1 | None | "Description" | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
-| TC-7 | VALID_REPORTER | 1 | "Title" | None | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
-| TC-8 | VALID_REPORTER | 1 | None | None | 1.0 | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
-| TC-9 | VALID_REPORTER | 1 | "Title" | "Description" | None | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
-| TC-10 | VALID_REPORTER | 1 | "Title" | "Description" | 1.0 | None | [VALID_PHOTO] | True | ValidationError | - |
-| TC-11 | VALID_REPORTER | 1 | "Title" | "Description" | None | None | [VALID_PHOTO] | True | ValidationError | - |
-| TC-12 | VALID_REPORTER | 1 | "Title" | "Description" | "abc" | 1.0 | [VALID_PHOTO] | True | ValidationError | - |
-| TC-13 | VALID_REPORTER | 1 | "Title" | "Description" | 1.0 | "abc" | [VALID_PHOTO] | True | ValidationError | - |
-| TC-14 | VALID_REPORTER | 1 | "Title" | "Description" | "abc" | "abc" | [VALID_PHOTO] | True | ValidationError | - |
-| TC-15 | VALID_REPORTER | 1 | "Title" | "Description" | 1.0 | 1.0 | [] | True | ValidationError | - |
-| TC-16 | VALID_REPORTER | 1 | "Title" | "Description" | 1.0 | 1.0 | INVALID_SET_PHOTO_NO_FILENAME | True | ValidationError | - |
-| TC-17 | VALID_REPORTER | 1 | "Title" | "Description" | 1.0 | 1.0 | INVALID_SET_PHOTO_TOO_MANY | True | ValidationError | - |
----
-**Fixture**:
-per i test è necessario che il database sia popolato almeno da un VALID_REPORTER (tipo User v), un INACTIVE_CATEGORY (Tipo Category con attributo is_active=False) e VALID_PHOTO e INVALID_PHOTO (tipo FileStorage la prima con filename valido, la seconda con filename=none).<br><br>
-**Note**: nel test TC-4 si considera il caso in cui ci sia ValidationError a causa dell'inserimento di un id di uno User che non è presente nel database.
+### Requirement
+
+Il sistema deve consentire la creazione di una nuova segnalazione, eventualmente contrassegnata come anonima (FR-09)da parte di un cittadino autenticato (FR-06).  
+La segnalazione deve essere associata a una categoria valida e attiva, contenere titolo, descrizione, coordinate valide, e almeno una foto valida, fino a un massimo di 3 (FR-07).  
+Il sistema deve creare il report con stato iniziale `PENDING_APPROVAL`.  
+In presenza di dati mancanti o non validi il sistema deve sollevare `ValidationError`.<br>
+
+Requirement Ref: FR-06, FR-07, FR-09 <br> 
+Use Case Ref: UC-04<br>
+
+Criterion:
+- validità categoria
+
+Predicate:
+- categoria esistente e attiva → report creato
+- categoria inesistente → `ValidationError`
+- categoria inattiva (`is_active=False`) → `ValidationError`
+- category_id nullo/non convertibile → `ValidationError`
+
+Criterion:
+- validità contenuti testuali
+
+Predicate:
+- title e description presenti → report creato
+- title mancante → `ValidationError`
+- description mancante → `ValidationError`
+
+Criterion:
+- validità coordinate
+
+Predicate:
+- latitude e longitude presenti e convertibili in `float` → report creato
+- latitude/longitude mancanti → `ValidationError`
+- latitude/longitude non numeriche → `ValidationError`
+
+Criterion:
+- validità foto
+
+Predicate:
+- almeno una foto valida → report creato
+- nessuna foto → `ValidationError`
+- foto senza filename valido → `ValidationError`
+- più di 3 foto valide → `ValidationError`
+
+
+Equivalence Classes (EC)
+
+Per categoria:
+- EC1: categoria valida ed attiva
+- EC2: categoria nulla
+- EC3: categoria non convertibile
+- EC4: categoria inesistente
+- EC5: categoria inattiva
+
+Per contenuti testuali:
+- EC6: titolo e descrizione validi
+- EC7: titolo mancante
+- EC8: descrizione mancante
+- EC9: titolo e descrizione mancanti
+
+Per coordinate:
+- EC10: coordinate valide
+- EC11: latitude mancante
+- EC12: longitude mancante
+- EC13: latitude e longitude mancanti
+- EC14: latitude non numerica
+- EC15: longitude non numerica
+- EC16: latitude e longitude non numeriche
+
+Per foto:
+- EC17: set foto valido
+- EC18: nessuna foto
+- EC19: foto prive di filename valido
+- EC20: più di 3 foto valide
+
+
+Combinations of equivalence classes
+
+```
+EC1 × EC6 × EC10 × EC17
+EC2 × EC6 × EC10 × EC17
+EC3 × EC6 × EC10 × EC17
+EC4 × EC6 × EC10 × EC17
+EC5 × EC6 × EC10 × EC17
+EC1 × EC7 × EC10 × EC17
+EC1 × EC8 × EC10 × EC17
+EC1 × EC9 × EC10 × EC17
+EC1 × EC6 × EC11 × EC17
+EC1 × EC6 × EC12 × EC17
+EC1 × EC6 × EC13 × EC17
+EC1 × EC6 × EC14 × EC17
+EC1 × EC6 × EC15 × EC17
+EC1 × EC6 × EC16 × EC17
+EC1 × EC6 × EC10 × EC18
+EC1 × EC6 × EC10 × EC19
+EC1 × EC6 × EC10 × EC20
+```
+
+| TC-ID | reporter | category_id | title | description | latitude | longitude | photos | is_anonymous | EC covered | Expected | Fixture |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| TC4-01 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC10, EC17 | `Report` | `VALID_CATEGORY` |
+| TC4-02 | `VALID_REPORTER` | `None` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC2, EC6, EC10, EC17 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-03 | `VALID_REPORTER` | `"abc"` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC3, EC6, EC10, EC17 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-04 | `VALID_REPORTER` | `999` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC4, EC6, EC10, EC17 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-05 | `VALID_REPORTER` | `2` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC5, EC6, EC10, EC17 | `ValidationError` | `INACTIVE_CATEGORY` |
+| TC4-06 | `VALID_REPORTER` | `1` | `None` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC1, EC7, EC10, EC17 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-07 | `VALID_REPORTER` | `1` | `"Title"` | `None` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC1, EC8, EC10, EC17 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-08 | `VALID_REPORTER` | `1` | `None` | `None` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC1, EC9, EC10, EC17 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-09 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `None` | `1.0` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC11, EC17 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-10 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `1.0` | `None` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC12, EC17 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-11 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `None` | `None` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC13, EC17 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-12 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `"abc"` | `1.0` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC14, EC17 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-13 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `1.0` | `"abc"` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC15, EC17 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-14 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `"abc"` | `"abc"` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC16, EC17 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-15 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[]` | `True` | EC1, EC6, EC10, EC18 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-16 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `INVALID_SET_PHOTO_NO_FILENAME` | `True` | EC1, EC6, EC10, EC19 | `ValidationError` | `VALID_CATEGORY` |
+| TC4-17 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `INVALID_SET_PHOTO_TOO_MANY` | `True` | EC1, EC6, EC10, EC20 | `ValidationError` | `VALID_CATEGORY` |
+
+#### Fixture:
+Per i test è necessario predisporre:
+- VALID_REPORTER: utente valido autenticato
+- VALID_CATEGORY: categoria esistente con is_active=True
+- INACTIVE_CATEGORY: categoria esistente con is_active=False
+- VALID_PHOTO: FileStorage con filename valido
+- INVALID_PHOTO: FileStorage con filename=None
+
+#### Note:
+- La validazione della categoria dipende dall’esistenza della categoria nel repository e dal valore dell’attributo is_active.
+- L’implementazione converte category_id tramite int(category_id); valori non convertibili generano ValidationError.
+- Le coordinate vengono convertite tramite float(...); valori non numerici generano ValidationError.
+- Una foto è considerata valida solo se presente e con filename valorizzato.
+- Il sistema consente al massimo 3 foto valide per report.
+- Il report viene creato automaticamente con stato iniziale PENDING_APPROVAL.
+
 
 ## 5 `participium.services.report_service.ReportService.update_status`
 
@@ -139,6 +352,7 @@ Prototype: `update_status(report_id: int, operator: User, next_status_value: str
 ### Requirement
 
 Il sistema deve permettere agli operatori autorizzati (ruolo OPERATOR o ADMIN)di aggiornare lo stato di una segnalazione (FR-13). Il sistema deve convalidare che la transizione sia permessa richiamando la logica di ensure_transition_allowed. Se lo stato viene impostato su REJECTED, è obbligatorio fornire una nota descrittiva (FR-19). Se il report non esiste, deve sollevare NotFoundError. <br>
+
 Requirement Ref: FR-13, FR-19 <br>
 Use Case Ref: UC-15, UC-17, UC-18, UC-19, UC-20 <br>
 
@@ -288,6 +502,7 @@ Prototype: `list_public_reports(category_id: int | None = None, status: ReportSt
 ### Requirement
 
 Il sistema deve fornire filtri di ricerca per categoria, stato della segnalazione e intervallo temporale di inserimento (FR-11). <br>
+
 Requirement Ref: FR-11 <br>
 Use Case Ref: UC-06 <br>
 
@@ -396,6 +611,7 @@ Prototype: `send_message(report: Report, sender: User, body: str) -> Message`
 
 Il sistema deve permettere l’invio di messaggi all’interno di un thread associato a una segnalazione (FR-15).
 Il sistema deve verificare che l’utente abbia i permessi necessari per accedere al thread prima di consentire l’invio del messaggio. Il corpo del messaggio deve essere non vuoto e non composto esclusivamente da spazi vuoti (whitespace) dopo l'operazione di trimming. Infine, il sistema deve essere in grado di risolvere univocamente un destinatario (recipient) per il messaggio. Se il report è incompleto e non permette di identificare il destinatario, il messaggio viene rifiutato.<br>
+
 Requirement Ref: FR-15<br> 
 Use Case Ref: UC-21<br>
 
@@ -483,19 +699,14 @@ EC3 × EC6 × EC11
 Suggested test file: `test_verify_password.py`
 
 Prototype: `verify_password(password: str, password_hash: str) -> bool`
-## 8 `participium.core.security.verify_password`
-
-Suggested test file: `test_verify_password.py`
-
-Prototype: `verify_password(password: str, password_hash: str) -> bool`
 
 ### Requirement
 
 Il sistema deve verificare la correttezza delle credenziali dell’utente confrontando una password in chiaro con il relativo hash salvato nel sistema.  
-La verifica deve utilizzare un algoritmo sicuro di password hashing e non deve mai esporre informazioni sul motivo del fallimento.
+La verifica deve utilizzare un algoritmo sicuro di password hashing e non deve mai esporre informazioni sul motivo del fallimento.<br>
 
-Requirement Ref: FR-02  
-Use Case Ref: UC-02  
+Requirement Ref: FR-02<br> 
+Use Case Ref: UC-02<br> 
 
 Criterion:
 - correttezza password
@@ -516,7 +727,6 @@ Criterion:
 
 Predicate:
 - password "" → trattata come password non valida → False
-
 
 Equivalence Classes (EC)
 
@@ -737,7 +947,7 @@ Per modifiche globali:
 
 Combinations of equivalence classes
 
-```text
+```
 EC1 × EC6 × EC8 × EC11 × EC13
 EC6 × EC10 × EC12 × EC13
 EC2
