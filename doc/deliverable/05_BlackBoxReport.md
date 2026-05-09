@@ -483,13 +483,73 @@ EC3 × EC6 × EC11
 Suggested test file: `test_verify_password.py`
 
 Prototype: `verify_password(password: str, password_hash: str) -> bool`
+## 8 `participium.core.security.verify_password`
 
-| TC-ID | password | password_hash | Expected | Fixture |
-| :---- | :------- | :------------ | :------- | :------ |
-| TC-01 | "corretta" | hash(esempiopassw)  | True | Funzione di hash |
-| TC-02 | "passerrata" | hash(esempiopassw)  | False | Funzione di hash  |
-| TC-03 | "corretta"   | "INVALID"      | False     |  |
-| TC-04 | ""       | "INVALID"      | False     |  |
+Suggested test file: `test_verify_password.py`
+
+Prototype: `verify_password(password: str, password_hash: str) -> bool`
+
+### Requirement
+
+Il sistema deve verificare la correttezza delle credenziali dell’utente confrontando una password in chiaro con il relativo hash salvato nel sistema.  
+La verifica deve utilizzare un algoritmo sicuro di password hashing e non deve mai esporre informazioni sul motivo del fallimento.
+
+Requirement Ref: FR-02  
+Use Case Ref: UC-02  
+
+Criterion:
+- correttezza password
+
+Predicate:
+- password corrisponde all’hash → True
+- password non corrisponde all’hash → False
+
+Criterion:
+- validità hash
+
+Predicate:
+- password_hash valido → verifica eseguita normalmente
+- password_hash non valido → False (nessuna eccezione propagata)
+
+Criterion:
+- gestione input vuoti
+
+Predicate:
+- password "" → trattata come password non valida → False
+
+
+Equivalence Classes (EC)
+
+Per password:
+- EC1: password corretta
+- EC2: password errata
+- EC3: password vuota
+
+Per hash:
+- EC4: hash valido
+- EC5: hash non valido
+
+Combinations of equivalence classes
+```
+EC1 × EC4
+EC2 × EC4
+EC3 × EC4
+EC1 × EC5
+```
+
+| TC-ID | password | password_hash | EC covered | Expected | Fixture |
+| :---- | :------- | :------------ | :--------- | :------- | :------ |
+| TC8-1 | `"corretta"` | hash valido | EC1 × EC4 | `True` | hash generato da password reale |
+| TC8-2 | `"errata"` | hash valido | EC2 × EC4 | `False` | hash generato da password reale |
+| TC8-3 | `""` | hash valido | EC3 × EC4 | `False` | hash generato da password reale |
+| TC8-4 | `"corretta"` | `"INVALID"` | EC1 × EC5 | `False` | hash non valido |
+
+
+#### Note:
+
+- La funzione non solleva eccezioni in caso di hash non valido, ma ritorna semplicemente `False`.
+- Le password vuote vengono trattate come non valide ma senza validazione esplicita di formato.
+
 
 ## 9 `participium.services.notification_service.NotificationService.create_notification`
 
@@ -497,29 +557,101 @@ Suggested test file: `test_create_notification.py`
 
 Prototype: `create_notification(user: User | None, notification_type: NotificationType, title: str, body: str, report: Report | None = None) -> Notification | None`
 
-| TC-ID | user | notification_type | title | body | report | Expected | Fixture |
-| :---- | :--- | :---------------- | :---- | :--- | :----- | :------- | :------ |
-| TC-01 | `None`  | `SYSTEM` | `"Creazione Account"` | `"Creazione account avvenuta"`  | `None` | `None` | - |
-| TC-02 | `User` | `STATUS_CHANGE` | `"Aggiornamento Stato"` | `"Stato segnalazione aggiornato"` | `Report` | `Notification` | Esiste `User` e `Report` |
-| TC-03 | `User` | `MESSAGE` | `"Nuovo Messaggio"` | `"Aggiornamento conversazione operatore"` | `None` | `Notification` | Esiste `User` |
-| TC-04 | `User` | `MESSAGE` | `""` | `"Aggiornamento conversazione operatore"` | `None` | `Notification` | Esiste User |
-| TC-05 | `User` | `MESSAGE` | `"Nuovo Messaggio"` | `""` | `None` | `Notification` | Esiste `User` |
+### Requirement
 
-Ho aggiunto ulteriori test per soddisfare la coverage della funzione, in particolare la seguente parte di funzione:
+Il sistema deve permettere la creazione di notifiche associate opzionalmente a una segnalazione (FR-14).  
+Se il destinatario (`user`) non è presente, la notifica non deve essere creata.  
+Quando le notifiche email sono abilitate per l’utente, il sistema deve tentare l’invio dell’email tramite il gateway configurato. Eventuali errori di consegna email non devono interrompere la creazione della notifica, ma devono essere gestiti internamente tramite logging.<br>
 
-```python
-if user.email_notifications_enabled:
-    try:
-        self.email_gateway.send(user.email, title, body)
-    except Exception:
-        logger.exception("Email notification delivery failed for user_id=%s", user.id)
+Requirement Ref: FR-14<br>
+Use Case Ref: UC-16<br>
+
+Criterion:
+- presenza destinatario (`user`)
+
+Predicate:
+- user presente → notifica creata
+- user == None → ritorno `None`
+
+Criterion:
+- associazione al report
+
+Predicate:
+- report presente → `notification.report_id` impostato
+- report == None → `notification.report_id == None`
+
+Criterion:
+- invio notifiche email
+
+Predicate:
+- user.email_notifications_enabled == True → tentativo invio email
+- user.email_notifications_enabled == False → nessun invio email
+
+Criterion:
+- gestione errori email gateway
+
+Predicate:
+- email_gateway.send(...) eseguito correttamente → notifica creata
+- email_gateway.send(...) solleva Exception → errore gestito internamente e notifica comunque creata
+
+Criterion:
+- contenuto title/body
+
+Predicate:
+- title/body presenti → valido
+- title/body stringhe vuote → valido (nessuna validazione applicata)
+
+Equivalence Classes (EC)
+
+Per destinatario:
+- EC1: user presente
+- EC2: user assente (`None`)
+
+Per report:
+- EC3: report presente
+- EC4: report assente
+
+Per notifiche email:
+- EC5: email notifications abilitate
+- EC6: email notifications disabilitate
+
+Per email gateway:
+- EC7: invio email completato correttamente
+- EC8: eccezione durante invio email
+
+Per contenuto title/body:
+- EC9: title/body presenti 
+- EC10: title vuoto
+- EC11: body vuoto
+
+Combinations of equivalence classes
+
+```
+EC2
+EC1 × EC3 × EC5 × EC7 × EC9
+EC1 × EC4 × EC5 × EC7 × EC9
+EC1 × EC4 × EC5 × EC7 × EC10
+EC1 × EC4 × EC5 × EC7 × EC11
+EC1 × EC4 × EC6 × EC7 × EC9
+EC1 × EC4 × EC5 × EC8 × EC9
 ```
 
-| TC-ID | email_enabled | simulate_error | Expected | Fixture |
-| :---- | :---- | :---- | :---- | :----- |
-| TC-06 | `True` | `False` | `True` | - |
-| TC-07 | `False` | `False` | `False` | - |
-| TC-08 | `True` | `True` | `True` | - |
+| TC-ID | user | notification_type | title | body | report | EC covered | Expected | Fixture |
+| :---- | :--- | :---------------- | :---- | :--- | :----- | :--------- | :------- | :------ |
+| TC9-1 | `None` | `NotificationType.SYSTEM` | `"Creazione Account"` | `"Creazione account avvenuta"` | `None` | EC2 | `None` | - |
+| TC9-2 | `user1` | `NotificationType.STATUS_CHANGE` | `"Aggiornamento Stato"` | `"Stato segnalazione aggiornato"` | `report1` | EC1, EC3, EC5, EC7, EC9 | `Notification` | `user1`, `report1` esistenti |
+| TC9-3 | `user1` | `NotificationType.MESSAGE` | `"Nuovo Messaggio"` | `"Aggiornamento conversazione"` | `None` | EC1, EC4, EC5, EC7, EC9 | `Notification` | `user1` esistente |
+| TC9-4 | `user1` | `NotificationType.MESSAGE` | `""` | `"Aggiornamento conversazione"` | `None` | EC1, EC4, EC5, EC7, EC10 | `Notification` | `user1` esistente |
+| TC9-5 | `user1` | `NotificationType.MESSAGE` | `"Nuovo Messaggio"` | `""` | `None` | EC1, EC4, EC5, EC7, EC11 | `Notification` | `user1` esistente |
+| TC9-6 | `user2` | `NotificationType.MESSAGE` | `"Test"` | `"Body"` | `None` | EC1, EC4, EC6, EC7, EC9 | `Notification` | `user2` con email_notifications_enabled=False |
+| TC9-7 | `user1` | `NotificationType.MESSAGE` | `"Test"` | `"Body"` | `None` | EC1, EC4, EC5, EC8, EC9 | `Notification` | email gateway che solleva Exception |
+
+#### Note:
+- L’implementazione corrente non applica validazioni formali sui campi `title` e `body`. Pertanto stringhe vuote (`""`) sono considerate input validi e la notifica viene comunque creata.
+- Eventuali eccezioni durante l’invio email vengono intercettate internamente tramite `try/except` e registrate tramite `logger.exception(...)`. Il metodo non propaga l’errore al chiamante.
+- La creazione della notifica dipende esclusivamente dalla presenza di `user`: se `user == None`, il metodo termina immediatamente restituendo `None`.
+- Il flag `is_read` viene inizializzato automaticamente a `False` per ogni nuova notifica.
+- Il TC9-7 rappresenta un exceptional behavior relativo al fallimento del gateway email. Il sistema intercetta l’errore e prosegue la creazione della notifica senza propagare l’eccezione.
 
 
 

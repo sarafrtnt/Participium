@@ -150,7 +150,7 @@ def report_service():
 
     return service
 
-# Equivalence Class Tests
+# Tests
 
 # TC6-1 (EC1 × EC5 × EC9 × EC10)
 def test_TC6_1_no_filters_default_sort(report_service):
