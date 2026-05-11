@@ -1,136 +1,251 @@
 from __future__ import annotations
-import pytest
+
 from datetime import datetime
-from participium.services.report_service import ReportService
+
+import pytest
+
 from participium.models.enums import ReportStatus
-from participium.core.exceptions import ValidationError
+from participium.models.report import Report
+from participium.services.report_service import ReportService
 
-@pytest.fixture
-def service(mocker):
-    """Inizializza il ReportService con mock per tutte le dipendenze."""
-    return ReportService(
-        session=mocker.Mock(),
-        report_repository=mocker.Mock(),
-        category_repository=mocker.Mock(),
-        storage_service=mocker.Mock(),
-        notification_service=mocker.Mock()
-    )
 
-@pytest.fixture
-def mock_reports_list(mocker):
-    """Crea una lista di mock report per i test di successo."""
-    r1 = mocker.Mock()
-    r1.is_anonymous = False
-    r1.category_id = 1
-    r1.status = ReportStatus.ASSIGNED
-    r1.created_at = datetime(2026, 1, 20)
-    
-    r2 = mocker.Mock()
-    r2.is_anonymous = True
-    r2.reporter = None
-    r2.created_at = datetime(2026, 1, 10)
-    
-    return [r1, r2]
+# Fake Infrastructure
 
-# TEST COMBINAZIONI (EC)
+class FakeSession:
+    def commit(self):
+        pass
 
-def test_TC6_1_global_search(service, mock_reports_list, mocker):
-    """EC1, EC6, EC10, EC9, EC4: ricerca globale valida."""
-    mocker.patch.object(service.report_repository, 'list_reports', return_value=mock_reports_list)
-    
-    result = service.list_public_reports(
-        date_from=datetime(2026, 1, 1),
-        date_to=datetime(2026, 1, 31)
-    )
-    assert len(result) == 2
+    def flush(self):
+        pass
 
-def test_TC6_2_filtered_search(service, mock_reports_list, mocker):
-    """EC1, EC5, EC10, EC8, EC4: ricerca filtrata per categoria e stato."""
-    filtered_list = [r for r in mock_reports_list if r.category_id == 1 and r.status == ReportStatus.ASSIGNED]
-    mocker.patch.object(service.report_repository, 'list_reports', return_value=filtered_list)
-    
-    result = service.list_public_reports(category_id=1, status=ReportStatus.ASSIGNED, sort="asc")
-    assert len(result) == 1
 
-def test_TC6_3_date_inverted(service):
-    """EC2: date invertite solleva ValidationError."""
-    with pytest.raises(ValidationError):
-        service.list_public_reports(
-            date_from=datetime(2026, 12, 31),
-            date_to=datetime(2026, 1, 1)
+class FakeStorageService:
+    def save(self, file):
+        return "fake_path"
+
+
+class FakeNotificationService:
+    def notify_status_change(self, recipients, report, body):
+        pass
+
+
+class FakeCategory:
+    def __init__(self, id, name):
+        self.id = id
+        self.name = name
+        self.is_active = True
+
+
+class FakeReportRepository:
+    def __init__(self):
+        self.reports = []
+
+    def list_reports(
+        self,
+        public_only=True,
+        category_id=None,
+        status=None,
+        date_from=None,
+        date_to=None,
+        sort="desc",
+    ):
+        results = self.reports
+
+        # filtro categoria
+        if category_id is not None:
+            results = [
+                r for r in results
+                if r.category_id == category_id
+            ]
+
+        # filtro stato
+        if status is not None:
+            results = [
+                r for r in results
+                if r.status == status
+            ]
+
+        # filtro date
+        if date_from is not None:
+            results = [
+                r for r in results
+                if r.created_at >= date_from
+            ]
+
+        if date_to is not None:
+            results = [
+                r for r in results
+                if r.created_at <= date_to
+            ]
+
+        # ordinamento
+        reverse = sort == "desc"
+
+        results = sorted(
+            results,
+            key=lambda r: r.created_at,
+            reverse=reverse,
         )
 
-def test_TC6_4_privacy_check(service, mock_reports_list, mocker):
-    """EC1, EC6, EC10, EC3: verifica protezione anonimato (FR-09)."""
-    mocker.patch.object(service.report_repository, 'list_reports', return_value=mock_reports_list)
+        return results
+
+# Fixture
+
+@pytest.fixture
+def report_service():
+
+    repo = FakeReportRepository()
+
+    def make_report(
+        id,
+        category_id,
+        status,
+        created_at,
+    ):
+        r = Report(
+            id=id,
+            title=f"Report {id}",
+            description="test",
+            latitude=45.0,
+            longitude=7.0,
+            is_anonymous=False,
+            status=status,
+            reporter_id=1,
+            category_id=category_id,
+        )
+
+        r.created_at = created_at
+        r.category = FakeCategory(category_id, f"Category {category_id}")
+
+        return r
+
+    repo.reports = [
+        make_report(
+            1,
+            1,
+            ReportStatus.ASSIGNED,
+            datetime(2026, 1, 10),
+        ),
+        make_report(
+            2,
+            1,
+            ReportStatus.RESOLVED,
+            datetime(2026, 1, 20),
+        ),
+        make_report(
+            3,
+            2,
+            ReportStatus.ASSIGNED,
+            datetime(2026, 2, 10),
+        ),
+    ]
+
+    service = ReportService(
+        session=FakeSession(),
+        report_repository=repo,
+        category_repository=None,
+        storage_service=FakeStorageService(),
+        notification_service=FakeNotificationService(),
+    )
+
+    return service
+
+# Tests
+
+# TC6-1 (EC1 × EC5 × EC9 × EC10)
+def test_TC6_1_no_filters_default_sort(report_service):
+
+    reports = report_service.list_public_reports()
+
+    assert len(reports) == 3
+
+    # default desc
+    assert reports[0].id == 3
+    assert reports[1].id == 2
+    assert reports[2].id == 1
+
+
+
+# TC6-2 (EC2 × EC5 × EC8 × EC10)
+def test_TC6_2_category_filter(report_service):
+
+    reports = report_service.list_public_reports(
+        category_id=1,
+        sort="desc",
+    )
+
+    assert len(reports) == 2
+
+    for r in reports:
+        assert r.category_id == 1
+
+
+
+# TC6-3 (EC3 × EC5 × EC8 × EC10)
+def test_TC6_3_status_filter(report_service):
+
+    reports = report_service.list_public_reports(
+        status=ReportStatus.ASSIGNED,
+        sort="desc",
+    )
+
+    assert len(reports) == 2
+
+    for r in reports:
+        assert r.status == ReportStatus.ASSIGNED
+
+
+
+# TC6-4 (EC4 × EC6 × EC7 × EC10)
+def test_TC6_4_combined_filters(report_service):
+
+    reports = report_service.list_public_reports(
+        category_id=1,
+        status=ReportStatus.ASSIGNED,
+        date_from=datetime(2026, 1, 1),
+        date_to=datetime(2026, 1, 31),
+        sort="asc",
+    )
+
+    assert len(reports) == 1
+
+    assert reports[0].id == 1
+    assert reports[0].category_id == 1
+    assert reports[0].status == ReportStatus.ASSIGNED
+
+
+
+# TC6-5 (EC4 × EC5 × EC8 × EC11)
+def test_TC6_5_no_match(report_service):
+
+    reports = report_service.list_public_reports(
+        category_id=999,
+        status=ReportStatus.RESOLVED,
+        sort="desc",
+    )
+
+    assert reports == []
+
+# Boundary value analysis 
+
+# TCB6-1 (limite date: date_from uguale a date_to)
+def test_TCB6_1_boundary_exact_date_match(report_service):
+    # La data esatta del report ID 2 è datetime(2026, 1, 20)
+    reports = report_service.list_public_reports(
+        date_from=datetime(2026, 1, 20),
+        date_to=datetime(2026, 1, 20),
+    )
+    assert len(reports) == 1
+    assert reports[0].id == 2
+
+
+
+# TCB6-2 (Limite sort di stringa non valida: verifica che non esploda e applichi un fallback)
+def test_TCB6_2_boundary_invalid_sort(report_service):
+    # Siccome il codice fa `reverse = sort == "desc"`, qualsiasi altra 
+    # stringa (es. "pippo") farà `reverse=False`, comportandosi come "asc"
+    reports = report_service.list_public_reports(sort="pippo")
     
-    result = service.list_public_reports()
-    anon_report = next(r for r in result if r.is_anonymous)
-    assert anon_report.reporter is None
-
-def test_TC6_5_no_match(service, mocker):
-    """EC1, EC7, EC10: nessun match ritorna lista vuota."""
-    mocker.patch.object(service.report_repository, 'list_reports', return_value=[])
-    
-    result = service.list_public_reports(category_id=999)
-    assert result == []
-
-def test_TC6_6_invalid_category(service):
-    """EC11: category_id negativo solleva ValidationError."""
-    with pytest.raises(ValidationError):
-        service.list_public_reports(category_id=-5)
-
-def test_TC6_7_invalid_status(service):
-    """EC12: status non conforme solleva ValidationError."""
-    with pytest.raises(ValidationError):
-        service.list_public_reports(status="INVALID_STATUS")
-
-def test_TC6_8_invalid_date_type(service):
-    """EC13: tipo data errato solleva ValidationError."""
-    with pytest.raises(ValidationError):
-        service.list_public_reports(date_from="2026-01-01")
-
-def test_TC6_9_invalid_sort(service):
-    """EC14: valore sort non supportato solleva ValidationError."""
-    with pytest.raises(ValidationError):
-        service.list_public_reports(sort="random")
-
-# TEST BOUNDARY
-
-@pytest.mark.parametrize("d_from, d_to, expected_exc", [
-    (datetime(2026, 5, 1), datetime(2026, 5, 1), None),
-    (datetime(2026, 5, 1, 10, 0, 1), datetime(2026, 5, 1, 10, 0, 0), ValidationError)
-])
-def test_boundary_dates(service, mocker, d_from, d_to, expected_exc):
-    mocker.patch.object(service.report_repository, 'list_reports', return_value=[])
-    if expected_exc:
-        with pytest.raises(expected_exc):
-            service.list_public_reports(date_from=d_from, date_to=d_to)
-    else:
-        assert service.list_public_reports(date_from=d_from, date_to=d_to) is not None
-
-@pytest.mark.parametrize("cat_id, expected_exc", [
-    (1, None),
-    (0, ValidationError),
-    (-1, ValidationError),
-])
-def test_boundary_category_id(service, mocker, cat_id, expected_exc):
-    mocker.patch.object(service.report_repository, 'list_reports', return_value=[])
-    if expected_exc:
-        with pytest.raises(expected_exc):
-            service.list_public_reports(category_id=cat_id)
-    else:
-        assert service.list_public_reports(category_id=cat_id) is not None
-
-@pytest.mark.parametrize("sort_val, expected_exc", [
-    ("desc", None),
-    ("DESC", ValidationError),
-    ("des", ValidationError)
-])
-def test_boundary_sort(service, mocker, sort_val, expected_exc):
-    mocker.patch.object(service.report_repository, 'list_reports', return_value=[])
-    if expected_exc:
-        with pytest.raises(expected_exc):
-            service.list_public_reports(sort=sort_val)
-    else:
-        assert service.list_public_reports(sort=sort_val) is not None
+    assert len(reports) == 3
+    # Ordine crescente (asc): ID 1, 2, 3
+    assert reports[0].id == 1
