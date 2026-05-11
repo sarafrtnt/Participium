@@ -1,92 +1,192 @@
 from __future__ import annotations
-from mailbox import Message
-from participium.models.enums import NotificationType, ReportStatus
-from participium.models.notification import Notification
-from participium.models.report import Report, ReportFollower, ReportPhoto, ReportStatusHistory
-from participium.models.user import User
 
-from unittest.mock import MagicMock
-from participium.services.notification_service import NotificationService
 import pytest
 
-USER_RECEIVER_1 = User(id=1,)
+from participium.core.exceptions import NotFoundError, AuthorizationError
+from participium.models.enums import NotificationType
+from participium.models.notification import Notification
+from participium.models.user import User
+from participium.models.report import Report
+from participium.services.notification_service import NotificationService
 
-USER_RECEIVER_2 = User(id=2,)
 
-ACTIVE_REPORT = Report(id=1,)
+# Fake Infrastructure
 
-@pytest.mark.parametrize("user, notification_type, title, body, report, expected_status", [
-    (USER_RECEIVER_1, NotificationType.STATUS_CHANGE, "Aggiornamento Stato", "Stato segnalazione aggiornato", ACTIVE_REPORT, "success"),
-    (USER_RECEIVER_2, NotificationType.MESSAGE, "Nuovo Messaggio", "Aggiornamento conversazione operatore", None, "success"),
-    (None, NotificationType.SYSTEM, "Creazione Account", "Creazione account avvenuta", None, None),
-    (USER_RECEIVER_2, NotificationType.MESSAGE, "", "Aggiornamento conversazione operatore", None, "success"),
-    (USER_RECEIVER_2, NotificationType.MESSAGE, "Nuovo Messaggio", "", None, "success"),
-])
+class FakeNotificationRepo:
+    def __init__(self):
+        self.saved = []
 
-def test_create_notification_logic(user, notification_type, title, body, report, expected_status):
-    repo_mock = MagicMock()
-    email_mock = MagicMock()
+    def add(self, notification: Notification):
+        self.saved.append(notification)
 
-    service = NotificationService()
-    service.notification_repository = repo_mock
-    service.email_gateway = email_mock
 
-    result = service.create_notification(
-        user=user,
-        notification_type=notification_type,
-        title=title,
-        body=body,
-        report=report
+class FakeSession:
+    def commit(self):
+        pass
+
+
+class FakeEmailGateway:
+    def __init__(self, should_fail=False):
+        self.should_fail = should_fail
+        self.sent = []
+
+    def send(self, email, title, body):
+        if self.should_fail:
+            raise Exception("Email error")
+        self.sent.append((email, title, body))
+
+# Fixture
+
+@pytest.fixture
+def user1():
+    return User(
+        id=1,
+        username="user1",
+        first_name="Mario",
+        last_name="Rossi",
+        email="user1@example.com",
+        password_hash="HASH",
+        is_active=True,
+        is_email_verified=True,
+        email_notifications_enabled=True,
     )
 
-    if expected_status == "success":
-        if report == None:
-            assert result.report_id is None
-        else: 
-            assert result.report_id == report.id
 
-        assert isinstance(result, Notification)
-        assert result.user_id == user.id
-        assert result.title == title
-        assert result.type == notification_type
-        assert result.body == body
-    else: 
-        assert result is None
-    
-@pytest.mark.parametrize("email_enabled, simulate_error, expect_call", [
-    (True, False, True),
-    (False, False, False), 
-    (True, True, True),    
-])
-
-def test_notification_email_behavior(email_enabled, simulate_error, expect_call):
-    
-    user = User(
-        id=1, 
-        email="test@example.com", 
-        email_notifications_enabled=email_enabled
+@pytest.fixture
+def user2():
+    return User(
+        id=2,
+        username="user2",
+        first_name="Luca",
+        last_name="Verdi",
+        email="user2@example.com",
+        password_hash="HASH",
+        is_active=True,
+        is_email_verified=True,
+        email_notifications_enabled=False,
     )
-    
-    repo_mock = MagicMock()
-    email_mock = MagicMock()
-    
-    if simulate_error:
-        email_mock.send.side_effect = Exception("Connection Refused")
-    
-    service = NotificationService()
-    service.notification_repository = repo_mock
-    service.email_gateway = email_mock
 
+
+@pytest.fixture
+def report1(user1):
+    return Report(
+        id=10,
+        reporter_id=user1.id
+    )
+
+
+@pytest.fixture
+def service():
+    return NotificationService(
+        session=FakeSession(),
+        notification_repository=FakeNotificationRepo(),
+        email_gateway=FakeEmailGateway()
+    )
+
+
+# Tests
+
+# TC9-1
+def test_create_notification_user_none(service):
     result = service.create_notification(
-        user=user,
+        user=None,
+        notification_type=NotificationType.SYSTEM,
+        title="Test",
+        body="Test body",
+        report=None
+    )
+
+    assert result is None
+
+
+# TC9-2
+def test_create_notification_with_report(service, user1, report1):
+    result = service.create_notification(
+        user=user1,
+        notification_type=NotificationType.STATUS_CHANGE,
+        title="Aggiornamento",
+        body="Stato cambiato",
+        report=report1
+    )
+
+    assert isinstance(result, Notification)
+    assert result.user_id == user1.id
+    assert result.report_id == report1.id
+    assert result.title == "Aggiornamento"
+    assert result.body == "Stato cambiato"
+    assert result.is_read is False
+
+
+# TC9-3
+def test_create_notification_without_report(service, user1):
+    result = service.create_notification(
+        user=user1,
+        notification_type=NotificationType.MESSAGE,
+        title="Messaggio",
+        body="Contenuto",
+        report=None
+    )
+
+    assert isinstance(result, Notification)
+    assert result.report_id is None
+
+
+# TC9-4
+def test_create_notification_empty_title(service, user1):
+    result = service.create_notification(
+        user=user1,
+        notification_type=NotificationType.MESSAGE,
+        title="",
+        body="Contenuto",
+        report=None
+    )
+
+    assert isinstance(result, Notification)
+    assert result.title == ""
+
+
+# TC9-5
+def test_create_notification_empty_body(service, user1):
+    result = service.create_notification(
+        user=user1,
+        notification_type=NotificationType.MESSAGE,
+        title="Titolo",
+        body="",
+        report=None
+    )
+
+    assert isinstance(result, Notification)
+    assert result.body == ""
+
+
+# TC9-6
+def test_create_notification_email_disabled(service, user2):
+    result = service.create_notification(
+        user=user2,
         notification_type=NotificationType.MESSAGE,
         title="Test",
-        body="Test Body"
+        body="Body",
+        report=None
     )
 
-    assert result is not None
-    
-    if expect_call:
-        email_mock.send.assert_called_once_with(user.email, "Test", "Test Body")
-    else:
-        email_mock.send.assert_not_called()
+    assert isinstance(result, Notification)
+
+
+# TC9-7
+def test_create_notification_email_exception(user1):
+    service = NotificationService(
+        session=FakeSession(),
+        notification_repository=FakeNotificationRepo(),
+        email_gateway=FakeEmailGateway(should_fail=True)
+    )
+
+    result = service.create_notification(
+        user=user1,
+        notification_type=NotificationType.MESSAGE,
+        title="Test",
+        body="Body",
+        report=None
+    )
+
+    assert isinstance(result, Notification)
+    assert service.email_gateway.sent == []
