@@ -67,7 +67,7 @@ def dummy_user():
     )
 
 
-# --- TEST SUITE ---
+# TEST SUITE 
 
 class TestGetUser:
     def test_get_user_success(self, user_service, mock_user_repo, dummy_user):
