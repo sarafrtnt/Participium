@@ -6,9 +6,9 @@ from participium.models.message import Message
 from participium.services.messaging_service import MessagingService
 
 
-# =========================
-# FAKE MODELS
-# =========================
+
+# Fake Infrastructure
+
 
 class FakeUser:
     def __init__(self, id, role="citizen", category_id=None):
@@ -110,41 +110,31 @@ REPORT_NO_REP = FakeReport(
 )
 
 
-# =========================
-# TESTS
-# =========================
+# Tests
 
 @pytest.mark.parametrize(
     "report, sender, body, expected",
     [
-        # -----------------
-        # VALID CASES
-        # -----------------
+       # valid cases
         (VALID_REPORT, CITIZEN_AUTHOR, VALID_BODY, Message),
         (VALID_REPORT, OPERATOR_GREEN, VALID_BODY, Message),
         (VALID_REPORT, ADMIN_USER, VALID_BODY, Message),
 
-        # -----------------
-        # AUTHORIZATION
-        # -----------------
+        # authorization
         (VALID_REPORT, CITIZEN_STRANGER, VALID_BODY, AuthorizationError),
         (VALID_REPORT, OPERATOR_LIGHTS, VALID_BODY, AuthorizationError),
 
-        # -----------------
-        # BODY VALIDATION
-        # -----------------
+        # body validation
         (VALID_REPORT, CITIZEN_AUTHOR, "", ValidationError),
         (VALID_REPORT, CITIZEN_AUTHOR, "   ", ValidationError),
 
-        # -----------------
-        # INVALID REPORT (only non-privileged users)
-        # -----------------
+        
+        # invalid reports (only non-privileged users)
         (REPORT_NO_CAT, CITIZEN_STRANGER, VALID_BODY, AuthorizationError),
         (REPORT_NO_REP, CITIZEN_STRANGER, VALID_BODY, AuthorizationError),
 
-        # -----------------
-        # UNRESOLVABLE RECIPIENT (Copre le righe 57 e 58 rosse!)
-        # -----------------
+      
+        # unresolvable recipient
         (REPORT_NO_CAT, CITIZEN_AUTHOR, VALID_BODY, ValidationError), # <-- Modificato qui!
         (REPORT_NO_REP, ADMIN_USER, VALID_BODY, ValidationError),
         

@@ -1,22 +1,75 @@
-
 ## 1 `participium.services.auth_service.AuthService.authenticate`
 
 Suggested test file: `test_authenticate.py`
 
 Prototype: `authenticate(identifier: str, password: str) -> User`
 
-| TC-ID | identifier | password | Expected | Fixture |
-| :---- | :--------- | :------- | :------- | :------ |
-| TC-01 | `"mario.rossi"` | `"password123"` | `User` (id=101) | `USER_ACTIVE` esistente |
-| TC-02 | `"mario.rossi@example.com"` | `"password123"` | `User` (id=101) | `USER_ACTIVE` esistente |
-| TC-03 | `"mario.rossi"` | `"wrong_pass"` | `AuthenticationError` | `USER_ACTIVE` esistente |
-| TC-04 | `"non.esisto"` | `"password123"` | `AuthenticationError` | Nessun utente corrispondente |
-| TC-05 | `"luca.inattivo"` | `"password123"` | `AuthenticationError` | `USER_INACTIVE` esistente |
-| TC-06 | `"giulia.neri@example.com"` | `"password123"` | `AuthenticationError` | `USER_UNVERIFIED` esistente |
-| TC-07 | `""` | `"password123"` | `AuthenticationError` | Sistema vuoto |
-| TC-08 | `"MARIO.ROSSI"` | `"password123"` | `User` (id=101) | `USER_ACTIVE` esistente |
 
-Come test boundary sono stati presi in considerazione il caso in cui viene passata una stringa vuota come identificatore (TC-07) e il caso in cui come identificatore viene passato uno username con caratteri maiuscoli ma che corrispondono a uno user reale (case insensitive).
+### Requirement
+
+Il sistema deve autenticare un utente tramite username o email e password (FR-01).
+L’utente deve essere attivo e aver verificato la propria email per poter accedere al sistema.
+
+In caso di credenziali non valide o condizioni non soddisfatte, il sistema deve sollevare AuthenticationError.<br>
+
+Requirement Ref: FR-01<br>
+Use Case Ref: UC-01<br>
+
+Criterion:
+- autenticazione credenziali
+
+Predicate:
+- username/email + password corretti → autenticazione riuscita
+- password errata → AuthenticationError
+- utente inesistente → AuthenticationError
+
+Criterion:
+- stato account
+
+Predicate:
+- utente attivo e verificato → login consentito
+- utente inattivo → AuthenticationError
+- email non verificata → AuthenticationError
+
+Equivalence Classes (EC)
+
+Per identificazione utente:
+- EC1: username valido esistente
+- EC2: email valida esistente
+- EC3: utente inesistente
+- EC4: identificatore vuoto
+
+Per password:
+- EC5: password corretta
+- EC6: password errata
+
+Per stato utente:
+- EC7: utente attivo e verificato
+- EC8: utente inattivo
+- EC9: email non verificata
+
+Combinations of equivalence classes
+
+```
+EC1 × EC5 × EC7
+EC2 × EC5 × EC7
+EC1 × EC6 × EC7
+EC3 × EC5
+EC1 × EC5 × EC8
+EC2 × EC5 × EC9
+EC4 × EC5
+```
+| TC-ID | identifier | password | EC covered | Expected | Fixture |
+| :---- | :--------- | :------- | :--------- | :------- | :------ |
+| TC1-01 | `username valido` | `corretta` | EC1, EC5, EC7 | `User` | USER_ACTIVE |
+| TC1-02 | `email valido` | `corretta` | EC2, EC5, EC7 | `User` | USER_ACTIVE |
+| TC1-03 | `username valido` | `errata` | EC1, EC6 | `AuthenticationError` | USER_ACTIVE |
+| TC1-04 | `non esiste` | `password` | EC3 | `AuthenticationError` | Nessun utente |
+| TC1-05 | `utente inattivo` | `corretta` | EC1, EC5, EC8 | `AuthenticationError` | USER_INACTIVE |
+| TC1-06 | `email non verificata` | `corretta` | EC2, EC5, EC9 | `AuthenticationError` | USER_UNVERIFIED |
+| TC1-07 | `` | `password` | EC4 | `AuthenticationError` | Sistema vuoto |
+
+
 
 ## 2 `participium.core.utils.parse_date`
 
@@ -210,7 +263,7 @@ Prototype: `create_report(reporter: User, category_id: int | str | None, title: 
 
 ### Requirement
 
-Il sistema deve consentire la creazione di una nuova segnalazione, eventualmente contrassegnata come anonima (FR-09)da parte di un cittadino autenticato (FR-06).  
+Il sistema deve consentire la creazione di una nuova segnalazione, eventualmente contrassegnata come anonima (FR-09) da parte di un cittadino autenticato (FR-06).  
 La segnalazione deve essere associata a una categoria valida e attiva, contenere titolo, descrizione, coordinate valide, e almeno una foto valida, fino a un massimo di 3 (FR-07).  
 Il sistema deve creare il report con stato iniziale `PENDING_APPROVAL`.  
 In presenza di dati mancanti o non validi il sistema deve sollevare `ValidationError`.<br>
