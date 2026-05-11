@@ -16,7 +16,7 @@ def controller(mock_auth_service):
     return AuthController(auth_service=mock_auth_service)
 
 
-# TEST: Auth Methods
+# Test: Auth Methods
 class TestAuthController:
 
     def test_register(self, controller, mock_auth_service):
