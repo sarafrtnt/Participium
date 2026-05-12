@@ -1,160 +1,192 @@
 from __future__ import annotations
 
-from participium.services.user_service import UserService
+import io
 import pytest
-from participium.models.user import User
-from participium.core.exceptions import ValidationError
-from werkzeug.datastructures import FileStorage 
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 from unittest.mock import MagicMock
+from werkzeug.datastructures import FileStorage
+
+from participium.core.exceptions import ValidationError
+from participium.core.security import hash_password
+from participium.models.base import Base
+from participium.models.user import User
+from participium.repositories.user_repository import UserRepository
+from participium.repositories.category_repository import CategoryRepository
+from participium.repositories.token_repository import TokenRepository
+from participium.repositories.notification_repository import NotificationRepository
 from participium.services.user_service import UserService
 
-# --- FIXTURE DEGLI UTENTI ---
-# Uso le fixture per restituire sempre una nuova istanza dell'utente ad ogni test.
-# Questo è fondamentale perché update_profile modificherà l'oggetto: 
-# se usassi una costante globale, il test TC-01 sporcherebbe l'utente per il TC-02
 
-@pytest.fixture
-def user1():
-    return User(
-        id=104,
-        username="user.originale",
-        first_name="Old",
-        last_name="Name",
-        email="user1@example.com",
-        password_hash="HASHED_123",
-        is_active=True,
-        is_email_verified=True
-    )
 
-@pytest.fixture
-def user2():
-    return User(
-        id=105,
-        username="user2.preso",
-        first_name="Luca",
-        last_name="Verdi",
-        email="user2@example.com",
-        password_hash="HASHED_456",
-        is_active=True,
-        is_email_verified=True
+def make_file(filename: str = "avatar.png",
+              content_type: str = "image/png") -> FileStorage:
+    return FileStorage(
+        stream=io.BytesIO(b"fake-image-bytes"),
+        filename=filename,
+        content_type=content_type,
     )
 
 
 
 @pytest.fixture
-def mock_user_repository(user1, user2):
-    repo = MagicMock()
-    
-    def fake_get_by_username(username: str):
-        if not username: 
-            return None
-        if username.lower() == user2.username.lower(): 
-            return user2
-        if username.lower() == user1.username.lower(): 
-            return user1
-        return None
+def session():
+    engine = create_engine("sqlite:///:memory:", future=True)
+    Base.metadata.create_all(engine)
+    SessionLocal = sessionmaker(
+        bind=engine, autoflush=False, expire_on_commit=False
+    )
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+        engine.dispose()
 
-    repo.get_by_username.side_effect = fake_get_by_username
-    repo.get_by_identifier.side_effect = fake_get_by_username
-    
-    return repo
 
 @pytest.fixture
-def user_service(mock_user_repository):
+def seeded_users(session):
+    pwd_hash = hash_password("password123")
+    users = {
+        "user1": User(
+            username="user.originale",
+            first_name="Old",
+            last_name="Name",
+            email="user1@example.com",
+            password_hash=pwd_hash,
+            is_active=True,
+            is_email_verified=True,
+            email_notifications_enabled=True,
+        ),
+        "user2": User(
+            username="user2.preso",
+            first_name="Luca",
+            last_name="Verdi",
+            email="user2@example.com",
+            password_hash=pwd_hash,
+            is_active=True,
+            is_email_verified=True,
+            email_notifications_enabled=True,
+        ),
+    }
+    session.add_all(users.values())
+    session.commit()
+    return users
+
+
+@pytest.fixture
+def mock_storage():
+    storage = MagicMock()
+    storage.save.return_value = "path/to/avatar.png"  
+    return storage
+
+
+@pytest.fixture
+def user_service(session, seeded_users, mock_storage):
     return UserService(
-        session=MagicMock(),
-        user_repository=mock_user_repository,
-        category_repository=MagicMock(),
-        token_repository=MagicMock(),
-        notification_repository=MagicMock(),
-        storage_service=MagicMock() 
+        session=session,
+        user_repository=UserRepository(session),
+        category_repository=CategoryRepository(session),
+        token_repository=TokenRepository(session),
+        notification_repository=NotificationRepository(session),
+        storage_service=mock_storage,
     )
 
 
-# TC-01
-def test_update_profile_full_success(user_service, user1):
-    user_service.storage_service.save.return_value = "path/to/av.png"
-    test_pic = FileStorage(filename="av.png", content_type="image/png")
 
-    updated_user = user_service.update_profile(
+def test_update_profile_full_success(user_service, seeded_users, mock_storage):
+    mock_storage.save.return_value = "path/to/av.png"
+    user1 = seeded_users["user1"]
+
+    updated = user_service.update_profile(
         user=user1,
-        username="nuovo.nome", 
+        username="nuovo.nome",
         first_name="Mario",
         last_name="Rossi",
         email_notifications_enabled=True,
-        profile_picture=test_pic
+        profile_picture=make_file("av.png"),
     )
-    
-    assert isinstance(updated_user, User)
-    assert updated_user.id == user1.id
-    assert updated_user.username == "nuovo.nome"
-    assert updated_user.first_name == "Mario"
-    assert updated_user.last_name == "Rossi"
-    assert updated_user.email_notifications_enabled is True
-    assert updated_user.profile_picture_path == "path/to/av.png"
+
+    assert isinstance(updated, User)
+    assert updated.id == user1.id
+    assert updated.username == "nuovo.nome"
+    assert updated.first_name == "Mario"
+    assert updated.last_name == "Rossi"
+    assert updated.email_notifications_enabled is True
+    assert updated.profile_picture_path == "path/to/av.png"
 
 
-# TC-02
-def test_update_profile_partial(user_service, user1):
-    updated_user = user_service.update_profile(user=user1, first_name="SoloNome")
 
-    assert isinstance(updated_user, User)
-    assert updated_user.id == user1.id
-    assert updated_user.username == "user.originale" 
-    assert updated_user.last_name == "Name"          
-    assert updated_user.email == user1.email         
-    assert updated_user.first_name == "SoloNome"     
+def test_update_profile_partial(user_service, seeded_users):
+    user1 = seeded_users["user1"]
+
+    updated = user_service.update_profile(user=user1, first_name="SoloNome")
+
+    assert isinstance(updated, User)
+    assert updated.id == user1.id
+    assert updated.first_name == "SoloNome"
+    assert updated.username == "user.originale"  
+    assert updated.last_name == "Name"           
+    assert updated.email == "user1@example.com"  
 
 
-# TC-03
-def test_update_profile_conflict(user_service, user1):
+
+def test_update_profile_username_conflict_raises(user_service, seeded_users):
+    user1 = seeded_users["user1"]
+
     with pytest.raises(ValidationError):
         user_service.update_profile(user=user1, username="user2.preso")
 
 
-# TC-04
-def test_update_profile_no_changes(user_service, user1):
-    updated_user = user_service.update_profile(user=user1)
 
-    assert isinstance(updated_user, User) 
-    assert updated_user.id == user1.id
-    assert updated_user.username == "user.originale"
-    assert updated_user.first_name == "Old"
-    assert updated_user.last_name == "Name"
+def test_update_profile_no_changes(user_service, seeded_users):
+    user1 = seeded_users["user1"]
 
+    updated = user_service.update_profile(user=user1)
 
-# TC-05
-def test_update_profile_same_username(user_service, user1):
-    updated_user = user_service.update_profile(user=user1, username="user.originale")
-    
-    assert isinstance(updated_user, User)
-    assert updated_user.username == "user.originale" 
-    assert updated_user.id == user1.id
+    assert isinstance(updated, User)
+    assert updated.id == user1.id
+    assert updated.username == "user.originale"
+    assert updated.first_name == "Old"
+    assert updated.last_name == "Name"
 
 
-# TC-06
-def test_update_profile_invalid_empty_username(user_service, user1):
+
+def test_update_profile_same_username_no_conflict(user_service, seeded_users):
+    user1 = seeded_users["user1"]
+
+    updated = user_service.update_profile(user=user1, username="user.originale")
+
+    assert isinstance(updated, User)
+    assert updated.username == "user.originale"
+    assert updated.id == user1.id
+
+
+
+def test_update_profile_empty_username_raises(user_service, seeded_users):
     with pytest.raises(ValidationError):
-        user_service.update_profile(user=user1, username="")
+        user_service.update_profile(user=seeded_users["user1"], username="")
 
 
-# TC-08
-def test_update_profile_invalid_blank_username(user_service, user1):
+
+def test_update_profile_blank_username_raises(user_service, seeded_users):
     with pytest.raises(ValidationError):
-        user_service.update_profile(user=user1, username="   ")
+        user_service.update_profile(user=seeded_users["user1"], username="   ")
 
 
-# TC-07
 
-def test_update_profile_notifs_and_pic(user_service, user1):
-    user_service.storage_service.save.return_value = "path/to/new.jpg"
-    test_pic = FileStorage(filename="new.jpg")
+def test_update_profile_notifications_and_picture(
+    user_service, seeded_users, mock_storage
+):
+    mock_storage.save.return_value = "path/to/new.jpg"
+    user1 = seeded_users["user1"]
 
-    updated_user = user_service.update_profile(
+    updated = user_service.update_profile(
         user=user1,
         email_notifications_enabled=False,
-        profile_picture=test_pic
+        profile_picture=make_file("new.jpg", "image/jpeg"),
     )
 
-    assert updated_user.email_notifications_enabled is False
-    assert updated_user.profile_picture_path == "path/to/new.jpg"
+    assert updated.email_notifications_enabled is False
+    assert updated.profile_picture_path == "path/to/new.jpg"
+    assert updated.username == "user.originale"  
