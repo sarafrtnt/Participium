@@ -2,29 +2,127 @@
 
 ### Control Flow Graph
 
-- ![](../data/img/xxx.xxx)
+![img](../../data/img/control_flow_graph_create_report_colored.svg)
 
 ### Atomic Conditions
+* C1: `category_id is not None`
+* C2: `resolved_category_id`
+* C3a: `not category`
+* C3b: `not category.is_active` — combined via `or`
+* C4a: `not title`
+* C4b: `not description` — combined via `or`
+* C5a: `latitude is None`
+* C5b: `longitude is None` — combined via `or`
+* C6: `for photo in photos`
+* C7a: `photo`
+* C7b: `photo.filename` — combined via `and`
+* C8: `not valid_photos`
+* C9: `len(valid_photos) > 3`
 
 ### Structural Lower Bound
+Ci sono 5 if indipendenti e 2 try-except che potrebbero far terminare il programma. Considerando anche il caso di successo il structural lower bound è 8.
 
 ### Node Coverage
 
+| Test | Input | Final return |
+| :--- | :---  | :----- |
+| N1   | `category_id = 'abc'` | `ValidationError("A valid active category is required.")`|
+| N2   | `category_id = 999` (id inesistente) | `ValidationError("A valid active category is required.")`| 
+| N3   | `title = ""` | `ValidationError("Title and description are required.")`|
+| N4   | `latitude = None` | `ValidationError("Latitude and longitude are required.")`|
+| N5   | `latitude = 'abc'` | `ValidationError("Latitude and longitude must be valid numbers.")`|
+| N6   | `photos = []` | `ValidationError("At least one photo is required.")`|
+| N7   | `photos = [ph1, ph2, ph3, ph4]` | `ValidationError("A report can contain at most 3 photos.")`|
+| N8   | - | `self.get_report(report.id)`|
+---
+Note: è stato specificato il parametro di input che causa il comportamento ipotizzando che tutti gli altri parametri passati siano validi.
+
 ### Edge Coverage
+| Test | Input | Visited |
+| :--- | :---  | :----- |
+| E1   | `category_id = 'abc'` | C1 T e CATCH primo try-catch|
+| E2 | `'category_id = "1"`|  C1 T e SUCCESS primo try-catch C2 T, C3a F, C3b F| 
+| E3 | `category_id = None` | C1 F, C2 F, C3 T| 
+| E4   | `title = ""` | C4 T|
+| E5   | `latitude = None` | C4 F, C5 T|
+| E6   | `latitude = 'abc'` | C5 F, CATCH di try-catch del float(latitude)|
+| E7   | `photos = []` | SUCCESS di try-catch del float(latitude), C6 F, C8 T|
+| E8  | `photos = [ph1, ph2, ph3, ph4]` | C6 T, C7 T, C8 F, C9 T|
+|   E9   | `photos = [ph1, invalid_photo]`| C7 F| 
+| E10   | - | `self.get_report(report.id)`| C9 F|
+
 
 ### Condition Coverage
+| Test | Input | Covered conditions |
+| :--- | :---  | :----- |
+| CC1   | `category_id = 'abc'` | C1 T e CATCH primo try-catch|
+| CC2 | `'category_id = "1"`|  C1 T e SUCCESS primo try-catch C2 T, C3a F, C3b F| 
+| CC3 | `category_id = None` | C1 F, C2 F, C3a T| 
+| CC4 | `category_id = 1` e `category.is_active = false` | C3b T| 
+| CC5   | `title = ""` | C4a T|
+| CC6   | `description = ""` | C4b T|
+| CC7   | `latitude = None` | C4a F, C4b F, C5a T|
+| CC8   | `longitude = None` | C4a F, C4b F, C5b T|
+| CC9   | `latitude = 'abc'` | C5a F, C5b F, CATCH di try-catch del float(latitude)|
+| CC10   | `photos = []` | SUCCESS di try-catch del float(latitude), C6 F, C8 T|
+| CC11  | `photos = [ph1, ph2, ph3, ph4]` | C6 T, C7a T, C7b T, C8 F, C9 T|
+|   CC12   | `photos = [ph1, None, photo.filename = None]`| C7a F, C7b F| 
+| CC13   | tutti parametri validi passati | C9 F|
 
 ### Loop Coverage
+| Test| Input (photos) |Obiettivo Loop Coverage|Risultato Atteso |
+| :--- | :---  | :----- | :--- |
+|LC1 | `photos = []` | Iterazioni: 0, salta entrambi i cicli | ValidationError (At least one photo required)| 
+|LC2 | `photos = [ph1]` | Iterazioni: 1 entra nei cicli una sola volta|Successo (Report con 1 foto)|
+|LC3|`photos = [ph1, ph2]` | iterazioni: 2 | Successo (Report con 2 foto)|
+|LC4|`photos = [ph1, ph2, ph3]`|Limite massimo, iterazioni: 3, testa il limite massimo di foto | Successo (Report con 3 foto)|
+|LC5 |`photos = [p1, p2, p3, p4]`| Oltre il limite |ValidationError (Max 3 photos)|
 
 ### Path Coverage
+Ogni volta che è presente un if o un except che lancia una ValidationError si interrompe un path, dunque il numero di path è limitato. Senza considerare che il for può avere n iterazioni e quindi creare infiniti path, e trattandolo come un bivio dove o si entra nel for o si esce si hanno:
+* Path 1: errore nella conversione int(category_id)
+* Path 2: categoria non trovata (Category è None)
+* Path 3: categoria trovata ma non attiva
+* Path 4: titolo mancante (not title)
+* Path 5: titolo presente, ma descrizione mancante (not description)
+* Path 6: latitudine mancante (latitude is None)
+* Path 7: latitudine presente, ma longitudine mancante (longitude is None)
+* Path 8: errore nella conversione float() delle coordinate
+* Path 9: nessuna foto valida dopo il filtraggio (not valid_photos)
+* Path 10: troppe foto valide (len > 3)
+* Path 11: Tutti i controlli passano
 
 ### Minimal Suite Test
+
+Questa suite soddisfa i criteri di Node, Edge, Condition, Loop (0, 1, 3, >3 iterazioni) e Path Coverage.
+
+| ID | Scenario di Test | Input | Obiettivo di Copertura | Risultato Atteso |
+| :--- | :--- | :--- | :--- | :--- |
+| T01 | Conversione ID fallita | `category_id = "non_num"` | Node (Exception 1), Edge (Try-Except) | `ValidationError` |
+| T02 | Categoria assente | `category_id = None` | Edge (Ternario), C3a | `ValidationError` |
+| T03 | Categoria disattivata | `is_active = False` | C3b | `ValidationError` |
+| T04 | Titolo mancante | `title = ""` | C4a | `ValidationError` |
+| T05 | Descrizione mancante | `description = ""` | C4b | `ValidationError` |
+| T06 | Latitudine mancante | `latitude = None` | C5a | `ValidationError` |
+| T07 | Longitudine mancante | `longitude = None` | C5b| `ValidationError` |
+| T08 | Coordinate invalide | `latitude = "abc"` | Node (Exception 2), Edge (Try-Except) | `ValidationError` |
+| T09 | Lista foto vuota | `photos = []` | Loop (0 iterazioni), C8 | `ValidationError` |
+| T10 | Filtraggio foto | `photos = [ph1, None, ph_no_name]` | C7a, C7b, Loop (Filtro) | Successo (1 foto) |
+| T11 | Limite massimo foto | `photos = [p1, p2, p3, p4]` | Loop (>3), C9 | `ValidationError` |
+| T12 | Path di successo con numero minimo di foto | Dati corretti, 1 foto | Loop (1 iterazione), Path (Successo) | `Report Object` |
+| T13 | Path di successo con numero massimod di foto | Dati corretti, 3 foto | Loop (3 iterazioni) | `Report Object` |
+
+### Giustificazione della Suite
+
+*   Analisi delle Condizioni: i test T04-T05 e T06-T07 sono separati per garantire che entrambi i lati degli operatori `OR` siano stati valutati singolarmente
+*   Copertura dei Cicli: copre i casi critici del Loop Coverage: skip (T09), iterazione singola (T12), limite massimo (T13) e violazione del limite (T11)
+*   Integrità del filtro delle foto non valide: il test T10 si assicura che il flusso scarti i dati sporchi senza interrompere l'intero processo
 
 ## 2 `MessagingService._resolve_recipient`
 
 ### Control Flow Graph
 
-- ![CFG _resolve_recipient](../data/img/ControlFlowGraph_resolve_recipient.svg)
+![CFG_resolve_recipient](../../data/img/ControlFlowGraph_resolve_recipient.drawio.svg)
 
 ### Atomic Conditions
 
@@ -185,46 +283,150 @@ Dall'analisi incrociata di tutti i criteri, emerge che la Condition Coverage sia
 
 ### Control Flow Graph
 
-- ![](../data/img/xxx.xxx)
+![CFG_notify_status_change](../../data/img/CFG_notify_status_change.svg)
 
 ### Atomic Conditions
+- C1: `for recipient in recipients` (loop guard)
+- C2a: `recipient is None`
+- C2b: `recipient.id in seen` - combinati con "or"
 
 ### Structural Lower Bound
+Nella funzione non sono presenti eccezioni e return. Lo Structural Lower Bound è quindi definito da 4 test.
 
 ### Node Coverage
 
+| Test | Input | Percorso | Final return |
+|:--| :-----| :------| :------|
+| N1 | [ ] | 1 -> 2 -> 3 | `None` |
+| N2 | [User1] | 1 -> 2 -> 4 -> 5 -> 2 -> 3 | `None` |
+| N3 | [None] | 1 -> 2 -> 4 -> 6 -> 2 -> 3 | `None` |
+
+#### Note
+- Ho deciso di mantenere separati i test N2 e N3 e non considerare un unico test `[User1, None]` per garantire atomicità e indipendenza dei rami (in questo caso l'ordine conta e quindi l'output potrebbe essere diverso per `[None, User1]`).
+- Ho utilizzato dei numeri per definire il percorso dei signoli test. Per il corrispettivo nodo, guardare il Control Flow Graph.
+
 ### Edge Coverage
+Archi rilevanti:
+- 1 -> 2
+- 2 -> 3 (C1: F) 
+- 2 -> 4 (C1: T)
+- 4 -> 5 (C2a && C2b: F)
+
+- Con short-circuit:
+    - 4 -> 6 (C2a: T || (C2a: F && C2b: T)) 
+- Senza short-circuit:
+    - 4 -> 6 ((C2a: T && C2b: F) || (C2a: F && C2b: T)) 
+
+L'Edge Coverage è verificta dalla stessa suite di test della Node Coverage.
 
 ### Condition Coverage
+Riporto per facilità l'unica condizione da valutare nella funzione:
+
+| Condizione | Requisiti True | Requisiti False |
+|:-----------|:---------------|:----------------|
+| C2a | recipient is None | recipient is not None |
+| C2b | recipient.id in seen | recipient.id not in seen |
+
+#### Con short-circuit
+| Test | Input | C1 | C2a | C2b |
+|:--| :-----| :------| :-----| :---|
+| T1 | [ ] | `False` | Non Valutata | Non Valutata |
+| T2 | [None] | `True` -> `False` | `True` | Non Valutata |
+| T3 | [User1] | `True` -> `False` | `False` | `False` |
+| T4 | [User1, User1] | `True` -> `True` -> `False` | `False` -> `False` | `False` -> `True` | 
+
+#### Senza short-circuit
+| Test | Input | C1 | C2a | C2b |
+|:--| :-----| :------| :-----| :---|
+| T1 | [ ] | `False` | Non Valutata | Non Valutata |
+| T2 | [None] | `True` -> `False` | `True` | `False` |
+| T3 | [User1] | `True` -> `False` | `False` | `False` |
+| T4 | [User1, User1] | `True` -> `True` -> `False` | `False` -> `False` | `False` -> `True` |
+
+In entrambi i casi, il numero minimo di test è 4.
+
+#### Note
+La freccia presente in alcune righe indica il risultato riferito alla iterazione successiva.
 
 ### Loop Coverage
 
+| Test | Input | Iterazioni | Note |
+|:-----|:------|:-----------|:-----|
+| L1 | [ ] | 0 | Uscita immaediata |
+| L2 | [User1] "or" [None] | 1 | A seconda dell'input viene eseguito il body della funzione |
+| L3 | [User1, None, User1, User2, ..., UserN] | > 1 |
+
 ### Path Coverage
+Tutti i percorsi sono coperti dalle condizioni enunciate nella sezione "Condition Coverage".
+
+```python
+notify_status_change([ ], report, body) # 0 iterazioni
+notify_status_change([User1], report, body) # 1 iterazione
+notify_status_change([None], report, body) # 1 iterazione
+notify_status_change([User1, User1], report, body) # 2 iterazioni
+```
 
 ### Minimal Suite Test
-
+```python
+notify_status_change([ ], report, body)
+notify_status_change([User1], report, body) 
+notify_status_change([None], report, body)
+notify_status_change([User1, User1], report, body)
+```
 
 ## 4 `NotificationService.count_unread_message_notifications_by_report`
 
 ### Control Flow Graph
 
-- ![](../data/img/xxx.xxx)
+![imm](../../data/img/CFG_notification_count.drawio.svg)
 
 ### Atomic Conditions
+C1: notification.report_id is None
 
 ### Structural Lower Bound
+Una lista con almeno due elementi permette di attraversare tutti i nodi e gli edge. Inoltre abbiamo solo un return, quindi il minimo è 1.
 
 ### Node Coverage
+Nei Nodi è presente un if, quindi servirebbero 2 test per copire l'output true e false, tuttavia una singola lista che contiene un elemento con Id uguale a None e Id diverso da None testa entrambi i branch.
+| Test | Input | Reached nodes |
+| :---- | :------- | :------------ |
+| N1 | {None, 10} | Start, For, C1, C1, update, return|
 
 ### Edge Coverage
+In totale sono 7 edge di cui dopo il For, 2 possibili edge: Return e C1. Da C1 ci sono 2 possibili edge:  C1->True, C1->False. Come in precedenza basta tuttavia un test per coprirli tutti.
+
+| Test | Input | Edges covered |
+| :---- | :------- | :------------ |
+| E1 | {None, 10} |S->For->C1->T->For->C1->Update->False->return|
 
 ### Condition Coverage
+C'è sola condizione C1, basata sul report_id. Come in precedenza, un test che comprende una lista che abbia 2 notifiche, una con id a None e una con un id valido, è sufficiente per testare entrambi i risultati
+| Condition | T requires | F requires |
+| :---- | :------- | :------------ |
+| C1 | report_id=None| report_id!=None |
 
 ### Loop Coverage
+è presente un loop, per testarlo copriamo i casi di ciclo non iniziato, 1 iterazione, 2+ iterazioni
+
+| Test | Input | Iterations | Notes |
+| :---- | :------- | :------- | :----------- |
+|L0 | [] | 0 | Uscita Immediata
+|L1 | [01] | 1 | Corpo eseguito una volta
+|L2| [None, 01, 02] | 2 | tre iterazioni
 
 ### Path Coverage
+Potenzialmente infiniti, equivalenti alla lunghezza della lista di notification. copriamo i casi di ciclo non iniziato, 1 iterazione, 2+ iterazioni
+
 
 ### Minimal Suite Test
+
+|Criterion |Min tests
+| :---- | :----- |
+|Node |1
+|Edge |1
+|Condition | 2
+|Path |∞ (Approssimati a 3 dai test per loop coverage)
+|Loop |3 (0, 1, 2+)
 
 
 ## 5 `UserService.update_user`

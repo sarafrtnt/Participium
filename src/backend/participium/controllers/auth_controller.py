@@ -22,3 +22,4 @@ class AuthController:
 
     def login(self, identifier: str, password: str) -> User:
         return self.auth_service.authenticate(identifier, password)
+        
