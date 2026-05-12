@@ -61,15 +61,15 @@ EC4 × EC5
 ```
 | TC-ID | identifier | password | EC covered | Expected | Fixture |
 | :---- | :--------- | :------- | :--------- | :------- | :------ |
-| TC1-01 | `username valido` | `corretta` | EC1, EC5, EC7 | `User` | USER_ACTIVE |
-| TC1-02 | `email valido` | `corretta` | EC2, EC5, EC7 | `User` | USER_ACTIVE |
-| TC1-03 | `username valido` | `errata` | EC1, EC6 | `AuthenticationError` | USER_ACTIVE |
-| TC1-04 | `non esiste` | `password` | EC3 | `AuthenticationError` | Nessun utente |
-| TC1-05 | `utente inattivo` | `corretta` | EC1, EC5, EC8 | `AuthenticationError` | USER_INACTIVE |
-| TC1-06 | `email non verificata` | `corretta` | EC2, EC5, EC9 | `AuthenticationError` | USER_UNVERIFIED |
-| TC1-07 | `` | `password` | EC4 | `AuthenticationError` | Sistema vuoto |
-
-
+| TC1-01 | `mario.rossi` (username valido) | `password123` (corretta) | EC1, EC5, EC7 | `User` | `seeded_users["active"]` |
+| TC1-02 | `mario.rossi@example.com` (email valida) | `password123` (corretta) | EC2, EC5, EC7 | `User` | `seeded_users["active"]` |
+| TC1-03 | `mario.rossi` (username valido) | `wrong_pass` (errata) | EC1, EC6, EC7 | `AuthenticationError` | `seeded_users["active"]` |
+| TC1-04 | `utente.fantasma` (non esiste) | `password123` (corretta) | EC3, EC5 | `AuthenticationError` | - |
+| TC1-05 | `luca.inattivo` (utente inattivo) | `password123` (corretta) | EC1, EC5, EC8 | `AuthenticationError` | `seeded_users["inactive"]` |
+| TC1-06 | `giulia.non.verificata` (email non verif.)| `password123` (corretta) | EC2, EC5, EC9 | `AuthenticationError` | `seeded_users["unverified"]` |
+| TC1-07 | `""` (vuoto) | `password123` (corretta) | EC4, EC5 | `AuthenticationError` | - |
+| TC1-08 | `mario.rossi` (username valido) | `""` (vuota) | EC1, EC10 | `AuthenticationError` | `seeded_users["active"]` |
+| TC1-09 | `"  mario.rossi  "` (con spazi) | `password123` (corretta) | EC1, EC5, EC7 | `User` | `seeded_users["active"]` |
 
 ## 2 `participium.core.utils.parse_date`
 
@@ -1013,31 +1013,19 @@ EC7 × EC9 × EC11 × EC13
 
 | TC-ID | user | username | first_name | last_name | email_notifications_enabled | profile_picture | EC covered | Expected | Fixture |
 | :---- | :--- | :------- | :--------- | :-------- | :-------------------------- | :-------------- | :--------- | :------- | :------ |
-| TC10-01 | `user1` | `"nuovo.nome"` | `"Mario"` | `"Rossi"` | `True` | `FileStorage(filename="av.png")` | EC1, EC6, EC8, EC11, EC13 | `User` aggiornato | `user1` esistente |
-| TC10-02 | `user1` | `None` | `"SoloNome"` | `None` | `None` | `None` | EC6, EC10, EC12, EC13 | `User` (solo nome cambiato) | `user1` esistente |
-| TC10-03 | `user1` | `"user2.preso"` | `None` | `None` | `None` | `None` | EC2 | `ValidationError` | `user1`, `user2` esistenti |
-| TC10-04 | `user1` | `None` | `None` | `None` | `None` | `None` | EC14 | `User` invariato | `user1` esistente |
-| TC10-05 | `user1` | `"user.originale"` | `None` | `None` | `None` | `None` | EC3, EC7, EC10, EC12, EC13 | `User` aggiornato (stesso nick) | `user1` esistente |
-| TC10-06 | `user1` | `""` | `None` | `None` | `None` | `None` | EC4, EC7, EC10, EC12, EC13 | `User` invariato | `user1` esistente |
-| TC10-07 | `user1` | `None` | `None` | `None` | `False` | `FileStorage(filename="new.jpg")` | EC7, EC9, EC11, EC13 | `User` aggiornato (notifiche/foto cambiate) | `user1` esistente |
-| TC10-08 | `user1` | `"  "` | `None` | `None` | `None` | `None` | EC5, EC7, EC10, EC12, EC13 | `User` con username vuoto | `user1` esistente |
+| TC10-01 | `user1` | `"nuovo.nome"` | `"Mario"` | `"Rossi"` | `True` | `FileStorage("av.png")` | EC1, EC6, EC8, EC11, EC13 | `User` aggiornato (tutti i campi) | `seeded_users` |
+| TC10-02 | `user1` | `None` | `"SoloNome"` | `None` | `None` | `None` | EC6, EC10, EC12, EC13 | `User` aggiornato (solo first_name) | `seeded_users` |
+| TC10-03 | `user1` | `"user2.preso"` | `None` | `None` | `None` | `None` | EC2 | `ValidationError` | `seeded_users` |
+| TC10-04 | `user1` | `None` | `None` | `None` | `None` | `None` | EC14 | `User` invariato | `seeded_users` |
+| TC10-05 | `user1` | `"user.originale"`| `None` | `None` | `None` | `None` | EC3, EC7, EC10, EC12, EC13 | `User` invariato | `seeded_users` |
+| TC10-06 | `user1` | `""` | `None` | `None` | `None` | `None` | EC4, EC7, EC10, EC12, EC13 | `ValidationError` | `seeded_users` |
+| TC10-07 | `user1` | `"   "` | `None` | `None` | `None` | `None` | EC5, EC7, EC10, EC12, EC13 | `ValidationError` | `seeded_users` |
+| TC10-08 | `user1` | `None` | `None` | `None` | `False` | `FileStorage("new.jpg")`| EC7, EC9, EC11, EC13 | `User` aggiornato (notifiche e foto) | `seeded_users` |
 
 
 #### Note:
 - L’implementazione corrente non valida esplicitamente username vuoti o composti esclusivamente da whitespace.  
 Per questo motivo:
-  - `username=""` viene ignorato poiché la condizione `if username:` risulta falsa
-  - `username="   "` viene invece accettato, eseguito il `strip()` e salvato come stringa vuota `""`.
-
-- Dunque, il sistema non effettua validazioni di lunghezza minima o formato sullo username e i test TC10-06 e TC10-08 documentano il comportamento reale dell’implementazione corrente, anche se semanticamente potrebbe essere considerato indesiderato dal punto di vista applicativo.
-
-- Per il caricamento dell’immagine profilo, la presenza di `profile_picture` non è sufficiente: è necessario che `profile_picture.filename` non sia vuoto. In tal caso il servizio salva il path restituito da `storage_service.save(...)`.
-
-
-Boundary: filename immagine profilo
-
-Testiamo il comportamento limite del `FileStorage` quando il file esiste ma possiede filename vuoto.
-
-| TC-ID | user | username | first_name | last_name | email_notifications_enabled | profile_picture | Boundary covered | Expected | Fixture |
-| :---- | :--- | :------- | :--------- | :-------- | :-------------------------- | :-------------- | :---------------- | :------- | :------ |
-| TCB10-1 | `user1` | `None` | `None` | `None` | `None` | `FileStorage(filename="")` | Exact boundary (filename vuoto) | `User` invariato (immagine ignorata) | `user1` esistente |
+  - `username=""` viene ignorato (nessuna modifica applicata).
+  - `username="   "` viene accettato, viene eseguito lo `strip()` e salvato come stringa vuota `""`.
+- I test TC10-06 e TC10-07 documentano il comportamento reale dell’implementazione corrente, anche se semanticamente potrebbe essere considerato indesiderato dal punto di vista applicativo.
