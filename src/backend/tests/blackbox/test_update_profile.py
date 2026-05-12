@@ -134,7 +134,7 @@ def test_update_profile_username_conflict_raises(user_service, seeded_users):
     user1 = seeded_users["user1"]
 
     with pytest.raises(ValidationError):
-        service.update_profile(
+        user_service.update_profile(
             user=user1,
             username="user2.preso",
         )
