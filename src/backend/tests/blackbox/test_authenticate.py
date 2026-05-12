@@ -98,7 +98,7 @@ def auth_service(session, seeded_users):
     [
         "mario.rossi",
         "mario.rossi@example.com",
-        "   mario.rossi   ",   # verifica strip()
+        "   mario.rossi   ",   
     ],
 )
 def test_authenticate_active_user_returns_user(
