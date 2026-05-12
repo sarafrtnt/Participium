@@ -59,17 +59,17 @@ EC1 × EC5 × EC8
 EC2 × EC5 × EC9
 EC4 × EC5
 ```
-| TC-ID | identifier | password | EC covered | Expected | Fixture |
-| :---- | :--------- | :------- | :--------- | :------- | :------ |
-| TC1-01 | `mario.rossi` (username valido) | `password123` (corretta) | EC1, EC5, EC7 | `User` | `seeded_users["active"]` |
-| TC1-02 | `mario.rossi@example.com` (email valida) | `password123` (corretta) | EC2, EC5, EC7 | `User` | `seeded_users["active"]` |
-| TC1-03 | `mario.rossi` (username valido) | `wrong_pass` (errata) | EC1, EC6, EC7 | `AuthenticationError` | `seeded_users["active"]` |
-| TC1-04 | `utente.fantasma` (non esiste) | `password123` (corretta) | EC3, EC5 | `AuthenticationError` | - |
-| TC1-05 | `luca.inattivo` (utente inattivo) | `password123` (corretta) | EC1, EC5, EC8 | `AuthenticationError` | `seeded_users["inactive"]` |
-| TC1-06 | `giulia.non.verificata` (email non verif.)| `password123` (corretta) | EC2, EC5, EC9 | `AuthenticationError` | `seeded_users["unverified"]` |
-| TC1-07 | `""` (vuoto) | `password123` (corretta) | EC4, EC5 | `AuthenticationError` | - |
-| TC1-08 | `mario.rossi` (username valido) | `""` (vuota) | EC1, EC10 | `AuthenticationError` | `seeded_users["active"]` |
-| TC1-09 | `"  mario.rossi  "` (con spazi) | `password123` (corretta) | EC1, EC5, EC7 | `User` | `seeded_users["active"]` |
+| TC-ID | identifier | password | EC covered | Expected | Fixture (Stato iniziale) |
+| :---- | :--------- | :------- | :--------- | :------- | :----------------------- |
+| TC1-01 | `mario.rossi` (username valido) | `password123` (corretta) | EC1, EC5, EC7 | `User` | Utente `active` (mario.rossi) inizializzato nel DB |
+| TC1-02 | `mario.rossi@example.com` (email valida) | `password123` (corretta) | EC2, EC5, EC7 | `User` | Utente `active` inizializzato nel DB |
+| TC1-03 | `mario.rossi` (username valido) | `wrong_pass` (errata) | EC1, EC6, EC7 | `AuthenticationError` | Utente `active` inizializzato nel DB |
+| TC1-04 | `utente.fantasma` (non esiste) | `password123` (corretta) | EC3, EC5 | `AuthenticationError` | Nessun utente corrispondente nel DB |
+| TC1-05 | `luca.inattivo` (utente inattivo) | `password123` (corretta) | EC1, EC5, EC8 | `AuthenticationError` | Utente `inactive` (luca.inattivo) inizializzato nel DB |
+| TC1-06 | `giulia.non.verificata` (email non verif.)| `password123` (corretta) | EC2, EC5, EC9 | `AuthenticationError` | Utente `unverified` (giulia.neri) inizializzato nel DB |
+| TC1-07 | `""` (vuoto) | `password123` (corretta) | EC4, EC5 | `AuthenticationError` | Database popolato, ma nessun match possibile |
+| TC1-08 | `mario.rossi` (username valido) | `""` (vuota) | EC1, EC10 | `AuthenticationError` | Utente `active` inizializzato nel DB |
+| TC1-09 | `"  mario.rossi  "` (con spazi) | `password123` (corretta) | EC1, EC5, EC7 | `User` | Utente `active` inizializzato nel DB |
 
 ## 2 `participium.core.utils.parse_date`
 
@@ -1011,17 +1011,16 @@ EC5 × EC7 × EC10 × EC12 × EC13
 EC7 × EC9 × EC11 × EC13
 ```
 
-| TC-ID | user | username | first_name | last_name | email_notifications_enabled | profile_picture | EC covered | Expected | Fixture |
-| :---- | :--- | :------- | :--------- | :-------- | :-------------------------- | :-------------- | :--------- | :------- | :------ |
-| TC10-01 | `user1` | `"nuovo.nome"` | `"Mario"` | `"Rossi"` | `True` | `FileStorage("av.png")` | EC1, EC6, EC8, EC11, EC13 | `User` aggiornato (tutti i campi) | `seeded_users` |
-| TC10-02 | `user1` | `None` | `"SoloNome"` | `None` | `None` | `None` | EC6, EC10, EC12, EC13 | `User` aggiornato (solo first_name) | `seeded_users` |
-| TC10-03 | `user1` | `"user2.preso"` | `None` | `None` | `None` | `None` | EC2 | `ValidationError` | `seeded_users` |
-| TC10-04 | `user1` | `None` | `None` | `None` | `None` | `None` | EC14 | `User` invariato | `seeded_users` |
-| TC10-05 | `user1` | `"user.originale"`| `None` | `None` | `None` | `None` | EC3, EC7, EC10, EC12, EC13 | `User` invariato | `seeded_users` |
-| TC10-06 | `user1` | `""` | `None` | `None` | `None` | `None` | EC4, EC7, EC10, EC12, EC13 | `ValidationError` | `seeded_users` |
-| TC10-07 | `user1` | `"   "` | `None` | `None` | `None` | `None` | EC5, EC7, EC10, EC12, EC13 | `ValidationError` | `seeded_users` |
-| TC10-08 | `user1` | `None` | `None` | `None` | `False` | `FileStorage("new.jpg")`| EC7, EC9, EC11, EC13 | `User` aggiornato (notifiche e foto) | `seeded_users` |
-
+| TC-ID | user | username | first_name | last_name | email_notifications_enabled | profile_picture | EC covered | Expected | Fixture (Stato iniziale) |
+| :---- | :--- | :------- | :--------- | :-------- | :-------------------------- | :-------------- | :--------- | :------- | :----------------------- |
+| TC10-01 | `user1` | `"nuovo.nome"` | `"Mario"` | `"Rossi"` | `True` | `FileStorage("av.png")` | EC1, EC6, EC8, EC11, EC13 | `User` aggiornato (tutti i campi) | Utente `user1` registrato; Storage dei file simulato |
+| TC10-02 | `user1` | `None` | `"SoloNome"` | `None` | `None` | `None` | EC6, EC10, EC12, EC13 | `User` aggiornato (solo first_name) | Utente `user1` registrato |
+| TC10-03 | `user1` | `"user2.preso"` | `None` | `None` | `None` | `None` | EC2 | `ValidationError` | Utenti `user1` e `user2` registrati (lo username target è occupato da user2) |
+| TC10-04 | `user1` | `None` | `None` | `None` | `None` | `None` | EC14 | `User` invariato | Utente `user1` registrato |
+| TC10-05 | `user1` | `"user.originale"`| `None` | `None` | `None` | `None` | EC3, EC7, EC10, EC12, EC13 | `User` invariato | Utente `user1` registrato |
+| TC10-06 | `user1` | `""` | `None` | `None` | `None` | `None` | EC4, EC7, EC10, EC12, EC13 | `ValidationError` | Utente `user1` registrato |
+| TC10-07 | `user1` | `"   "` | `None` | `None` | `None` | `None` | EC5, EC7, EC10, EC12, EC13 | `ValidationError` | Utente `user1` registrato |
+| TC10-08 | `user1` | `None` | `None` | `None` | `False` | `FileStorage("new.jpg")`| EC7, EC9, EC11, EC13 | `User` aggiornato (notifiche e foto) | Utente `user1` registrato; Storage dei file simulato |
 
 #### Note:
 - L’implementazione corrente non valida esplicitamente username vuoti o composti esclusivamente da whitespace.  
