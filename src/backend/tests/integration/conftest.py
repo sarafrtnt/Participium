@@ -1,7 +1,9 @@
 import pytest
 from participium.database import close_connection, create_all, get_session, open_connection
 
-@pytest.fixture(scope="session", autouse=True)
+#scope="session",
+
+@pytest.fixture(autouse=True)
 def setup_test_database(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:///:memory:")
 
