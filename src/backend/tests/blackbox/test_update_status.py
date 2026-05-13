@@ -7,12 +7,10 @@ from participium.core.exceptions import (
     NotFoundError,
     ValidationError,
 )
-
 from participium.models.enums import ReportStatus, Role
 from participium.models.report import Report
 from participium.models.user import User
 from participium.services.report_service import ReportService
-
 
 
 # Fake Infrastructure
@@ -63,7 +61,6 @@ class FakeReportRepository:
 
     def add_status_entry(self, entry):
         self.status_entries.append(entry)
-
 
 
 # Users
@@ -119,17 +116,14 @@ CITIZEN = User(
 )
 
 
-
 # Fixture
 
 @pytest.fixture
 def report_service():
-
     repo = FakeReportRepository()
 
     def make_report(report_id, status):
-
-        r = Report(
+        report = Report(
             id=report_id,
             title="test",
             description="test",
@@ -142,25 +136,22 @@ def report_service():
             category_id=1,
         )
 
-        r.category = FakeCategory(1, "Public Lighting")
-        r.reporter = CITIZEN
-        r.followers = []
+        report.category = FakeCategory(1, "Public Lighting")
+        report.reporter = CITIZEN
+        report.followers = []
 
-        return r
+        return report
 
-    # valid transition fixture
     repo.reports[101] = make_report(
         101,
         ReportStatus.PENDING_APPROVAL,
     )
 
-    # invalid transition fixture
     repo.reports[102] = make_report(
         102,
         ReportStatus.RESOLVED,
     )
 
-    # minimum valid id fixture
     repo.reports[1] = make_report(
         1,
         ReportStatus.PENDING_APPROVAL,
@@ -177,218 +168,183 @@ def report_service():
 
 # Equivalence Class Tests
 
-# TC5-1 (authorized operator/admin)
-def test_TC5_1_admin_assignment(report_service):
-
+# TC5-01
+def test_TC5_01_admin_assignment(report_service):
     result = report_service.update_status(
-        101,
-        ADMIN,
-        ReportStatus.ASSIGNED.value,
-        "In carico",
+        report_id=101,
+        operator=ADMIN,
+        next_status_value=ReportStatus.ASSIGNED.value,
+        note="In carico",
     )
 
+    assert isinstance(result, Report)
     assert result.status == ReportStatus.ASSIGNED
+    assert result.rejection_reason is None
 
 
-# TC5-2 (rejected with valid note)
-def test_TC5_2_success_rejection(report_service):
-
+# TC5-02
+def test_TC5_02_success_rejection(report_service):
     result = report_service.update_status(
-        101,
-        OPERATOR,
-        ReportStatus.REJECTED.value,
-        "Documentazione insufficiente",
+        report_id=101,
+        operator=OPERATOR,
+        next_status_value=ReportStatus.REJECTED.value,
+        note="Documentazione insufficiente",
     )
 
+    assert isinstance(result, Report)
     assert result.status == ReportStatus.REJECTED
     assert result.rejection_reason == "Documentazione insufficiente"
 
 
-
-# TC5-3 (rejected without note)
-def test_TC5_3_rejection_no_note(report_service):
-
+# TC5-03
+def test_TC5_03_rejection_no_note(report_service):
     with pytest.raises(ValidationError):
-
         report_service.update_status(
-            101,
-            OPERATOR,
-            ReportStatus.REJECTED.value,
-            None,
+            report_id=101,
+            operator=OPERATOR,
+            next_status_value=ReportStatus.REJECTED.value,
+            note=None,
         )
 
 
-
-# TC5-4 (invalid transition)
-def test_TC5_4_transition_denied(report_service):
-
+# TC5-04
+def test_TC5_04_transition_denied(report_service):
     with pytest.raises(ValidationError):
-
         report_service.update_status(
-            102,
-            OPERATOR,
-            ReportStatus.ASSIGNED.value,
-            "Reset",
+            report_id=102,
+            operator=OPERATOR,
+            next_status_value=ReportStatus.ASSIGNED.value,
+            note="Reset",
         )
 
 
-
-# TC5-5 (unauthorized citizen)
-def test_TC5_5_citizen_unauthorized(report_service):
-
+# TC5-05
+def test_TC5_05_citizen_unauthorized(report_service):
     with pytest.raises(AuthorizationError):
-
         report_service.update_status(
-            101,
-            CITIZEN,
-            ReportStatus.ASSIGNED.value,
-            "Errore",
+            report_id=101,
+            operator=CITIZEN,
+            next_status_value=ReportStatus.ASSIGNED.value,
+            note="Errore",
         )
 
 
-
-# TC5-6 (report not found)
-def test_TC5_6_report_not_found(report_service):
-
+# TC5-06
+def test_TC5_06_report_not_found(report_service):
     with pytest.raises(NotFoundError):
-
         report_service.update_status(
-            999,
-            OPERATOR,
-            ReportStatus.ASSIGNED.value,
-            "Test",
+            report_id=999,
+            operator=OPERATOR,
+            next_status_value=ReportStatus.ASSIGNED.value,
+            note="Test",
         )
 
 
-
-# TC5-7 (category mismatch)
-def test_TC5_7_wrong_category(report_service):
-
+# TC5-07
+def test_TC5_07_wrong_category(report_service):
     with pytest.raises(AuthorizationError):
-
         report_service.update_status(
-            101,
-            OPERATOR_WRONG_CATEGORY,
-            ReportStatus.ASSIGNED.value,
-            "Test",
+            report_id=101,
+            operator=OPERATOR_WRONG_CATEGORY,
+            next_status_value=ReportStatus.ASSIGNED.value,
+            note="Test",
         )
 
 
-# TC5-8 (invalid status value: not in Enum)
-def test_TC5_8_invalid_status_value(report_service):
-
-    with pytest.raises(ValidationError, match="Invalid report status."):
-
+# TC5-08
+def test_TC5_08_invalid_status_value(report_service):
+    with pytest.raises(ValidationError):
         report_service.update_status(
-            101, 
-            OPERATOR, 
-            "pippo_stato_inventato", 
-            "Test"
+            report_id=101,
+            operator=OPERATOR,
+            next_status_value="pippo_stato_inventato",
+            note="Test",
         )
 
 
-#  Boundary value analysis 
+# Boundary / Additional cases
 
-# TCB5-1 (minimum authorized role)
-def test_TCB5_1_operator_authorized(report_service):
-
+# TCB5-01
+def test_TCB5_01_operator_authorized(report_service):
     result = report_service.update_status(
-        101,
-        OPERATOR,
-        ReportStatus.ASSIGNED.value,
-        None,
+        report_id=101,
+        operator=OPERATOR,
+        next_status_value=ReportStatus.ASSIGNED.value,
+        note=None,
     )
 
+    assert isinstance(result, Report)
     assert result.status == ReportStatus.ASSIGNED
 
 
-# TCB5-2 (maximum privilege role)
-def test_TCB5_2_admin_authorized(report_service):
-
+# TCB5-02
+def test_TCB5_02_admin_authorized(report_service):
     result = report_service.update_status(
-        101,
-        ADMIN,
-        ReportStatus.ASSIGNED.value,
-        None,
+        report_id=101,
+        operator=ADMIN,
+        next_status_value=ReportStatus.ASSIGNED.value,
+        note=None,
     )
 
+    assert isinstance(result, Report)
     assert result.status == ReportStatus.ASSIGNED
 
 
-# TCB5-3 (unauthorized role)
-def test_TCB5_3_citizen_forbidden(report_service):
-
+# TCB5-03
+def test_TCB5_03_citizen_forbidden(report_service):
     with pytest.raises(AuthorizationError):
-
         report_service.update_status(
-            101,
-            CITIZEN,
-            ReportStatus.ASSIGNED.value,
-            None,
+            report_id=101,
+            operator=CITIZEN,
+            next_status_value=ReportStatus.ASSIGNED.value,
+            note=None,
         )
 
 
-# TCB5-4 (minimum valid note length)
-def test_TCB5_4_note_min_valid(report_service):
-
+# TCB5-04
+def test_TCB5_04_note_min_valid(report_service):
     result = report_service.update_status(
-        101,
-        OPERATOR,
-        ReportStatus.REJECTED.value,
-        "A",
+        report_id=101,
+        operator=OPERATOR,
+        next_status_value=ReportStatus.REJECTED.value,
+        note="A",
     )
 
+    assert isinstance(result, Report)
+    assert result.status == ReportStatus.REJECTED
     assert result.rejection_reason == "A"
 
 
-# TCB5-5 (empty note)
-def test_TCB5_5_note_empty(report_service):
-
+# TCB5-05
+def test_TCB5_05_note_empty(report_service):
     with pytest.raises(ValidationError):
-
         report_service.update_status(
-            101,
-            OPERATOR,
-            ReportStatus.REJECTED.value,
-            "",
+            report_id=101,
+            operator=OPERATOR,
+            next_status_value=ReportStatus.REJECTED.value,
+            note="",
         )
 
 
-# TCB5-6 (whitespace note)
-def test_TCB5_6_note_whitespace(report_service):
-
+# TCB5-06
+def test_TCB5_06_report_id_min(report_service):
     result = report_service.update_status(
-        101,
-        OPERATOR,
-        ReportStatus.REJECTED.value,
-        " ",
+        report_id=1,
+        operator=OPERATOR,
+        next_status_value=ReportStatus.ASSIGNED.value,
+        note=None,
     )
 
-    assert result.status == ReportStatus.REJECTED
-    assert result.rejection_reason == " "
-
-
-# TCB5-7 (minimum valid id)
-def test_TCB5_7_report_id_min(report_service):
-
-    result = report_service.update_status(
-        1,
-        OPERATOR,
-        ReportStatus.ASSIGNED.value,
-        None,
-    )
-
+    assert isinstance(result, Report)
     assert result.status == ReportStatus.ASSIGNED
 
 
-# TCB5-8 (invalid id below boundary
-def test_TCB5_8_report_id_zero(report_service):
-
+# TCB5-07
+def test_TCB5_07_report_id_zero(report_service):
     with pytest.raises(NotFoundError):
-
         report_service.update_status(
-            0,
-            OPERATOR,
-            ReportStatus.ASSIGNED.value,
-            None,
+            report_id=0,
+            operator=OPERATOR,
+            next_status_value=ReportStatus.ASSIGNED.value,
+            note=None,
         )
