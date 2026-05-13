@@ -4,32 +4,33 @@ Suggested test file: `test_authenticate.py`
 
 Prototype: `authenticate(identifier: str, password: str) -> User`
 
-
 ### Requirement
 
-Il sistema deve autenticare un utente tramite username o email e password (FR-01).
+Il sistema deve autenticare un utente tramite username o email e password (FR-01).  
 L’utente deve essere attivo e aver verificato la propria email per poter accedere al sistema.
 
-In caso di credenziali non valide o condizioni non soddisfatte, il sistema deve sollevare AuthenticationError.<br>
+In caso di credenziali non valide o condizioni non soddisfatte, il sistema deve sollevare `AuthenticationError`.
 
-Requirement Ref: FR-01<br>
-Use Case Ref: UC-01<br>
+Requirement Ref: FR-01  
+Use Case Ref: UC-01
+
 
 Criterion:
 - autenticazione credenziali
 
 Predicate:
-- username/email + password corretti → autenticazione riuscita
-- password errata → AuthenticationError
-- utente inesistente → AuthenticationError
+- username o email validi + password corretta → autenticazione riuscita
+- credenziali non valide, inclusa password errata o vuota → `AuthenticationError`
+- utente inesistente → `AuthenticationError`
 
 Criterion:
 - stato account
 
 Predicate:
 - utente attivo e verificato → login consentito
-- utente inattivo → AuthenticationError
-- email non verificata → AuthenticationError
+- utente inattivo → `AuthenticationError`
+- email non verificata → `AuthenticationError`
+
 
 Equivalence Classes (EC)
 
@@ -42,34 +43,45 @@ Per identificazione utente:
 Per password:
 - EC5: password corretta
 - EC6: password errata
+- EC7: password vuota
 
 Per stato utente:
-- EC7: utente attivo e verificato
-- EC8: utente inattivo
-- EC9: email non verificata
+- EC8: utente attivo e verificato
+- EC9: utente inattivo
+- EC10: email non verificata
+
 
 Combinations of equivalence classes
 
 ```
-EC1 × EC5 × EC7
-EC2 × EC5 × EC7
-EC1 × EC6 × EC7
-EC3 × EC5
 EC1 × EC5 × EC8
-EC2 × EC5 × EC9
+EC2 × EC5 × EC8
+EC1 × EC6 × EC8
+EC3 × EC5
+EC1 × EC5 × EC9
+EC2 × EC5 × EC10
 EC4 × EC5
+EC1 × EC7 × EC8
 ```
-| TC-ID | identifier | password | EC covered | Expected | Fixture (Stato iniziale) |
-| :---- | :--------- | :------- | :--------- | :------- | :----------------------- |
-| TC1-01 | `mario.rossi` (username valido) | `password123` (corretta) | EC1, EC5, EC7 | `User` | Utente `active` (mario.rossi) inizializzato nel DB |
-| TC1-02 | `mario.rossi@example.com` (email valida) | `password123` (corretta) | EC2, EC5, EC7 | `User` | Utente `active` inizializzato nel DB |
-| TC1-03 | `mario.rossi` (username valido) | `wrong_pass` (errata) | EC1, EC6, EC7 | `AuthenticationError` | Utente `active` inizializzato nel DB |
-| TC1-04 | `utente.fantasma` (non esiste) | `password123` (corretta) | EC3, EC5 | `AuthenticationError` | Nessun utente corrispondente nel DB |
-| TC1-05 | `luca.inattivo` (utente inattivo) | `password123` (corretta) | EC1, EC5, EC8 | `AuthenticationError` | Utente `inactive` (luca.inattivo) inizializzato nel DB |
-| TC1-06 | `giulia.non.verificata` (email non verif.)| `password123` (corretta) | EC2, EC5, EC9 | `AuthenticationError` | Utente `unverified` (giulia.neri) inizializzato nel DB |
-| TC1-07 | `""` (vuoto) | `password123` (corretta) | EC4, EC5 | `AuthenticationError` | Database popolato, ma nessun match possibile |
-| TC1-08 | `mario.rossi` (username valido) | `""` (vuota) | EC1, EC10 | `AuthenticationError` | Utente `active` inizializzato nel DB |
-| TC1-09 | `"  mario.rossi  "` (con spazi) | `password123` (corretta) | EC1, EC5, EC7 | `User` | Utente `active` inizializzato nel DB |
+
+| TC-ID | identifier | password | EC covered | Expected | Fixture |
+| :---- | :--------- | :------- | :--------- | :------- | :-----------|
+| TC1-01 | `mario.rossi` | `password123` | EC1, EC5, EC8 | `User` | Utente attivo e verificato presente nel DB |
+| TC1-02 | `mario.rossi@example.com` | `password123` | EC2, EC5, EC8 | `User` | Utente attivo e verificato presente nel DB |
+| TC1-03 | `mario.rossi` | `wrong_pass` | EC1, EC6, EC8 | `AuthenticationError` | Utente attivo e verificato presente nel DB |
+| TC1-04 | `utente.fantasma` | `password123` | EC3, EC5 | `AuthenticationError` | Nessun utente corrispondente presente nel DB |
+| TC1-05 | `luca.inattivo` | `password123` | EC1, EC5, EC9 | `AuthenticationError` | Utente inattivo presente nel DB |
+| TC1-06 | `giulia.non.verificata@example.com` | `password123` | EC2, EC5, EC10 | `AuthenticationError` | Utente con email non verificata presente nel DB |
+| TC1-07 | `""` | `password123` | EC4, EC5 | `AuthenticationError` | Database popolato, ma nessun match possibile |
+| TC1-08 | `mario.rossi` | `""` | EC1, EC7, EC8 | `AuthenticationError` | Utente attivo e verificato presente nel DB |
+
+#### Note:
+- L’autenticazione può avvenire tramite username oppure email.
+- Solo utenti attivi e con email verificata possono autenticarsi.
+- Credenziali non valide producono `AuthenticationError`.
+- La funzione non distingue il motivo specifico del fallimento dell’autenticazione.
+
+
 
 ## 2 `participium.core.utils.parse_date`
 
@@ -81,7 +93,7 @@ Prototype: `parse_date(value: str | None) -> datetime | None`
 
 Il sistema deve permettere la conversione di una stringa in formato ISO-8601 in un oggetto `datetime`.  
 Se il valore fornito è vuoto oppure `None`, il sistema deve restituire `None`.  
-Se il formato della data non è valido oppure rappresenta una data inesistente, il sistema deve sollevare `ValueError`.<br>
+Se il formato della data non è valido oppure rappresenta una data inesistente, il sistema deve sollevare `ValueError`.
 
 
 Criterion:
@@ -89,14 +101,14 @@ Criterion:
 
 Predicate:
 - value presente → parsing eseguito
-- value == "" → ritorno `None`
-- value == None → ritorno `None`
+- value == `""` → ritorno `None`
+- value == `None` → ritorno `None`
 
 Criterion:
 - validità formato ISO-8601
 
 Predicate:
-- stringa ISO valida → `datetime`
+- stringa ISO-8601 valida → `datetime`
 - formato non valido → `ValueError`
 
 Criterion:
@@ -108,12 +120,13 @@ Predicate:
 - giorno inesistente → `ValueError`
 - data non valida per anno non bisestile → `ValueError`
 
+
 Equivalence Classes (EC)
 
 Per presenza input:
 - EC1: value valido e non vuoto
 - EC2: value stringa vuota
-- EC3: value == None
+- EC3: value == `None`
 
 Per formato:
 - EC4: formato ISO-8601 valido
@@ -124,6 +137,7 @@ Per validità data:
 - EC7: mese inesistente
 - EC8: giorno inesistente
 - EC9: data non valida in anno non bisestile
+
 
 Combinations of equivalence classes
 
@@ -138,7 +152,7 @@ EC1 × EC9
 ```
 
 | TC-ID | value | EC covered | Expected | Fixture |
-| :---- | :---- | :---------- | :------- | :------ |
+| :---- | :---- | :--------- | :------- | :------ |
 | TC2-01 | `"2026-04-19T11:42:00"` | EC1, EC4, EC6 | `datetime(2026, 4, 19, 11, 42, 0)` | - |
 | TC2-02 | `""` | EC2 | `None` | - |
 | TC2-03 | `None` | EC3 | `None` | - |
@@ -148,9 +162,11 @@ EC1 × EC9
 | TC2-07 | `"2026-04-31"` | EC1, EC8 | `ValueError` | - |
 | TC2-08 | `"2026.04.19"` | EC1, EC5 | `ValueError` | - |
 
+
 #### Note:
 - Valori `None` o stringhe vuote producono `None`.
-- Date non valide o stringhe non conformi al formato ISO-8601 causano `ValueError`.
+- Stringhe non conformi al formato ISO-8601 producono `ValueError`.
+- Date inesistenti producono `ValueError`.
 - Il sistema non corregge automaticamente date o formati invalidi.
 
 
@@ -168,10 +184,11 @@ Allowed transitions:
 `Rejected -> Rejected`;
 `Resolved -> Resolved`.
 
+
 ### Requirement
 
 Il sistema deve verificare che la transizione di stato di una segnalazione rispetti il workflow definito dall’applicazione.  
-Le transizioni consentite devono restituire `True`, incluse le self-transition (stesso stato iniziale e finale).  
+Le transizioni consentite devono restituire `True`, incluse le self-transition (stessi stato iniziale e finale).  
 Le transizioni non consentite devono sollevare `ValidationError`.
 
 Requirement Ref: FR-13  
@@ -184,7 +201,6 @@ Criterion:
 Predicate:
 - transizione presente nel workflow → `True`
 - self-transition → `True`
-
 
 Criterion:
 - transizione non consentita
@@ -254,7 +270,9 @@ EC3
 #### Note:
 - Il sistema consente esclusivamente le transizioni definite dal workflow applicativo.
 - Le self-transition sono considerate valide.
-- Transizioni non presenti nel workflow causano `ValidationError`.
+- Le transizioni non previste dal workflow producono `ValidationError`.
+
+
 
 ## 4 `participium.services.report_service.ReportService.create_report`
 
@@ -264,13 +282,13 @@ Prototype: `create_report(reporter: User, category_id: int | str | None, title: 
 
 ### Requirement
 
-Il sistema deve consentire la creazione di una nuova segnalazione, eventualmente contrassegnata come anonima (FR-09) da parte di un cittadino autenticato (FR-06).  
-La segnalazione deve essere associata a una categoria valida e attiva, contenere titolo, descrizione, coordinate valide, e almeno una foto valida, fino a un massimo di 3 (FR-07).  
+Il sistema deve consentire la creazione di una nuova segnalazione, eventualmente contrassegnata come anonima (FR-09), da parte di un cittadino autenticato (FR-06).  
+La segnalazione deve essere associata a una categoria valida e attiva, contenere titolo, descrizione, coordinate valide e almeno una foto valida, fino a un massimo di 3 (FR-07).  
 Il sistema deve creare il report con stato iniziale `PENDING_APPROVAL`.  
-In presenza di dati mancanti o non validi il sistema deve sollevare `ValidationError`.<br>
+In presenza di dati mancanti o non validi il sistema deve sollevare `ValidationError`.
 
-Requirement Ref: FR-06, FR-07, FR-09 <br> 
-Use Case Ref: UC-04<br>
+Requirement Ref: FR-06, FR-07, FR-09  
+Use Case Ref: UC-04
 
 Criterion:
 - validità categoria
@@ -278,8 +296,8 @@ Criterion:
 Predicate:
 - categoria esistente e attiva → report creato
 - categoria inesistente → `ValidationError`
-- categoria inattiva (`is_active=False`) → `ValidationError`
-- category_id nullo/non convertibile → `ValidationError`
+- categoria inattiva → `ValidationError`
+- category_id nullo o non valido → `ValidationError`
 
 Criterion:
 - validità contenuti testuali
@@ -293,7 +311,7 @@ Criterion:
 - validità coordinate
 
 Predicate:
-- latitude e longitude presenti e convertibili in `float` → report creato
+- latitude e longitude presenti e numeriche → report creato
 - latitude/longitude mancanti → `ValidationError`
 - latitude/longitude non numeriche → `ValidationError`
 
@@ -303,7 +321,7 @@ Criterion:
 Predicate:
 - almeno una foto valida → report creato
 - nessuna foto → `ValidationError`
-- foto senza filename valido → `ValidationError`
+- foto priva di nome file valido → `ValidationError`
 - più di 3 foto valide → `ValidationError`
 
 
@@ -312,7 +330,7 @@ Equivalence Classes (EC)
 Per categoria:
 - EC1: categoria valida ed attiva
 - EC2: categoria nulla
-- EC3: categoria non convertibile
+- EC3: categoria non valida
 - EC4: categoria inesistente
 - EC5: categoria inattiva
 
@@ -334,7 +352,7 @@ Per coordinate:
 Per foto:
 - EC17: set foto valido
 - EC18: nessuna foto
-- EC19: foto prive di filename valido
+- EC19: foto prive di nome file valido
 - EC20: più di 3 foto valide
 
 
@@ -360,26 +378,25 @@ EC1 × EC6 × EC10 × EC19
 EC1 × EC6 × EC10 × EC20
 ```
 
-
-| TC-ID | category_id | title | description | latitude | longitude | photos | Expected |
-| :---- | :---------- | :---- | :---------- | :------- | :-------- | :----- | :------- |
-| TC4-01 | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `Report` |
-| TC4-02 | `None` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
-| TC4-03 | `"abc"` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
-| TC4-04 | `999` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
-| TC4-05 | `2` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
-| TC4-06 | `1` | `None` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
-| TC4-07 | `1` | `"Title"` | `None` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
-| TC4-08 | `1` | `None` | `None` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
-| TC4-09 | `1` | `"Title"` | `"Description"` | `None` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
-| TC4-10 | `1` | `"Title"` | `"Description"` | `1.0` | `None` | `[VALID_PHOTO]` | `ValidationError` |
-| TC4-11 | `1` | `"Title"` | `"Description"` | `None` | `None` | `[VALID_PHOTO]` | `ValidationError` |
-| TC4-12 | `1` | `"Title"` | `"Description"` | `"abc"` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
-| TC4-13 | `1` | `"Title"` | `"Description"` | `1.0` | `"abc"` | `[VALID_PHOTO]` | `ValidationError` |
-| TC4-14 | `1` | `"Title"` | `"Description"` | `"abc"` | `"abc"` | `[VALID_PHOTO]` | `ValidationError` |
-| TC4-15 | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[]` | `ValidationError` |
-| TC4-16 | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `INVALID_SET_PHOTO_NO_FILENAME` | `ValidationError` |
-| TC4-17 | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `INVALID_SET_PHOTO_TOO_MANY` | `ValidationError` |
+| TC-ID | category_id | title | description | latitude | longitude | photos | EC covered | Expected |
+| :---- | :---------- | :---- | :---------- | :------- | :-------- | :----- | :--------- | :------- |
+| TC4-01 | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | EC1, EC6, EC10, EC17 | `Report` |
+| TC4-02 | `None` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | EC2, EC6, EC10, EC17 | `ValidationError` |
+| TC4-03 | `"abc"` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | EC3, EC6, EC10, EC17 | `ValidationError` |
+| TC4-04 | `999` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | EC4, EC6, EC10, EC17 | `ValidationError` |
+| TC4-05 | `2` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | EC5, EC6, EC10, EC17 | `ValidationError` |
+| TC4-06 | `1` | `None` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | EC1, EC7, EC10, EC17 | `ValidationError` |
+| TC4-07 | `1` | `"Title"` | `None` | `1.0` | `1.0` | `[VALID_PHOTO]` | EC1, EC8, EC10, EC17 | `ValidationError` |
+| TC4-08 | `1` | `None` | `None` | `1.0` | `1.0` | `[VALID_PHOTO]` | EC1, EC9, EC10, EC17 | `ValidationError` |
+| TC4-09 | `1` | `"Title"` | `"Description"` | `None` | `1.0` | `[VALID_PHOTO]` | EC1, EC6, EC11, EC17 | `ValidationError` |
+| TC4-10 | `1` | `"Title"` | `"Description"` | `1.0` | `None` | `[VALID_PHOTO]` | EC1, EC6, EC12, EC17 | `ValidationError` |
+| TC4-11 | `1` | `"Title"` | `"Description"` | `None` | `None` | `[VALID_PHOTO]` | EC1, EC6, EC13, EC17 | `ValidationError` |
+| TC4-12 | `1` | `"Title"` | `"Description"` | `"abc"` | `1.0` | `[VALID_PHOTO]` | EC1, EC6, EC14, EC17 | `ValidationError` |
+| TC4-13 | `1` | `"Title"` | `"Description"` | `1.0` | `"abc"` | `[VALID_PHOTO]` | EC1, EC6, EC15, EC17 | `ValidationError` |
+| TC4-14 | `1` | `"Title"` | `"Description"` | `"abc"` | `"abc"` | `[VALID_PHOTO]` | EC1, EC6, EC16, EC17 | `ValidationError` |
+| TC4-15 | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[]` | EC1, EC6, EC10, EC18 | `ValidationError` |
+| TC4-16 | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `INVALID_SET_PHOTO_NO_FILENAME` | EC1, EC6, EC10, EC19 | `ValidationError` |
+| TC4-17 | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `INVALID_SET_PHOTO_TOO_MANY` | EC1, EC6, EC10, EC20 | `ValidationError` |
 
 
 #### Fixture
@@ -387,18 +404,19 @@ EC1 × EC6 × EC10 × EC20
 Per i test è necessario predisporre:
 
 - `VALID_REPORTER`: utente valido autenticato
-- `VALID_CATEGORY`: categoria esistente con `is_active=True`
-- `INACTIVE_CATEGORY`: categoria esistente con `is_active=False`
-- `VALID_PHOTO`: `FileStorage` con filename valido
-- `INVALID_PHOTO`: `FileStorage` con filename nullo
+- `VALID_CATEGORY`: categoria esistente e attiva
+- `INACTIVE_CATEGORY`: categoria esistente ma inattiva
+- `VALID_PHOTO`: file immagine valido
+- `INVALID_PHOTO`: file immagine privo di nome file valido
 
 #### Note:
 - La categoria deve esistere ed essere attiva.
 - Titolo e descrizione sono obbligatori.
 - Latitude e longitude devono essere valori numerici validi.
-- Una foto è considerata valida solo se presente e con filename valorizzato.
+- Una foto è considerata valida solo se ha un nome file valido.
 - Il sistema consente al massimo 3 foto valide per report.
 - Il report viene creato con stato iniziale `PENDING_APPROVAL`.
+
 
 ## 5 `participium.services.report_service.ReportService.update_status`
 
@@ -469,7 +487,6 @@ Predicate:
 - `next_status_value == REJECTED` e nota assente o vuota → `ValidationError`
 
 
-
 Equivalence Classes (EC)
 
 Per ruolo operatore:
@@ -523,15 +540,16 @@ EC1 × EC3 × EC5 × EC8
 | TC5-08 | `101` | `OPERATOR` cat. `1` | `"pippo_stato_inventato"` | `"Test"` | EC1, EC3, EC5, EC8 | `ValidationError` | Report#101 cat. `1` in `PENDING_APPROVAL` |
 
 
-#### Boundary Value Analysis
+#### Additional authorization cases
 
-Boundary: autorizzazione per ruolo
-
-| TC-ID | report_id | operator | next_status_value | note | Boundary covered | Expected | Fixture |
-| :---- | :-------- | :------- | :---------------- | :--- | :--------------- | :------- | :------ |
+| TC-ID | report_id | operator | next_status_value | note | Case covered | Expected | Fixture |
+| :---- | :-------- | :------- | :---------------- | :--- | :----------- | :------- | :------ |
 | TCB5-01 | `101` | `OPERATOR` | `ReportStatus.ASSIGNED.value` | `None` | Ruolo autorizzato | `Report` | Report#101 in `PENDING_APPROVAL` |
 | TCB5-02 | `101` | `ADMIN` | `ReportStatus.ASSIGNED.value` | `None` | Ruolo con privilegi globali | `Report` | Report#101 in `PENDING_APPROVAL` |
 | TCB5-03 | `101` | `CITIZEN` | `ReportStatus.ASSIGNED.value` | `None` | Ruolo non autorizzato | `AuthorizationError` | Report#101 in `PENDING_APPROVAL` |
+
+
+#### Boundary Value Analysis
 
 Boundary: nota obbligatoria per `REJECTED`
 
@@ -546,6 +564,7 @@ Boundary: esistenza del report
 | :---- | :-------- | :------- | :---------------- | :--- | :--------------- | :------- | :------ |
 | TCB5-06 | `1` | `OPERATOR` | `ReportStatus.ASSIGNED.value` | `None` | ID minimo valido presente | `Report` | Report#1 esistente |
 | TCB5-07 | `0` | `OPERATOR` | `ReportStatus.ASSIGNED.value` | `None` | ID non presente sotto il minimo valido | `NotFoundError` | ID non presente |
+
 
 #### Note:
 - Il report deve essere presente nel sistema per poter essere aggiornato.
@@ -562,6 +581,7 @@ Suggested test file: `test_public_reports.py`
 
 Prototype: `list_public_reports(category_id: int | None = None, status: ReportStatus | None = None, date_from: datetime | None = None, date_to: datetime | None = None, sort: str = "desc") -> list[Report]`
 
+
 ### Requirement
 
 Il sistema deve restituire l’elenco delle segnalazioni pubblicamente visibili, consentendo l’applicazione opzionale di filtri per categoria, stato, intervallo temporale e ordinamento.
@@ -574,26 +594,22 @@ Criterion:
 - filtro categoria
 
 Predicate:
-- `category_id` fornito → il filtro categoria viene applicato
+- `category_id` fornito → vengono restituiti solo report della categoria richiesta
 - `category_id == None` → nessun filtro categoria applicato
-
-
 
 Criterion:
 - filtro stato
 
 Predicate:
-- `status` fornito → il filtro stato viene applicato
+- `status` fornito → vengono restituiti solo report con quello stato
 - `status == None` → nessun filtro stato applicato
-
 
 Criterion:
 - filtro temporale
 
 Predicate:
-- `date_from` / `date_to` forniti → il filtro temporale viene applicato
+- `date_from` / `date_to` forniti → vengono restituiti solo report compatibili con l’intervallo temporale richiesto
 - `date_from` / `date_to == None` → nessun filtro temporale applicato
-
 
 Criterion:
 - ordinamento
@@ -603,14 +619,12 @@ Predicate:
 - `sort == "desc"` → ordinamento decrescente richiesto
 - `sort` omesso → viene usato il valore di default `"desc"`
 
-
 Criterion:
 - presenza risultati
 
 Predicate:
 - esistono report compatibili con i filtri → ritorna `list[Report]` popolata
 - nessun report compatibile → ritorna lista vuota `[]`
-
 
 
 Equivalence Classes (EC)
@@ -645,16 +659,14 @@ EC4 × EC6 × EC7 × EC10
 EC4 × EC5 × EC8 × EC11
 ```
 
-
 | TC-ID | category_id | status | date_from | date_to | sort | EC covered | Expected | Fixture |
 | :---- | :---------- | :----- | :-------- | :------ | :--- | :--------- | :------- | :------ |
-| TC6-01 | `None` | `None` | `None` | `None` | omitted | EC1, EC5, EC9, EC10 | `list[Report]` | repository returns public reports |
-| TC6-02 | `1` | `None` | `None` | `None` | `"desc"` | EC2, EC5, EC8, EC10 | `list[Report]` | repository returns reports |
-| TC6-03 | `None` | `ReportStatus.ASSIGNED` | `None` | `None` | `"desc"` | EC3, EC5, EC8, EC10 | `list[Report]` | repository returns reports |
-| TC6-04 | `1` | `ReportStatus.ASSIGNED` | `2026-01-01` | `2026-01-31` | `"asc"` | EC4, EC6, EC7, EC10 | `list[Report]` | repository returns reports |
-| TC6-05 | `999` | `ReportStatus.RESOLVED` | `None` | `None` | `"desc"` | EC4, EC5, EC8, EC11 | `[]` | repository returns empty list |
+| TC6-01 | `None` | `None` | `None` | `None` | omitted | EC1, EC5, EC9, EC10 | `list[Report]` | Report pubblici presenti |
+| TC6-02 | `1` | `None` | `None` | `None` | `"desc"` | EC2, EC5, EC8, EC10 | `list[Report]` | Report pubblici della categoria richiesta presenti |
+| TC6-03 | `None` | `ReportStatus.ASSIGNED` | `None` | `None` | `"desc"` | EC3, EC5, EC8, EC10 | `list[Report]` | Report pubblici con stato richiesto presenti |
+| TC6-04 | `1` | `ReportStatus.ASSIGNED` | `2026-01-01` | `2026-01-31` | `"asc"` | EC4, EC6, EC7, EC10 | `list[Report]` | Report pubblici compatibili con tutti i filtri presenti |
+| TC6-05 | `999` | `ReportStatus.RESOLVED` | `None` | `None` | `"desc"` | EC4, EC5, EC8, EC11 | `[]` | Nessun report compatibile con i filtri |
 
----
 
 #### Boundary Value Analysis
 
@@ -662,13 +674,12 @@ Boundary: intervallo temporale
 
 | TC-ID | category_id | status | date_from | date_to | sort | Boundary covered | Expected | Fixture |
 | :---- | :---------- | :----- | :-------- | :------ | :--- | :--------------- | :------- | :------ |
-| TCB6-01 | `None` | `None` | `2026-01-20` | `2026-01-20` | `"desc"` | `date_from == date_to` | `list[Report]` | repository returns matching report |
-
+| TCB6-01 | `None` | `None` | `2026-01-20` | `2026-01-20` | `"desc"` | `date_from == date_to` | `list[Report]` | Report pubblico con timestamp compatibile con il limite temporale |
 
 
 #### Note:
-- La funzione richiede sempre solo report pubblicamente visibili tramite `public_only=True`.
-- I filtri vengono inoltrati al repository.
+- La funzione restituisce solo segnalazioni pubblicamente visibili.
+- I filtri indicati vengono applicati alla ricerca.
 - La funzione non dichiara eccezioni di dominio.
 - Il valore predefinito di `sort` è `"desc"`.
 
@@ -690,12 +701,12 @@ Use Case Ref: UC-21
 
 
 Criterion:
-- accesso al thread (permessi del mittente)
+- accesso al thread
 
 Predicate:
-- `sender` è `CITIZEN` proprietario del report → valido
-- `sender` è `OPERATOR` con categoria corrispondente → valido
-- `sender` è `ADMIN` (accesso globale) → valido
+- `sender` è il cittadino proprietario del report → valido
+- `sender` è un operatore con categoria corrispondente → valido
+- `sender` è un amministratore → valido
 - cittadino estraneo → `AuthorizationError`
 - operatore di altra categoria → `AuthorizationError`
 
@@ -704,7 +715,7 @@ Criterion:
 - validazione body
 
 Predicate:
-- `body.strip()` non vuoto → valido
+- `body` non vuoto dopo trimming → valido
 - `body == ""` → `ValidationError`
 - `body` composto solo da whitespace → `ValidationError`
 
@@ -713,8 +724,7 @@ Criterion:
 - risoluzione destinatario
 
 Predicate:
-- admin/operator invia a `report.reporter` → valido se presente
-- cittadino invia a un admin/operator già presente nella conversazione → valido
+- destinatario risolvibile per la conversazione → valido
 - destinatario non risolvibile → `ValidationError`
 
 
@@ -723,7 +733,7 @@ Equivalence Classes (EC)
 Per accesso thread:
 - EC1: cittadino proprietario del report
 - EC2: operatore con categoria corrispondente
-- EC3: admin
+- EC3: amministratore
 - EC4: cittadino estraneo
 - EC5: operatore fuori competenza
 
@@ -735,7 +745,7 @@ Per validazione body:
 Per risoluzione destinatario:
 - EC9: destinatario risolvibile
 - EC10: destinatario non risolvibile per cittadino
-- EC11: destinatario non risolvibile per admin/operator perché manca `report.reporter`
+- EC11: destinatario non risolvibile per admin/operator
 
 
 Combinations of equivalence classes
@@ -751,7 +761,6 @@ EC1 × EC8 × EC9
 EC1 × EC6 × EC10
 EC3 × EC6 × EC11
 ```
-
 
 | TC-ID | report | sender | body | EC covered | Expected |
 | :---- | :----- | :----- | :--- | :--------- | :------- |
@@ -770,11 +779,11 @@ EC3 × EC6 × EC11
 - `CITIZEN_AUTHOR` è l'autore del `VALID_REPORT`.
 - `OPERATOR_GREEN` appartiene alla stessa categoria del report.
 - `OPERATOR_LIGHTS` appartiene a una categoria differente e non può accedere al thread.
-- Il corpo del messaggio viene validato dopo l’operazione di `strip()`.
-- Per messaggi inviati da `ADMIN` o `OPERATOR`, il destinatario è `report.reporter`.
-- Per messaggi inviati dal cittadino, il destinatario viene ricercato tra i messaggi precedenti o nella cronologia degli stati del report.
+- Il corpo del messaggio viene validato dopo il trimming.
+- Se il messaggio viene inviato da un cittadino, deve essere disponibile una controparte autorizzata nella conversazione.
+- Se il messaggio viene inviato da un admin/operator, deve essere disponibile il cittadino autore della segnalazione.
 - Se nessun destinatario può essere risolto, il sistema solleva `ValidationError`.
-- I controlli di autorizzazione vengono eseguiti prima della validazione del destinatario.
+- I controlli di autorizzazione vengono eseguiti prima della risoluzione del destinatario.
 
 
 ## 8 `participium.core.security.verify_password`
@@ -786,30 +795,30 @@ Prototype: `verify_password(password: str, password_hash: str) -> bool`
 ### Requirement
 
 Il sistema deve verificare la correttezza delle credenziali dell’utente confrontando una password in chiaro con il relativo hash salvato nel sistema.  
-La verifica deve utilizzare un algoritmo sicuro di password hashing e non deve mai esporre informazioni sul motivo del fallimento.<br>
+La verifica deve utilizzare un algoritmo sicuro di password hashing e non deve esporre informazioni sul motivo del fallimento.
 
-Requirement Ref: FR-02<br> 
-Use Case Ref: UC-02<br> 
+Requirement Ref: FR-02  
+Use Case Ref: UC-02
 
 Criterion:
 - correttezza password
 
 Predicate:
-- password corrisponde all’hash → True
-- password non corrisponde all’hash → False
+- password corrispondente all’hash → `True`
+- password non corrispondente all’hash → `False`
 
 Criterion:
 - validità hash
 
 Predicate:
 - password_hash valido → verifica eseguita normalmente
-- password_hash non valido → False (nessuna eccezione propagata)
+- password_hash non valido → `False`
 
 Criterion:
 - gestione input vuoti
 
 Predicate:
-- password "" → trattata come password non valida → False
+- password `""` → `False`
 
 Equivalence Classes (EC)
 
@@ -823,6 +832,7 @@ Per hash:
 - EC5: hash non valido
 
 Combinations of equivalence classes
+
 ```
 EC1 × EC4
 EC2 × EC4
@@ -832,15 +842,14 @@ EC1 × EC5
 
 | TC-ID | password | password_hash | EC covered | Expected | Fixture |
 | :---- | :------- | :------------ | :--------- | :------- | :------ |
-| TC8-1 | `"corretta"` | hash valido | EC1 × EC4 | `True` | hash generato da password reale |
-| TC8-2 | `"errata"` | hash valido | EC2 × EC4 | `False` | hash generato da password reale |
-| TC8-3 | `""` | hash valido | EC3 × EC4 | `False` | hash generato da password reale |
-| TC8-4 | `"corretta"` | `"INVALID"` | EC1 × EC5 | `False` | hash non valido |
-
+| TC8-01 | `"corretta"` | hash valido | EC1, EC4 | `True` | hash generato da password reale |
+| TC8-02 | `"errata"` | hash valido | EC2, EC4 | `False` | hash generato da password reale |
+| TC8-03 | `""` | hash valido | EC3, EC4 | `False` | hash generato da password reale |
+| TC8-04 | `"corretta"` | `"INVALID"` | EC1, EC5 | `False` | hash non valido |
 
 #### Note:
-- Un hash non valido produce `False`.
-- Una password vuota non corrisponde all’hash e produce `False`.
+- La funzione restituisce `True` solo quando la password corrisponde all’hash fornito.
+- Password errata, password vuota o hash non valido producono `False`.
 - La funzione non dichiara eccezioni di dominio.
 
 
@@ -854,31 +863,31 @@ Prototype: `create_notification(user: User | None, notification_type: Notificati
 
 Il sistema deve permettere la creazione di notifiche associate opzionalmente a una segnalazione (FR-14).  
 Se il destinatario (`user`) non è presente, la notifica non deve essere creata.  
-Quando le notifiche email sono abilitate per l’utente, il sistema deve tentare l’invio dell’email. Eventuali errori di consegna email non devono interrompere la creazione della notifica e non devono essere propagati al chiamante.<br>
+Quando le notifiche email sono abilitate per l’utente, il sistema deve tentare l’invio dell’email. Eventuali errori di consegna email non devono interrompere la creazione della notifica e non devono essere propagati al chiamante.
 
-Requirement Ref: FR-14<br>
-Use Case Ref: UC-16<br>
+Requirement Ref: FR-14  
+Use Case Ref: UC-16
 
 Criterion:
 - presenza destinatario (`user`)
 
 Predicate:
 - user presente → notifica creata
-- user == None → ritorno `None`
+- user == `None` → ritorno `None`
 
 Criterion:
 - associazione al report
 
 Predicate:
-- report presente → `notification.report_id` impostato
-- report == None → `notification.report_id == None`
+- report presente → notifica associata al report
+- report == `None` → notifica non associata ad alcun report
 
 Criterion:
 - invio notifiche email
 
 Predicate:
-- user.email_notifications_enabled == True → tentativo invio email
-- user.email_notifications_enabled == False → nessun invio email
+- notifiche email abilitate → tentativo invio email
+- notifiche email disabilitate → nessun invio email
 
 Criterion:
 - gestione errori email
@@ -893,6 +902,7 @@ Criterion:
 Predicate:
 - title/body presenti → valido
 - title/body stringhe vuote → valido (nessuna validazione applicata)
+
 
 Equivalence Classes (EC)
 
@@ -917,6 +927,7 @@ Per contenuto title/body:
 - EC10: title vuoto
 - EC11: body vuoto
 
+
 Combinations of equivalence classes
 
 ```
@@ -931,23 +942,24 @@ EC1 × EC4 × EC5 × EC8 × EC9
 
 | TC-ID | user | notification_type | title | body | report | EC covered | Expected | Fixture |
 | :---- | :--- | :---------------- | :---- | :--- | :----- | :--------- | :------- | :------ |
-| TC9-1 | `None` | `NotificationType.SYSTEM` | `"Creazione Account"` | `"Creazione account avvenuta"` | `None` | EC2 | `None` | - |
-| TC9-2 | `user1` | `NotificationType.STATUS_CHANGE` | `"Aggiornamento Stato"` | `"Stato segnalazione aggiornato"` | `report1` | EC1, EC3, EC5, EC7, EC9 | `Notification` | `user1`, `report1` esistenti |
-| TC9-3 | `user1` | `NotificationType.MESSAGE` | `"Nuovo Messaggio"` | `"Aggiornamento conversazione"` | `None` | EC1, EC4, EC5, EC7, EC9 | `Notification` | `user1` esistente |
-| TC9-4 | `user1` | `NotificationType.MESSAGE` | `""` | `"Aggiornamento conversazione"` | `None` | EC1, EC4, EC5, EC7, EC10 | `Notification` | `user1` esistente |
-| TC9-5 | `user1` | `NotificationType.MESSAGE` | `"Nuovo Messaggio"` | `""` | `None` | EC1, EC4, EC5, EC7, EC11 | `Notification` | `user1` esistente |
-| TC9-6 | `user2` | `NotificationType.MESSAGE` | `"Test"` | `"Body"` | `None` | EC1, EC4, EC6, EC7, EC9 | `Notification` | `user2` con email_notifications_enabled=False |
-| TC9-7 | `user1` | `NotificationType.MESSAGE` | `"Test"` | `"Body"` | `None` | EC1, EC4, EC5, EC8, EC9 | `Notification` | invio email non riuscito |
+| TC9-01 | `None` | `NotificationType.SYSTEM` | `"Creazione Account"` | `"Creazione account avvenuta"` | `None` | EC2 | `None` | - |
+| TC9-02 | `user1` | `NotificationType.STATUS_CHANGE` | `"Aggiornamento Stato"` | `"Stato segnalazione aggiornato"` | `report1` | EC1, EC3, EC5, EC7, EC9 | `Notification` | `user1`, `report1` esistenti |
+| TC9-03 | `user1` | `NotificationType.MESSAGE` | `"Nuovo Messaggio"` | `"Aggiornamento conversazione"` | `None` | EC1, EC4, EC5, EC7, EC9 | `Notification` | `user1` esistente |
+| TC9-04 | `user1` | `NotificationType.MESSAGE` | `""` | `"Aggiornamento conversazione"` | `None` | EC1, EC4, EC5, EC7, EC10 | `Notification` | `user1` esistente |
+| TC9-05 | `user1` | `NotificationType.MESSAGE` | `"Nuovo Messaggio"` | `""` | `None` | EC1, EC4, EC5, EC7, EC11 | `Notification` | `user1` esistente |
+| TC9-06 | `user2` | `NotificationType.MESSAGE` | `"Test"` | `"Body"` | `None` | EC1, EC4, EC6, EC7, EC9 | `Notification` | `user2` con notifiche email disabilitate |
+| TC9-07 | `user1` | `NotificationType.MESSAGE` | `"Test"` | `"Body"` | `None` | EC1, EC4, EC5, EC8, EC9 | `Notification` | invio email non riuscito |
 
 #### Note:
 - Se `user == None`, la notifica non viene creata e il metodo restituisce `None`.
-- Se il report è presente, la notifica viene associata al relativo `report_id`.
-- Se il report è assente, `notification.report_id` rimane `None`.
+- Se il report è presente, la notifica viene associata al report indicato.
+- Se il report è assente, la notifica viene creata senza associazione a una segnalazione.
 - I campi `title` e `body` non sono soggetti a validazione di non-vuotezza.
 - Se le notifiche email dell’utente sono abilitate, il sistema tenta l’invio dell’email.
 - Se le notifiche email dell’utente sono disabilitate, non viene effettuato alcun invio email.
 - Un eventuale errore nell’invio email non impedisce la creazione della notifica.
-- Ogni nuova notifica viene inizializzata come non letta (`is_read == False`).
+- Ogni nuova notifica viene inizializzata come non letta.
+
 
 
 ## 10 `participium.services.user_service.UserService.update_profile`
@@ -957,50 +969,53 @@ Suggested test file: `test_update_profile.py`
 Prototype: `update_profile(user: User, username: str | None = None, first_name: str | None = None, last_name: str | None = None, email_notifications_enabled: bool | None = None, profile_picture: FileStorage | None = None) -> User`
 
 ### Requirement
-Il sistema deve permettere a un cittadino registrato di gestire preferenze per la personalizzazione del proprio account (username, foto profilo) e di abilitare o disabilitare le notifiche via email (FR-03, FR-05). 
-Il sistema deve verificare che il nuovo username non sia già utilizzato da un altro account, e se viene caricata un’immagine profilo valida, il sistema deve salvarne il percorso nel profilo utente.<br>
 
-Requirement Ref: FR-03, FR-05<br> 
-Use Case Ref: UC-03<br>
+Il sistema deve permettere a un cittadino registrato di gestire preferenze per la personalizzazione del proprio account, come username e foto profilo, e di abilitare o disabilitare le notifiche via email (FR-03, FR-05).  
+Il sistema deve verificare che il nuovo username non sia già utilizzato da un altro account.  
+Se viene caricata un’immagine profilo valida, il sistema deve salvarne il percorso nel profilo utente.
+
+Requirement Ref: FR-03, FR-05  
+Use Case Ref: UC-03
 
 Criterion:
 - unicità dello username
 
 Predicate:
 - username non presente nel sistema → valido
-- username già associato ad altro utente → invalido (ValidationError)
+- username già associato ad altro utente → invalido (`ValidationError`)
 - username uguale a quello corrente dell’utente → valido
-- username == "" → nessuna modifica applicata
-- username composto solo da whitespace → valido dopo trim (risultato stringa vuota)
+- username == `""` → nessuna modifica applicata
+- username composto solo da whitespace → valido, risultato username `""`
 
 Criterion:
 - aggiornamento campi anagrafici
 
 Predicate:
-- first_name valorizzato → aggiornamento first_name
-- last_name valorizzato → aggiornamento last_name
-- first_name/last_name == None → nessuna modifica applicata
+- first_name fornito → aggiornamento first_name
+- last_name fornito → aggiornamento last_name
+- first_name/last_name == `None` → nessuna modifica applicata
 
 Criterion:
 - aggiornamento preferenze notifiche
 
 Predicate:
-- email_notifications_enabled == True → notifiche abilitate
-- email_notifications_enabled == False → notifiche disabilitate
-- email_notifications_enabled == None → nessuna modifica applicata
+- email_notifications_enabled == `True` → notifiche abilitate
+- email_notifications_enabled == `False` → notifiche disabilitate
+- email_notifications_enabled == `None` → nessuna modifica applicata
 
 Criterion:
 - gestione immagine profilo
 
 Predicate:
-- profile_picture presente con filename valido → salvataggio immagine e aggiornamento del profile_picture_path
-- profile_picture == None → nessun aggiornamento immagine
+- profile_picture presente con nome file valido → salvataggio immagine e aggiornamento del profilo
+- profile_picture == `None` → nessun aggiornamento immagine
+- profile_picture presente senza nome file valido → nessun aggiornamento immagine
 
 Criterion:
 - assenza modifiche
 
 Predicate:
-- tutti i parametri opzionali == None → profilo restituito invariato
+- tutti i parametri opzionali == `None` → profilo restituito invariato
 
 
 Equivalence Classes (EC)
@@ -1009,21 +1024,22 @@ Per username:
 - EC1: username nuovo e disponibile
 - EC2: username già utilizzato da altro account
 - EC3: username identico a quello corrente
-- EC4: username stringa vuota ""
-- EC5: username composto solo da whitespace " "
+- EC4: username stringa vuota `""`
+- EC5: username composto solo da whitespace
 
 Per aggiornamento dati anagrafici:
 - EC6: aggiornamento first_name e/o last_name
 - EC7: nessun aggiornamento anagrafico
 
 Per notifiche email:
-- EC8: email_notifications_enabled=True
-- EC9: email_notifications_enabled=False
-- EC10: email_notifications_enabled=None
+- EC8: email_notifications_enabled=`True`
+- EC9: email_notifications_enabled=`False`
+- EC10: email_notifications_enabled=`None`
 
 Per immagine profilo:
-- EC11: profile_picture presente
+- EC11: profile_picture presente con nome file valido
 - EC12: profile_picture assente
+- EC15: profile_picture presente senza nome file valido
 
 Per modifiche globali:
 - EC13: almeno un campo modificato
@@ -1043,21 +1059,30 @@ EC5 × EC7 × EC10 × EC12 × EC13
 EC7 × EC9 × EC11 × EC13
 ```
 
-| TC-ID | user | username | first_name | last_name | email_notifications_enabled | profile_picture | EC covered | Expected | Fixture (Stato iniziale) |
-| :---- | :--- | :------- | :--------- | :-------- | :-------------------------- | :-------------- | :--------- | :------- | :----------------------- |
-| TC10-01 | `user1` | `"nuovo.nome"` | `"Mario"` | `"Rossi"` | `True` | `FileStorage("av.png")` | EC1, EC6, EC8, EC11, EC13 | `User` aggiornato (tutti i campi) | Utente `user1` registrato; Storage dei file simulato |
-| TC10-02 | `user1` | `None` | `"SoloNome"` | `None` | `None` | `None` | EC6, EC10, EC12, EC13 | `User` aggiornato (solo first_name) | Utente `user1` registrato |
-| TC10-03 | `user1` | `"user2.preso"` | `None` | `None` | `None` | `None` | EC2 | `ValidationError` | Utenti `user1` e `user2` registrati (lo username target è occupato da user2) |
+| TC-ID | user | username | first_name | last_name | email_notifications_enabled | profile_picture | EC covered | Expected | Fixture |
+| :---- | :--- | :------- | :--------- | :-------- | :-------------------------- | :-------------- | :--------- | :------- | :------ |
+| TC10-01 | `user1` | `"nuovo.nome"` | `"Mario"` | `"Rossi"` | `True` | `FileStorage("av.png")` | EC1, EC6, EC8, EC11, EC13 | `User` aggiornato | Utente `user1` registrato; storage file simulato |
+| TC10-02 | `user1` | `None` | `"SoloNome"` | `None` | `None` | `None` | EC6, EC10, EC12, EC13 | `User` aggiornato solo su first_name | Utente `user1` registrato |
+| TC10-03 | `user1` | `"user2.preso"` | `None` | `None` | `None` | `None` | EC2 | `ValidationError` | Utenti `user1` e `user2` registrati |
 | TC10-04 | `user1` | `None` | `None` | `None` | `None` | `None` | EC14 | `User` invariato | Utente `user1` registrato |
-| TC10-05 | `user1` | `"user.originale"`| `None` | `None` | `None` | `None` | EC3, EC7, EC10, EC12, EC13 | `User` invariato | Utente `user1` registrato |
+| TC10-05 | `user1` | `"user.originale"` | `None` | `None` | `None` | `None` | EC3, EC7, EC10, EC12, EC13 | `User` invariato | Utente `user1` registrato |
 | TC10-06 | `user1` | `""` | `None` | `None` | `None` | `None` | EC4, EC7, EC10, EC12, EC13 | `User` invariato | Utente `user1` registrato |
 | TC10-07 | `user1` | `"   "` | `None` | `None` | `None` | `None` | EC5, EC7, EC10, EC12, EC13 | `User` aggiornato con username `""` | Utente `user1` registrato |
-| TC10-08 | `user1` | `None` | `None` | `None` | `False` | `FileStorage("new.jpg")`| EC7, EC9, EC11, EC13 | `User` aggiornato (notifiche e foto) | Utente `user1` registrato; Storage dei file simulato |
+| TC10-08 | `user1` | `None` | `None` | `None` | `False` | `FileStorage("new.jpg")` | EC7, EC9, EC11, EC13 | `User` aggiornato su notifiche e foto | Utente `user1` registrato; storage file simulato |
+
+
+#### Boundary Value Analysis
+
+Boundary: immagine profilo senza nome file valido
+
+| TC-ID | user | profile_picture | Boundary covered | Expected | Fixture |
+| :---- | :--- | :-------------- | :--------------- | :------- | :------ |
+| TCB10-01 | `user1` | `FileStorage(filename="")` | File immagine senza nome file valido | Nessun aggiornamento immagine | Utente `user1` registrato |
 
 
 #### Note:
 - Se `username == ""`, il profilo viene restituito senza modifiche allo username.
 - Se `username` contiene esclusivamente whitespace, il valore salvato risulta una stringa vuota `""`.
 - Se `username` coincide con quello corrente dell’utente, non viene generato alcun errore.
-- L’aggiornamento dell’immagine profilo avviene solo quando viene fornita un’immagine con nome file valido.
+- L’immagine profilo viene aggiornata solo quando viene fornito un file immagine valido.
 - Se tutti i parametri opzionali sono `None`, il profilo viene restituito invariato.
