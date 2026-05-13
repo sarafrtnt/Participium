@@ -14,12 +14,12 @@ In caso di credenziali non valide o condizioni non soddisfatte, il sistema deve 
 Requirement Ref: FR-01  
 Use Case Ref: UC-01
 
-
 Criterion:
 - autenticazione credenziali
 
 Predicate:
-- username o email validi + password corretta → autenticazione riuscita
+- username valido e password corretta → autenticazione riuscita
+- email valida e password corretta → autenticazione riuscita
 - credenziali non valide, inclusa password errata o vuota → `AuthenticationError`
 - utente inesistente → `AuthenticationError`
 
@@ -30,7 +30,6 @@ Predicate:
 - utente attivo e verificato → login consentito
 - utente inattivo → `AuthenticationError`
 - email non verificata → `AuthenticationError`
-
 
 Equivalence Classes (EC)
 
@@ -50,7 +49,6 @@ Per stato utente:
 - EC9: utente inattivo
 - EC10: email non verificata
 
-
 Combinations of equivalence classes
 
 ```
@@ -65,13 +63,13 @@ EC1 × EC7 × EC8
 ```
 
 | TC-ID | identifier | password | EC covered | Expected | Fixture |
-| :---- | :--------- | :------- | :--------- | :------- | :-----------|
+| :---- | :--------- | :------- | :--------- | :------- | :------ |
 | TC1-01 | `mario.rossi` | `password123` | EC1, EC5, EC8 | `User` | Utente attivo e verificato presente nel DB |
 | TC1-02 | `mario.rossi@example.com` | `password123` | EC2, EC5, EC8 | `User` | Utente attivo e verificato presente nel DB |
 | TC1-03 | `mario.rossi` | `wrong_pass` | EC1, EC6, EC8 | `AuthenticationError` | Utente attivo e verificato presente nel DB |
 | TC1-04 | `utente.fantasma` | `password123` | EC3, EC5 | `AuthenticationError` | Nessun utente corrispondente presente nel DB |
 | TC1-05 | `luca.inattivo` | `password123` | EC1, EC5, EC9 | `AuthenticationError` | Utente inattivo presente nel DB |
-| TC1-06 | `giulia.non.verificata@example.com` | `password123` | EC2, EC5, EC10 | `AuthenticationError` | Utente con email non verificata presente nel DB |
+| TC1-06 | `giulia.neri@example.com` | `password123` | EC2, EC5, EC10 | `AuthenticationError` | Utente con email non verificata presente nel DB |
 | TC1-07 | `""` | `password123` | EC4, EC5 | `AuthenticationError` | Database popolato, ma nessun match possibile |
 | TC1-08 | `mario.rossi` | `""` | EC1, EC7, EC8 | `AuthenticationError` | Utente attivo e verificato presente nel DB |
 
@@ -168,6 +166,7 @@ EC1 × EC9
 - Stringhe non conformi al formato ISO-8601 producono `ValueError`.
 - Date inesistenti producono `ValueError`.
 - Il sistema non corregge automaticamente date o formati invalidi.
+
 
 
 ## 3 `participium.core.status_flow.ensure_transition_allowed`
@@ -418,6 +417,7 @@ Per i test è necessario predisporre:
 - Il report viene creato con stato iniziale `PENDING_APPROVAL`.
 
 
+
 ## 5 `participium.services.report_service.ReportService.update_status`
 
 Suggested test file: `test_update_status.py`
@@ -575,6 +575,8 @@ Boundary: esistenza del report
 - Le transizioni devono rispettare il workflow degli stati.
 - La nota è obbligatoria quando il nuovo stato è `REJECTED`.
 
+
+
 ## 6 `participium.services.report_service.ReportService.list_public_reports`
 
 Suggested test file: `test_public_reports.py`
@@ -684,6 +686,7 @@ Boundary: intervallo temporale
 - Il valore predefinito di `sort` è `"desc"`.
 
 
+
 ## 7 `participium.services.messaging_service.MessagingService.send_message`
 
 Suggested test file: `test_send_message.py`
@@ -786,6 +789,7 @@ EC3 × EC6 × EC11
 - I controlli di autorizzazione vengono eseguiti prima della risoluzione del destinatario.
 
 
+
 ## 8 `participium.core.security.verify_password`
 
 Suggested test file: `test_verify_password.py`
@@ -851,6 +855,7 @@ EC1 × EC5
 - La funzione restituisce `True` solo quando la password corrisponde all’hash fornito.
 - Password errata, password vuota o hash non valido producono `False`.
 - La funzione non dichiara eccezioni di dominio.
+
 
 
 ## 9 `participium.services.notification_service.NotificationService.create_notification`
