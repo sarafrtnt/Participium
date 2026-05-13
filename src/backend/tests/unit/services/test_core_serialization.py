@@ -354,4 +354,4 @@ def test_serialize_report_detail_with_messages() -> None:
 
     assert result["can_access_messages"] is True
     assert len(result["messages"]) == 1
-    assert result["status_history"][0]["previous_status"] == "assigned"
+    assert result["status_history"][0]["previous_status"] == "Assigned"
