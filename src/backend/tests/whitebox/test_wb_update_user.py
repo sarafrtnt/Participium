@@ -7,15 +7,10 @@ from participium.services.user_service import UserService
 
 pytestmark = pytest.mark.whitebox
 
-
-# Structural tests for UserService.update_user belong here.
-# The current runnable smoke check is kept in test_wb_task06_smoke.py.
-
 from unittest.mock import Mock
 
 from participium.database.session import Session 
 from participium.repositories.user_repository import UserRepository
-from participium.services.user_service import UserService
 from participium.models.user import User
 from participium.models.enums import Role
 from participium.core.exceptions import ValidationError

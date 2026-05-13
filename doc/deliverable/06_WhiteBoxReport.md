@@ -2,7 +2,7 @@
 
 ### Control Flow Graph
 
-![img](../../data/img/control_flow_graph_create_report_colored.svg)
+![CFG_create_report](../../data/img/CFG_create_report.svg)
 
 ### Atomic Conditions
 * C1: `category_id is not None`
@@ -122,7 +122,7 @@ Questa suite soddisfa i criteri di Node, Edge, Condition, Loop (0, 1, 3, >3 iter
 
 ### Control Flow Graph
 
-- ![CFG _resolve_recipient](../data/img/ControlFlowGraph_resolve_recipient.svg)
+![CFG_resolve_recipient](../../data/img/CFG_resolve_recipient.svg)
 
 ### Atomic Conditions
 
@@ -378,7 +378,7 @@ notify_status_change([User1, User1], report, body)
 
 ### Control Flow Graph
 
-![imm](../../data/img/CFG_notification_count.drawio.svg)
+![CFG_notification_count](../../data/img/CFG_notification_count.svg)
 
 ### Atomic Conditions
 C1: notification.report_id is None
@@ -433,7 +433,7 @@ Potenzialmente infiniti, equivalenti alla lunghezza della lista di notification.
 
 ### Control Flow Graph
 
- ![](../../data/img/UserService.update_user_colored.drawio.svg)
+ ![CFG_update_user](../../data/img/CFG_update_user.svg)
 
 ### Atomic Conditions
 

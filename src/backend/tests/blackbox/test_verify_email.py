@@ -1,9 +1,10 @@
-from __future__ import annotations
-
 import pytest
+from datetime import timedelta
 
 from participium.core.exceptions import ValidationError
+from participium.core.utils import utcnow
 from participium.models.user import User
+from participium.models.token import EmailVerificationToken
 from participium.services.auth_service import AuthService
 from unittest.mock import Mock
 
@@ -13,43 +14,10 @@ from participium.models.token import EmailVerificationToken
 
 
 
-VALID_TOKEN = "VALID_TOKEN_FOR_MARIA_ROSSI"
-INVALID_TOKEN = "INVALID_TOKEN"
-EXPIRED_TOKEN = "EXPIRED_TOKEN_FOR_GIULIA_NERI"
-USED_TOKEN = "USED_TOKEN_FOR_LUCA_BIANCHI"
-
-PENDING_VERIFICATION_USER = User(
-    id=101,
-    username="maria.rossi",
-    first_name="Maria",
-    last_name="Rossi",
-    email="maria.rossi@example.com",
-    password_hash="HASHED_PASSWORD_101",
-    is_active=True,
-    is_email_verified=False,
-)
-
-USED_TOKEN_USER = User(
-    id=102,
-    username="luca.bianchi",
-    first_name="Luca",
-    last_name="Bianchi",
-    email="luca.bianchi@example.com",
-    password_hash="HASHED_PASSWORD_102",
-    is_active=True,
-    is_email_verified=True,
-)
-
-EXPIRED_TOKEN_USER = User(
-    id=103,
-    username="giulia.neri",
-    first_name="Giulia",
-    last_name="Neri",
-    email="giulia.neri@example.com",
-    password_hash="HASHED_PASSWORD_103",
-    is_active=True,
-    is_email_verified=False,
-)
+class FakeUserRepo:
+    def add(self, user): pass
+    def get_by_username(self, username): return None
+    def get_by_email(self, email): return None
 
 @pytest.fixture
 def auth_service_bundle() -> dict[str, object]:
@@ -71,10 +39,11 @@ def auth_service_bundle() -> dict[str, object]:
         "token_repository": token_repository,
     }
 
-@pytest.fixture
-def seed_verify_email_data(
-    auth_service_bundle: dict[str, object],
-) -> dict[str, object]:
+class FakeTokenRepo:
+    def __init__(self, tokens): self.tokens = tokens
+    def get_by_token(self, value):
+        return next((t for t in self.tokens if t.token == value), None)
+    def add(self, token): self.tokens.append(token)
 
     token_repository = auth_service_bundle["token_repository"]
 
@@ -117,56 +86,94 @@ def seed_verify_email_data(
 
     return auth_service_bundle
 
-#@pytest.mark.skip(reason="Disabled.")
-def test_verify_email_success(
-    seed_verify_email_data: dict[str, object],
-) -> None:
-    auth_service = seed_verify_email_data["service"]
-    session = seed_verify_email_data["session"]
-    token_value = VALID_TOKEN
-
-    verified_user = auth_service.verify_email(token_value)
-
-    assert isinstance(verified_user, User)
-    assert verified_user.id == PENDING_VERIFICATION_USER.id
-    assert verified_user.username == PENDING_VERIFICATION_USER.username
-    assert verified_user.first_name == PENDING_VERIFICATION_USER.first_name
-    assert verified_user.last_name == PENDING_VERIFICATION_USER.last_name
-    assert verified_user.email == PENDING_VERIFICATION_USER.email
-    assert verified_user.is_email_verified is True
+class FakeSession:
+    def flush(self): pass
+    def commit(self): pass
 
     session.commit.assert_called_once_with()
 
 
-#@pytest.mark.skip(reason="Disabled.")
-def test_verify_email_invalid_token(
-    seed_verify_email_data: dict[str, object],
-) -> None:
+class FakeEmailGateway:
+    def send(self, *args, **kwargs): pass
 
-    auth_service = seed_verify_email_data["service"]
-    token_value = INVALID_TOKEN
+
+def make_user():
+    return User(
+        id=1,
+        username="mario",
+        first_name="Mario",
+        last_name="Rossi",
+        email="mario@test.com",
+        password_hash="HASH",
+        is_active=True,
+        is_email_verified=False,
+    )
+
+
+def make_token(user, value, delta, used=False):
+    return EmailVerificationToken(
+        user_id=user.id,
+        token=value,
+        expires_at=utcnow() + delta,
+        is_used=used,
+        user=user,
+    )
+
+
+def test_verify_email_success():
+    user = make_user()
+    token = make_token(user, "OK", timedelta(hours=1))
+
+    service = AuthService(
+        FakeSession(),
+        FakeUserRepo(),
+        FakeTokenRepo([token]),
+        FakeEmailGateway(),
+    )
+
+    result = service.verify_email("OK")
+
+    assert result.is_email_verified is True
+    assert token.is_used is True
+
+
+def test_verify_email_invalid_token():
+    service = AuthService(
+        FakeSession(),
+        FakeUserRepo(),
+        FakeTokenRepo([]),
+        FakeEmailGateway(),
+    )
 
     with pytest.raises(ValidationError):
-        auth_service.verify_email(token_value)
+        service.verify_email("NOPE")
 
 
-#@pytest.mark.skip(reason="Disabled.")
-def test_verify_email_expired_token(
-    seed_verify_email_data: dict[str, object],
-) -> None:
+def test_verify_email_expired_token():
+    user = make_user()
+    token = make_token(user, "EXPIRED", timedelta(hours=-1))
 
-    auth_service = seed_verify_email_data["service"]
-    token_value = EXPIRED_TOKEN
-
-    with pytest.raises(ValidationError):
-        auth_service.verify_email(token_value)
-
-
-def test_verify_email_used_token(
-    seed_verify_email_data: dict[str, object],
-) -> None:
-
-    auth_service = seed_verify_email_data["service"]
+    service = AuthService(
+        FakeSession(),
+        FakeUserRepo(),
+        FakeTokenRepo([token]),
+        FakeEmailGateway(),
+    )
 
     with pytest.raises(ValidationError):
-        auth_service.verify_email(USED_TOKEN)
+        service.verify_email("EXPIRED")
+
+
+def test_verify_email_used_token():
+    user = make_user()
+    token = make_token(user, "USED", timedelta(hours=1), used=True)
+
+    service = AuthService(
+        FakeSession(),
+        FakeUserRepo(),
+        FakeTokenRepo([token]),
+        FakeEmailGateway(),
+    )
+
+    with pytest.raises(ValidationError):
+        service.verify_email("USED")

@@ -9,10 +9,9 @@ from participium.models.message import Message
 from participium.models.report import Report, ReportStatusHistory
 from participium.services.messaging_service import MessagingService
 
-# Marker obbligatorio per i test whitebox
 pytestmark = pytest.mark.whitebox
 
-# --- Domain Helpers (Stile professore) ---
+# Domain Helpers 
 
 def _user(*, user_id: int, role: Role) -> User:
     return User(id=user_id, role=role)
@@ -23,7 +22,7 @@ def _message(*, sender: User | None) -> Message:
 def _history_event(*, changed_by: User | None) -> ReportStatusHistory:
     return ReportStatusHistory(changed_by=changed_by)
 
-# --- Fixture Base (Bundle) ---
+#  Fixture Base 
 
 @pytest.fixture
 def messaging_service_bundle() -> dict[str, object]:
@@ -37,7 +36,7 @@ def messaging_service_bundle() -> dict[str, object]:
         "message_repository": message_repository,
     }
 
-# --- Fixtures di Scenario (Una per ogni Test T1-T7) ---
+#  Fixtures di Scenario (Una per ogni Test T1-T7) 
 
 @pytest.fixture
 def t1_case(messaging_service_bundle) -> dict[str, object]:
@@ -98,9 +97,7 @@ def t7_case(messaging_service_bundle) -> dict[str, object]:
     return messaging_service_bundle
 
 
-# --- Test Functions (T1 - T7) ---
-# Ognuno riceve la sua fixture dedicata che ha già preparato i mock.
-
+# Test Functions (T1 - T7) 
 def test_resolve_recipient_t1_staff_sender(t1_case):
     """Esercita il percorso P1: Mittente ADMIN/OPERATOR."""
     service = t1_case["service"]
