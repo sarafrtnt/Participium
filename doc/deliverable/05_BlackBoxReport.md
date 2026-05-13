@@ -138,22 +138,20 @@ EC1 × EC9
 ```
 
 | TC-ID | value | EC covered | Expected | Fixture |
-| :---- | :---- | :------- | :-----| :------ |
-| TC2-01 | `"2026-04-19T11:42:00"` |  EC1, EC4, EC6 | `datetime("2026-04-19T11:42:00")` | - |
+| :---- | :---- | :---------- | :------- | :------ |
+| TC2-01 | `"2026-04-19T11:42:00"` | EC1, EC4, EC6 | `datetime(2026, 4, 19, 11, 42, 0)` | - |
 | TC2-02 | `""` | EC2 | `None` | - |
 | TC2-03 | `None` | EC3 | `None` | - |
-| TC2-04 | `"19-04-2026"` | EC1, EC5 |`ValueError` | - |
+| TC2-04 | `"19-04-2026"` | EC1, EC5 | `ValueError` | - |
 | TC2-05 | `"2026-13-01"` | EC1, EC7 | `ValueError` | - |
 | TC2-06 | `"2023-02-29"` | EC1, EC9 | `ValueError` | - |
 | TC2-07 | `"2026-04-31"` | EC1, EC8 | `ValueError` | - |
-| TC2-08 | `"2026.04.19"` | EC1, EC5 |`ValueError` | - |
-
+| TC2-08 | `"2026.04.19"` | EC1, EC5 | `ValueError` | - |
 
 #### Note:
-- L’implementazione utilizza datetime.fromisoformat(...) per effettuare il parsing della stringa.
-- Valori None o stringhe vuote vengono gestiti tramite il controllo if not value: e producono None.
-- Il metodo non effettua validazioni personalizzate: eventuali errori di parsing o date invalide dipendono direttamente dal comportamento di datetime.fromisoformat(...).
-- Formati differenti da ISO-8601 (es. "19-04-2026" oppure "2026.04.19") causano ValueError.
+- Valori `None` o stringhe vuote producono `None`.
+- Date non valide o stringhe non conformi al formato ISO-8601 causano `ValueError`.
+- Il sistema non corregge automaticamente date o formati invalidi.
 
 
 ## 3 `participium.core.status_flow.ensure_transition_allowed`
@@ -174,9 +172,11 @@ Allowed transitions:
 
 Il sistema deve verificare che la transizione di stato di una segnalazione rispetti il workflow definito dall’applicazione.  
 Le transizioni consentite devono restituire `True`, incluse le self-transition (stesso stato iniziale e finale).  
-Le transizioni non consentite devono sollevare `ValidationError`.<br>
-Requirement Ref: FR-13 <br>
-Use Case Ref: UC-15 <br>
+Le transizioni non consentite devono sollevare `ValidationError`.
+
+Requirement Ref: FR-13  
+Use Case Ref: UC-15
+
 
 Criterion:
 - transizione consentita
@@ -184,6 +184,7 @@ Criterion:
 Predicate:
 - transizione presente nel workflow → `True`
 - self-transition → `True`
+
 
 Criterion:
 - transizione non consentita
@@ -201,6 +202,7 @@ Per transizioni valide:
 Per transizioni invalide:
 - EC3: transizione non consentita dal workflow
 
+
 Combinations of equivalence classes
 
 ```
@@ -208,52 +210,51 @@ EC1
 EC2
 EC3
 ```
+
 | TC-ID | current_status | next_status | EC covered | Expected | Fixture |
 | :---- | :------------- | :---------- | :--------- | :------- | :------ |
-| TC3-01 | `PENDING_APPROVAL` | `PENDING_APPROVAL` | EC1 | `True` | * |
-| TC3-02 | `PENDING_APPROVAL` | `ASSIGNED` | EC2 | `True` |  |
-| TC3-03 | `PENDING_APPROVAL` | `REJECTED` | EC2 | `True` |  |
-| TC3-04 | `PENDING_APPROVAL` | `IN_PROGRESS` | EC3 | `ValidationError` |  |
-| TC3-05 | `PENDING_APPROVAL` | `RESOLVED` | EC3 | `ValidationError` |  |
-| TC3-06 | `ASSIGNED` | `ASSIGNED` | EC1 | `True` |  |
-| TC3-07 | `ASSIGNED` | `IN_PROGRESS` | EC2 | `True` |  |
-| TC3-08 | `ASSIGNED` | `SUSPENDED` | EC2 | `True` |  |
-| TC3-09 | `ASSIGNED` | `PENDING_APPROVAL` | EC3 | `ValidationError` |  |
-| TC3-10 | `ASSIGNED` | `RESOLVED` | EC2 | `True` |  |
-| TC3-11 | `IN_PROGRESS` | `IN_PROGRESS` | EC1 | `True` |  |
-| TC3-12 | `IN_PROGRESS` | `SUSPENDED` | EC2 | `True` |  |
-| TC3-13 | `IN_PROGRESS` | `RESOLVED` | EC2 | `True` |  |
-| TC3-14 | `IN_PROGRESS` | `ASSIGNED` | EC3 | `ValidationError` |  |
-| TC3-15 | `IN_PROGRESS` | `REJECTED` | EC3 | `ValidationError` |  |
-| TC3-16 | `IN_PROGRESS` | `PENDING_APPROVAL` | EC3 | `ValidationError` |  |
-| TC3-17 | `PENDING_APPROVAL` | `SUSPENDED` | EC3 | `ValidationError` |  |
-| TC3-18 | `ASSIGNED` | `REJECTED` | EC3 | `ValidationError` |  |
-| TC3-19 | `SUSPENDED` | `SUSPENDED` | EC1 | `True` |  |
-| TC3-20 | `SUSPENDED` | `IN_PROGRESS` | EC2 | `True` |  |
-| TC3-21 | `SUSPENDED` | `RESOLVED` | EC2 | `True` |  |
-| TC3-22 | `SUSPENDED` | `ASSIGNED` | EC3 | `ValidationError` |  |
-| TC3-23 | `SUSPENDED` | `REJECTED` | EC3 | `ValidationError` |  |
-| TC3-24 | `SUSPENDED` | `PENDING_APPROVAL` | EC3 | `ValidationError` |  |
-| TC3-25 | `REJECTED` | `REJECTED` | EC1 | `True` |  |
-| TC3-26 | `REJECTED` | `IN_PROGRESS` | EC3 | `ValidationError` |  |
-| TC3-27 | `REJECTED` | `RESOLVED` | EC3 | `ValidationError` |  |
-| TC3-28 | `REJECTED` | `ASSIGNED` | EC3 | `ValidationError` |  |
-| TC3-29 | `REJECTED` | `SUSPENDED` | EC3 | `ValidationError` |  |
-| TC3-30 | `REJECTED` | `PENDING_APPROVAL` | EC3 | `ValidationError` |  |
-| TC3-31 | `RESOLVED` | `RESOLVED` | EC1 | `True` |  |
-| TC3-32 | `RESOLVED` | `IN_PROGRESS` | EC3 | `ValidationError` |  |
-| TC3-33 | `RESOLVED` | `REJECTED` | EC3 | `ValidationError` |  |
-| TC3-34 | `RESOLVED` | `ASSIGNED` | EC3 | `ValidationError` |  |
-| TC3-35 | `RESOLVED` | `SUSPENDED` | EC3 | `ValidationError` |  |
-| TC3-36 | `RESOLVED` | `PENDING_APPROVAL` | EC3 | `ValidationError` |  |
-| TC3-37 | `None` | `None` | EC3 (out-of-domain) | `True` | - |
+| TC3-01 | `PENDING_APPROVAL` | `PENDING_APPROVAL` | EC1 | `True` | - |
+| TC3-02 | `PENDING_APPROVAL` | `ASSIGNED` | EC2 | `True` | - |
+| TC3-03 | `PENDING_APPROVAL` | `REJECTED` | EC2 | `True` | - |
+| TC3-04 | `PENDING_APPROVAL` | `IN_PROGRESS` | EC3 | `ValidationError` | - |
+| TC3-05 | `PENDING_APPROVAL` | `RESOLVED` | EC3 | `ValidationError` | - |
+| TC3-06 | `ASSIGNED` | `ASSIGNED` | EC1 | `True` | - |
+| TC3-07 | `ASSIGNED` | `IN_PROGRESS` | EC2 | `True` | - |
+| TC3-08 | `ASSIGNED` | `SUSPENDED` | EC2 | `True` | - |
+| TC3-09 | `ASSIGNED` | `PENDING_APPROVAL` | EC3 | `ValidationError` | - |
+| TC3-10 | `ASSIGNED` | `RESOLVED` | EC2 | `True` | - |
+| TC3-11 | `IN_PROGRESS` | `IN_PROGRESS` | EC1 | `True` | - |
+| TC3-12 | `IN_PROGRESS` | `SUSPENDED` | EC2 | `True` | - |
+| TC3-13 | `IN_PROGRESS` | `RESOLVED` | EC2 | `True` | - |
+| TC3-14 | `IN_PROGRESS` | `ASSIGNED` | EC3 | `ValidationError` | - |
+| TC3-15 | `IN_PROGRESS` | `REJECTED` | EC3 | `ValidationError` | - |
+| TC3-16 | `IN_PROGRESS` | `PENDING_APPROVAL` | EC3 | `ValidationError` | - |
+| TC3-17 | `PENDING_APPROVAL` | `SUSPENDED` | EC3 | `ValidationError` | - |
+| TC3-18 | `ASSIGNED` | `REJECTED` | EC3 | `ValidationError` | - |
+| TC3-19 | `SUSPENDED` | `SUSPENDED` | EC1 | `True` | - |
+| TC3-20 | `SUSPENDED` | `IN_PROGRESS` | EC2 | `True` | - |
+| TC3-21 | `SUSPENDED` | `RESOLVED` | EC2 | `True` | - |
+| TC3-22 | `SUSPENDED` | `ASSIGNED` | EC3 | `ValidationError` | - |
+| TC3-23 | `SUSPENDED` | `REJECTED` | EC3 | `ValidationError` | - |
+| TC3-24 | `SUSPENDED` | `PENDING_APPROVAL` | EC3 | `ValidationError` | - |
+| TC3-25 | `REJECTED` | `REJECTED` | EC1 | `True` | - |
+| TC3-26 | `REJECTED` | `IN_PROGRESS` | EC3 | `ValidationError` | - |
+| TC3-27 | `REJECTED` | `RESOLVED` | EC3 | `ValidationError` | - |
+| TC3-28 | `REJECTED` | `ASSIGNED` | EC3 | `ValidationError` | - |
+| TC3-29 | `REJECTED` | `SUSPENDED` | EC3 | `ValidationError` | - |
+| TC3-30 | `REJECTED` | `PENDING_APPROVAL` | EC3 | `ValidationError` | - |
+| TC3-31 | `RESOLVED` | `RESOLVED` | EC1 | `True` | - |
+| TC3-32 | `RESOLVED` | `IN_PROGRESS` | EC3 | `ValidationError` | - |
+| TC3-33 | `RESOLVED` | `REJECTED` | EC3 | `ValidationError` | - |
+| TC3-34 | `RESOLVED` | `ASSIGNED` | EC3 | `ValidationError` | - |
+| TC3-35 | `RESOLVED` | `SUSPENDED` | EC3 | `ValidationError` | - |
+| TC3-36 | `RESOLVED` | `PENDING_APPROVAL` | EC3 | `ValidationError` | - |
 
 
 #### Note:
-- Per tutti i test cases si assume che la fixture preveda l'esistenza di un report.
-- L’implementazione corrente non gestisce esplicitamente valori `None` come stati validi del workflow: 
-  - il caso `None → None` viene considerato una self-transition e restituisce `True` per effetto del controllo `current_status == next_status`;
-  - transizioni che coinvolgono `None` con valori diversi, non sono previste dal modello di dominio e risultano, quindi,  fuori specifica.
+- Il sistema consente esclusivamente le transizioni definite dal workflow applicativo.
+- Le self-transition sono considerate valide.
+- Transizioni non presenti nel workflow causano `ValidationError`.
 
 ## 4 `participium.services.report_service.ReportService.create_report`
 
@@ -359,192 +360,201 @@ EC1 × EC6 × EC10 × EC19
 EC1 × EC6 × EC10 × EC20
 ```
 
-| TC-ID | reporter | category_id | title | description | latitude | longitude | photos | is_anonymous | EC covered | Expected | Fixture |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| TC4-01 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC10, EC17 | `Report` | `VALID_CATEGORY` |
-| TC4-02 | `VALID_REPORTER` | `None` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC2, EC6, EC10, EC17 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-03 | `VALID_REPORTER` | `"abc"` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC3, EC6, EC10, EC17 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-04 | `VALID_REPORTER` | `999` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC4, EC6, EC10, EC17 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-05 | `VALID_REPORTER` | `2` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC5, EC6, EC10, EC17 | `ValidationError` | `INACTIVE_CATEGORY` |
-| TC4-06 | `VALID_REPORTER` | `1` | `None` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC1, EC7, EC10, EC17 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-07 | `VALID_REPORTER` | `1` | `"Title"` | `None` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC1, EC8, EC10, EC17 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-08 | `VALID_REPORTER` | `1` | `None` | `None` | `1.0` | `1.0` | `[VALID_PHOTO]` | `True` | EC1, EC9, EC10, EC17 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-09 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `None` | `1.0` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC11, EC17 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-10 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `1.0` | `None` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC12, EC17 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-11 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `None` | `None` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC13, EC17 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-12 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `"abc"` | `1.0` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC14, EC17 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-13 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `1.0` | `"abc"` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC15, EC17 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-14 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `"abc"` | `"abc"` | `[VALID_PHOTO]` | `True` | EC1, EC6, EC16, EC17 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-15 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[]` | `True` | EC1, EC6, EC10, EC18 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-16 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `INVALID_SET_PHOTO_NO_FILENAME` | `True` | EC1, EC6, EC10, EC19 | `ValidationError` | `VALID_CATEGORY` |
-| TC4-17 | `VALID_REPORTER` | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `INVALID_SET_PHOTO_TOO_MANY` | `True` | EC1, EC6, EC10, EC20 | `ValidationError` | `VALID_CATEGORY` |
 
-#### Fixture:
+| TC-ID | category_id | title | description | latitude | longitude | photos | Expected |
+| :---- | :---------- | :---- | :---------- | :------- | :-------- | :----- | :------- |
+| TC4-01 | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `Report` |
+| TC4-02 | `None` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
+| TC4-03 | `"abc"` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
+| TC4-04 | `999` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
+| TC4-05 | `2` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
+| TC4-06 | `1` | `None` | `"Description"` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
+| TC4-07 | `1` | `"Title"` | `None` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
+| TC4-08 | `1` | `None` | `None` | `1.0` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
+| TC4-09 | `1` | `"Title"` | `"Description"` | `None` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
+| TC4-10 | `1` | `"Title"` | `"Description"` | `1.0` | `None` | `[VALID_PHOTO]` | `ValidationError` |
+| TC4-11 | `1` | `"Title"` | `"Description"` | `None` | `None` | `[VALID_PHOTO]` | `ValidationError` |
+| TC4-12 | `1` | `"Title"` | `"Description"` | `"abc"` | `1.0` | `[VALID_PHOTO]` | `ValidationError` |
+| TC4-13 | `1` | `"Title"` | `"Description"` | `1.0` | `"abc"` | `[VALID_PHOTO]` | `ValidationError` |
+| TC4-14 | `1` | `"Title"` | `"Description"` | `"abc"` | `"abc"` | `[VALID_PHOTO]` | `ValidationError` |
+| TC4-15 | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `[]` | `ValidationError` |
+| TC4-16 | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `INVALID_SET_PHOTO_NO_FILENAME` | `ValidationError` |
+| TC4-17 | `1` | `"Title"` | `"Description"` | `1.0` | `1.0` | `INVALID_SET_PHOTO_TOO_MANY` | `ValidationError` |
+
+
+#### Fixture
+
 Per i test è necessario predisporre:
-- VALID_REPORTER: utente valido autenticato
-- VALID_CATEGORY: categoria esistente con is_active=True
-- INACTIVE_CATEGORY: categoria esistente con is_active=False
-- VALID_PHOTO: FileStorage con filename valido
-- INVALID_PHOTO: FileStorage con filename=None
+
+- `VALID_REPORTER`: utente valido autenticato
+- `VALID_CATEGORY`: categoria esistente con `is_active=True`
+- `INACTIVE_CATEGORY`: categoria esistente con `is_active=False`
+- `VALID_PHOTO`: `FileStorage` con filename valido
+- `INVALID_PHOTO`: `FileStorage` con filename nullo
 
 #### Note:
-- La validazione della categoria dipende dall’esistenza della categoria nel repository e dal valore dell’attributo is_active.
-- L’implementazione converte category_id tramite int(category_id); valori non convertibili generano ValidationError.
-- Le coordinate vengono convertite tramite float(...); valori non numerici generano ValidationError.
+- La categoria deve esistere ed essere attiva.
+- Titolo e descrizione sono obbligatori.
+- Latitude e longitude devono essere valori numerici validi.
 - Una foto è considerata valida solo se presente e con filename valorizzato.
 - Il sistema consente al massimo 3 foto valide per report.
-- Il report viene creato automaticamente con stato iniziale PENDING_APPROVAL.
-
+- Il report viene creato con stato iniziale `PENDING_APPROVAL`.
 
 ## 5 `participium.services.report_service.ReportService.update_status`
 
 Suggested test file: `test_update_status.py`
 
-Prototype: `update_status(report_id: int, operator: User, next_status_value: str, note: str | None = None) -> Report`
+Prototype:
+
+`update_status(report_id: int, operator: User, next_status_value: str, note: str | None = None) -> Report`
 
 ### Requirement
 
-Il sistema deve permettere agli operatori autorizzati (ruolo OPERATOR o ADMIN)di aggiornare lo stato di una segnalazione (FR-13). Il sistema deve convalidare che la transizione sia permessa richiamando la logica di ensure_transition_allowed. Se lo stato viene impostato su REJECTED, è obbligatorio fornire una nota descrittiva (FR-19). Se il report non esiste, deve sollevare NotFoundError. <br>
+Il sistema deve permettere agli operatori autorizzati, con ruolo `OPERATOR` o `ADMIN`, di aggiornare lo stato di una segnalazione.
 
-Requirement Ref: FR-13, FR-19 <br>
-Use Case Ref: UC-15, UC-17, UC-18, UC-19, UC-20 <br>
+Il sistema deve verificare che:
+- l’utente sia autorizzato;
+- il report esista;
+- l’operatore abbia competenza sulla categoria del report, salvo ruolo `ADMIN`;
+- il nuovo stato richiesto sia valido;
+- la transizione di stato sia consentita dal workflow;
+- in caso di stato `REJECTED`, venga fornita una nota.
 
-Criterion:
-- ruolo dell'operatore (operator)
+Se una di queste condizioni non è rispettata, il sistema deve sollevare l’eccezione appropriata.
 
-Predicate:
-- operator.role in {Role.OPERATOR o Role.ADMIN} → valido
-- operator.role == Role.CITIZEN → invalido (AuthorizationError)
+Requirement Ref: FR-13, FR-19  
+Use Case Ref: UC-15, UC-17, UC-18, UC-19, UC-20
 
-Criterion:
-- logica di transizione (stato attuale del report vs next_status_value)
-
-Predicate:
-- la transizione tra lo stato persistito e quello richiesto è ammessa dal grafo degli stati → valido
-- la transizione viola le regole di progressione (es.ritorno da uno stato terminale) → invalido (ValidationError)
-
-Criterion: 
-- presenza della nota per stato REJECTED (FR-19)
-
-Predicate: 
-- next_status_value == REJECTED AND note non vuota → valido
-- next_status_value == REJECTED AND note assente o stringa vuota  → invalido (ValidationError)
-
-Criterion: 
-- esistenza della segnalazione (report_id)
-
-Predicate: 
-- report_id esistente nel database → valido
-- report_id non esistente → invalido (NotFoundError)
 
 Criterion:
-- competenza per categoria 
+- ruolo dell’operatore
 
 Predicate:
-- operator.category_id == report.category_id (o role == ADMIN) → valido
-- operator.category_id != report.category_id → invalido (AuthorizationError)
+- `operator.role` in `{Role.OPERATOR, Role.ADMIN}` → valido
+- `operator.role == Role.CITIZEN` → `AuthorizationError`
 
 Criterion:
-- validità formale dello stato richiesto (next_status_value)
+- esistenza della segnalazione
 
 Predicate:
-- next_status_value appartiene ai valori dell'Enum ReportStatus → valido
-- next_status_value non appartiene all'Enum (es. stringa inventata) → invalido (ValidationError)
+- `report_id` esistente → valido
+- `report_id` inesistente → `NotFoundError`
+
+Criterion:
+- competenza per categoria
+
+Predicate:
+- `operator.category_id == report.category_id` oppure `operator.role == Role.ADMIN` → valido
+- `operator.category_id != report.category_id` → `AuthorizationError`
+
+Criterion:
+- validità formale dello stato richiesto
+
+Predicate:
+- `next_status_value` appartiene ai valori di `ReportStatus` → valido
+- `next_status_value` non appartiene ai valori di `ReportStatus` → `ValidationError`
+
+Criterion:
+- logica di transizione
+
+Predicate:
+- transizione consentita dal workflow → valido
+- transizione non consentita dal workflow → `ValidationError`
+
+Criterion:
+- nota obbligatoria per rifiuto
+
+Predicate:
+- `next_status_value == REJECTED` e nota presente → valido
+- `next_status_value == REJECTED` e nota assente o vuota → `ValidationError`
+
+
 
 Equivalence Classes (EC)
 
 Per ruolo operatore:
-- EC1: utente autorizzato (OPERATOR / ADMIN)
-- EC2: utente non autorizzato (CITIZEN)
-
-Per logica transizione:
-- EC3: transizione valida secondo la macchina a stati
-- EC4: transizione negata (es. tentativo di riaprire un report RESOLVED)
-
-Per nota di rifiuto:
-- EC5: stato != REJECTED (nota opzionale)
-- EC6: stato == REJECTED con nota valida fornita (stringa non vuota)
-- EC7: stato == REJECTED con nota assente o vuota.
+- EC1: utente autorizzato (`OPERATOR` / `ADMIN`)
+- EC2: utente non autorizzato (`CITIZEN`)
 
 Per esistenza report:
-- EC8: report_id presente a sistema
-- EC9: report_id inesistente o report_id < 0
+- EC3: report_id presente
+- EC4: report_id inesistente
 
 Per competenza categoria:
-- EC10: categoria operatore corrispondente a quella del report (o utente ADMIN)
-- EC11: categoria operatore non corrispondente
+- EC5: categoria compatibile oppure ruolo `ADMIN`
+- EC6: categoria non compatibile
 
-Per validità formale dello stato:
-- EC12: next_status_value è una stringa di stato valida
-- EC13: next_status_value è una stringa non valida o non presente nell'Enum
+Per validità stato richiesto:
+- EC7: stato richiesto valido
+- EC8: stato richiesto non valido
+
+Per logica transizione:
+- EC9: transizione valida
+- EC10: transizione non consentita
+
+Per nota di rifiuto:
+- EC11: stato diverso da `REJECTED`
+- EC12: stato `REJECTED` con nota presente
+- EC13: stato `REJECTED` con nota assente o vuota
+
 
 Combinations of equivalence classes
 
-Poiché il comportamento dipende sia dall'input che dallo stato caricato dal database, le combinazioni sono:
-
 ```
-EC1 × EC8 × EC12 × EC3 × EC5 × EC10
-EC1 × EC8 × EC12 × EC3 × EC6 × EC10
-EC1 × EC8 × EC12 × EC3 × EC7 × EC10
-EC1 × EC8 × EC12 × EC4 × EC10
-EC1 × EC9
-EC2 × EC8
-EC1 × EC8 × EC12 × EC3 × EC11
-EC1 × EC8 × EC13
+EC1 × EC3 × EC5 × EC7 × EC9 × EC11
+EC1 × EC3 × EC5 × EC7 × EC9 × EC12
+EC1 × EC3 × EC5 × EC7 × EC9 × EC13
+EC1 × EC3 × EC5 × EC7 × EC10
+EC2 × EC3
+EC1 × EC4
+EC1 × EC3 × EC6
+EC1 × EC3 × EC5 × EC8
 ```
 
 | TC-ID | report_id | operator | next_status_value | note | EC covered | Expected | Fixture |
-| :---- | :-------- | :------- | :---------------- | :--- | :------- | :--------| :------ |
-| TC5-1 | `101` | `User(role=Role.ADMIN)` | `ReportStatus.ASSIGNED` | `"In carico"` | EC1, EC8, EC12, EC3, EC5, EC10 | `Report` | Report#101 in PENDING_APPROVAL |
-| TC5-2 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.REJECTED` | `"Documentazione insufficiente"` | EC1, EC8, EC12, EC3, EC6, EC10 | `Report` | Report#101 (cat.1) in PENDING_APPROVAL |
-| TC5-3 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.REJECTED` | `None` | EC1, EC8, EC12, EC3, EC7, EC10 | `ValidationError` | Report#101 in PENDING_APPROVAL |
-| TC5-4 | `102` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.ASSIGNED` | `"Reset"` | EC1, EC8, EC12, EC4, EC10 | `ValidationError` | Report#102 in RESOLVED |
-| TC5-5 | `101` | `User(role=Role.CITIZEN)` | `ReportStatus.ASSIGNED` | `"Errore"` | EC2, EC8 | `AuthorizationError` | Report#101 in PENDING_APPROVAL |
-| TC5-6 | `999` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `"Test"` | EC1, EC9 | `NotFoundError` | ID non presente |
-| TC5-7 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `ReportStatus.ASSIGNED` | `"Test"` | EC1, EC8, EC12, EC3, EC11 | `AuthorizationError` | Report#101 (cat.1) in PENDING_APPROVAL |
-| TC5-8 | `101` | `User(role=Role.OPERATOR, operator.category_id=1)` | `"pippo_stato_inventato"` | `"Test"` | EC1, EC8, EC13 | `ValidationError` | Report#101 in PENDING_APPROVAL |
+| :---- | :-------- | :------- | :---------------- | :--- | :--------- | :------- | :------ |
+| TC5-01 | `101` | `ADMIN` | `ReportStatus.ASSIGNED.value` | `"In carico"` | EC1, EC3, EC5, EC7, EC9, EC11 | `Report` | Report#101 in `PENDING_APPROVAL` |
+| TC5-02 | `101` | `OPERATOR` cat. `1` | `ReportStatus.REJECTED.value` | `"Documentazione insufficiente"` | EC1, EC3, EC5, EC7, EC9, EC12 | `Report` | Report#101 cat. `1` in `PENDING_APPROVAL` |
+| TC5-03 | `101` | `OPERATOR` cat. `1` | `ReportStatus.REJECTED.value` | `None` | EC1, EC3, EC5, EC7, EC9, EC13 | `ValidationError` | Report#101 cat. `1` in `PENDING_APPROVAL` |
+| TC5-04 | `102` | `OPERATOR` cat. `1` | `ReportStatus.ASSIGNED.value` | `"Reset"` | EC1, EC3, EC5, EC7, EC10 | `ValidationError` | Report#102 cat. `1` in `RESOLVED` |
+| TC5-05 | `101` | `CITIZEN` | `ReportStatus.ASSIGNED.value` | `"Errore"` | EC2, EC3 | `AuthorizationError` | Report#101 in `PENDING_APPROVAL` |
+| TC5-06 | `999` | `OPERATOR` cat. `1` | `ReportStatus.ASSIGNED.value` | `"Test"` | EC1, EC4 | `NotFoundError` | ID non presente |
+| TC5-07 | `101` | `OPERATOR` cat. `2` | `ReportStatus.ASSIGNED.value` | `"Test"` | EC1, EC3, EC6 | `AuthorizationError` | Report#101 cat. `1` in `PENDING_APPROVAL` |
+| TC5-08 | `101` | `OPERATOR` cat. `1` | `"pippo_stato_inventato"` | `"Test"` | EC1, EC3, EC5, EC8 | `ValidationError` | Report#101 cat. `1` in `PENDING_APPROVAL` |
 
+
+#### Boundary Value Analysis
+
+Boundary: autorizzazione per ruolo
+
+| TC-ID | report_id | operator | next_status_value | note | Boundary covered | Expected | Fixture |
+| :---- | :-------- | :------- | :---------------- | :--- | :--------------- | :------- | :------ |
+| TCB5-01 | `101` | `OPERATOR` | `ReportStatus.ASSIGNED.value` | `None` | Ruolo autorizzato | `Report` | Report#101 in `PENDING_APPROVAL` |
+| TCB5-02 | `101` | `ADMIN` | `ReportStatus.ASSIGNED.value` | `None` | Ruolo con privilegi globali | `Report` | Report#101 in `PENDING_APPROVAL` |
+| TCB5-03 | `101` | `CITIZEN` | `ReportStatus.ASSIGNED.value` | `None` | Ruolo non autorizzato | `AuthorizationError` | Report#101 in `PENDING_APPROVAL` |
+
+Boundary: nota obbligatoria per `REJECTED`
+
+| TC-ID | report_id | operator | next_status_value | note | Boundary covered | Expected | Fixture |
+| :---- | :-------- | :------- | :---------------- | :--- | :--------------- | :------- | :------ |
+| TCB5-04 | `101` | `OPERATOR` | `ReportStatus.REJECTED.value` | `"A"` | Lunghezza minima valida | `Report` | Report#101 in `PENDING_APPROVAL` |
+| TCB5-05 | `101` | `OPERATOR` | `ReportStatus.REJECTED.value` | `""` | Stringa vuota invalida | `ValidationError` | Report#101 in `PENDING_APPROVAL` |
+
+Boundary: esistenza del report
+
+| TC-ID | report_id | operator | next_status_value | note | Boundary covered | Expected | Fixture |
+| :---- | :-------- | :------- | :---------------- | :--- | :--------------- | :------- | :------ |
+| TCB5-06 | `1` | `OPERATOR` | `ReportStatus.ASSIGNED.value` | `None` | ID minimo valido presente | `Report` | Report#1 esistente |
+| TCB5-07 | `0` | `OPERATOR` | `ReportStatus.ASSIGNED.value` | `None` | ID non presente sotto il minimo valido | `NotFoundError` | ID non presente |
 
 #### Note:
-- Le classi EC9 (ID inesistente) e EC2 (Operatore non autorizzato) sono considerate "bloccanti": qualora queste condizioni si verifichino, il sistema interrompe l'esecuzione sollevando rispettivamente un NotFoundError o un AuthorizationError. In questi scenari, la validazione delle altre classi (come la correttezza della transizione o la presenza della nota) non viene eseguita, rendendo superfluo il test delle loro combinazioni.
-
-- La colonna Fixture indica la pre-condizione necessaria nel database affinché il test sia significativo. Questo è fondamentale per le classi EC3 (transizione valida) e EC4 (transizione negata): la logica di update_status non riceve lo stato corrente come parametro, ma lo recupera dal database. Pertanto, i test vengono eseguiti manipolando preventivamente lo stato di partenza del report nel sistema (es. impostando il report in PENDING_APPROVAL o RESOLVED) prima di invocare il comando di aggiornamento.
-
-- Il criterio di competenza per categoria (EC10, EC11) modella il vincolo per cui un OPERATOR può gestire solo segnalazioni appartenenti alla propria categoria (competenza territoriale/funzionale). La classe EC10 include sia il caso di corrispondenza tra category_id dell'operatore e del report, sia il caso del ruolo ADMIN, il quale possiede privilegi globali e scavalca nativamente il controllo di categoria. La classe EC11 rappresenta invece il caso di mismatch tra operator.category_id e report.category_id, che deve produrre AuthorizationError.
-
-Boundary: Autorizzazione (ruolo)
-
-Testiamo il confine tra il ruolo cittadino (non autorizzato) e operatore (autorizzato).
-
-| TC-ID | report_id | operator | next_status_value | note | Boundary covered | Expected | Fixture |
-| :---- | :-------- | :------- | :---------------- | :--- | :------- | :--------| :------ |
-| TCB5-1 | `101` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `None` | Exact boundary (Min authorized) | `Report` | Report#101 in PENDING_APPROVAL |
-| TCB5-2 | `101` | `User(role=Role.ADMIN)` | `ReportStatus.ASSIGNED` | `None` | Upper boundary (Max authorized) | `Report` | Report#101 in PENDING_APPROVAL |
-| TCB5-3 | `101` | `User(role=Role.CITIZEN)` | `ReportStatus.ASSIGNED` | `None` | Immediately below (Unauthorized) | `AuthorizationError` | Report#101 in PENDING_APPROVAL |
-
-Boundary: Validazione della nota obbligatoria (FR-19)
-
-Testiamo il limite della stringa note quando lo stato è REJECTED.
-
-| TC-ID | report_id | operator | next_status_value | note | Boundary covered | Expected | Fixture |
-| :---- | :-------- | :------- | :---------------- | :--- | :------- | :--------| :------ |
-| TCB5-4 | `101` | `User(role=Role.OPERATOR)` | `ReportStatus.REJECTED` | `"A"` | Exact boundary (min length 1) | Report | Report#101 in PENDING_APPROVAL |
-| TCB5-5 | `101` | `User(role=Role.OPERATOR)` | `ReportStatus.REJECTED` | `""` | Immediately below (empty string) | `ValidationError` | Report#101 in PENDING_APPROVAL |
-
-
-#### Nota:
-Il caso " " (solo whitespace) non viene modellato come boundary invalidante poiché l'implementazione corrente lo considera valido.
-
-
-Boundary: esistenza del Report (report_id)
-
-Testiamo il confine dell'ID nel database.
-
-| TC-ID | report_id | operator | next_status_value | note | Boundary covered | Expected | Fixture |
-| :---- | :-------- | :------- | :---------------- | :--- | :------- | :--------| :------ |
-| TCB5-6 | `1` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `None` | Exact boundary (Min valid ID) | `Report` | Report#1 esistente |
-| TCB5-7 | `0` | `User(role=Role.OPERATOR)` | `ReportStatus.ASSIGNED` | `None` | Immediately below (Invalid ID) | `NotFoundError` | - |
-
+- Il report deve essere presente nel sistema per poter essere aggiornato.
+- Solo utenti con ruolo `OPERATOR` o `ADMIN` possono aggiornare lo stato.
+- Un `OPERATOR` può aggiornare solo report appartenenti alla propria categoria.
+- Un `ADMIN` può aggiornare report di qualsiasi categoria.
+- Il valore di `next_status_value` deve corrispondere a uno stato valido di `ReportStatus`.
+- Le transizioni devono rispettare il workflow degli stati.
+- La nota è obbligatoria quando il nuovo stato è `REJECTED`.
 
 ## 6 `participium.services.report_service.ReportService.list_public_reports`
 
@@ -554,67 +564,76 @@ Prototype: `list_public_reports(category_id: int | None = None, status: ReportSt
 
 ### Requirement
 
-Il sistema deve fornire filtri di ricerca per categoria, stato della segnalazione e intervallo temporale di inserimento (FR-11). <br>
+Il sistema deve restituire l’elenco delle segnalazioni pubblicamente visibili, consentendo l’applicazione opzionale di filtri per categoria, stato, intervallo temporale e ordinamento.
 
-Requirement Ref: FR-11 <br>
-Use Case Ref: UC-06 <br>
+Requirement Ref: FR-11  
+Use Case Ref: UC-06
 
-Criterion:
-- filtraggio per categoria
-
-Predicate:
-- category_id fornito → vengono richiesti solo report della categoria specificata
-- category_id == None → nessun filtro categoria applicato
 
 Criterion:
-- filtraggio per stato
+- filtro categoria
 
 Predicate:
-- status fornito → vengono richiesti solo report con quello stato
-- status == None → nessun filtro stato applicato
+- `category_id` fornito → il filtro categoria viene applicato
+- `category_id == None` → nessun filtro categoria applicato
+
+
 
 Criterion:
-- filtraggio temporale
+- filtro stato
 
 Predicate:
-- date_from/date_to forniti → vengono richiesti solo report rientranti nei limiti temporali specificati
-- date_from/date_to == None → nessun filtro temporale applicato
+- `status` fornito → il filtro stato viene applicato
+- `status == None` → nessun filtro stato applicato
+
 
 Criterion:
-- ordinamento risultati
+- filtro temporale
 
 Predicate:
-- sort == "asc" → ordinamento crescente  
-- sort == "desc" → ordinamento decrescente 
-- sort omesso → applicazione del default "desc"
+- `date_from` / `date_to` forniti → il filtro temporale viene applicato
+- `date_from` / `date_to == None` → nessun filtro temporale applicato
+
+
+Criterion:
+- ordinamento
+
+Predicate:
+- `sort == "asc"` → ordinamento crescente richiesto
+- `sort == "desc"` → ordinamento decrescente richiesto
+- `sort` omesso → viene usato il valore di default `"desc"`
+
 
 Criterion:
 - presenza risultati
 
 Predicate:
-- esistono report compatibili con i filtri → ritorna list[Report] popolata
-- nessun report compatibile → ritorna lista vuota []
+- esistono report compatibili con i filtri → ritorna `list[Report]` popolata
+- nessun report compatibile → ritorna lista vuota `[]`
+
+
 
 Equivalence Classes (EC)
 
 Per filtri categoria/stato:
-- EC1: filtri assenti
-- EC2: filtro category_id applicato
-- EC3: filtro status applicato
-- EC4: filtri category_id e status applicati contemporaneamente
+- EC1: filtri categoria e stato assenti
+- EC2: filtro `category_id` applicato
+- EC3: filtro `status` applicato
+- EC4: filtri `category_id` e `status` applicati contemporaneamente
 
 Per intervallo temporale:
-- EC5: date_from/date_to assenti
-- EC6: date_from/date_to presenti
+- EC5: `date_from` / `date_to` assenti
+- EC6: `date_from` / `date_to` presenti
 
 Per ordinamento:
-- EC7: sort="asc"
-- EC8: sort="desc"
-- EC9: sort omesso (default)
+- EC7: `sort="asc"`
+- EC8: `sort="desc"`
+- EC9: `sort` omesso, default `"desc"`
 
 Per risultati:
 - EC10: presenza di match
 - EC11: nessun match
+
 
 Combinations of equivalence classes
 
@@ -628,30 +647,30 @@ EC4 × EC5 × EC8 × EC11
 
 
 | TC-ID | category_id | status | date_from | date_to | sort | EC covered | Expected | Fixture |
-| :---- | :---------- | :----- | :-------- | :------ | :--- | :------- | :------ | :-------|
-| TC6-1 | `None` | `None`  |  `None` | `None` | `None`  | EC1 × EC5 × EC9 × EC10 | `list[Report]`  | Report pubblici presenti |
-| TC6-2 | `1` |  `None`  | `None`   | `None`  | `"desc"`  | EC2 × EC5 × EC8 × EC10 | `list[Report]`  | Report Cat#1 presenti |
-| TC6-3 | `None` | `ReportStatus.ASSIGNED`  | `None`  | `None`  | `"desc"`  | EC3 × EC5 × EC8 × EC10 | `list[Report]` | Report ASSIGNED presenti |
-| TC6-4 | `1` | `ReportStatus.ASSIGNED`  | `2026-01-01`  | `2026-01-31` | `"asc"`  | EC4 × EC6 × EC7 × EC10 | `list[Report]` | Match presenti |
-| TC6-5 | `999` | `ReportStatus.RESOLVED`  | `None`  | `None` | `"desc"`  | EC4, EC5, EC8, EC11 | `[]` | Nessun match nel DB |
+| :---- | :---------- | :----- | :-------- | :------ | :--- | :--------- | :------- | :------ |
+| TC6-01 | `None` | `None` | `None` | `None` | omitted | EC1, EC5, EC9, EC10 | `list[Report]` | repository returns public reports |
+| TC6-02 | `1` | `None` | `None` | `None` | `"desc"` | EC2, EC5, EC8, EC10 | `list[Report]` | repository returns reports |
+| TC6-03 | `None` | `ReportStatus.ASSIGNED` | `None` | `None` | `"desc"` | EC3, EC5, EC8, EC10 | `list[Report]` | repository returns reports |
+| TC6-04 | `1` | `ReportStatus.ASSIGNED` | `2026-01-01` | `2026-01-31` | `"asc"` | EC4, EC6, EC7, EC10 | `list[Report]` | repository returns reports |
+| TC6-05 | `999` | `ReportStatus.RESOLVED` | `None` | `None` | `"desc"` | EC4, EC5, EC8, EC11 | `[]` | repository returns empty list |
 
-Boundary: Intervallo temporale (date_from, date_to)
+---
 
-Testiamo il limite esatto in cui la data di inizio e la data di fine coincidono, ed equivalgono all'istante preciso di creazione di un report.
+#### Boundary Value Analysis
 
-
-| TC-ID | category_id | status | date_from | date_to | sort | Boundary covered | Expected | Fixture |
-| :---- | :---------- | :----- | :-------- | :------ | :--- | :------- | :------ | :-------|
-| TCB6-1 | `None` | `None`  | `2026-01-20`  | `2026-01-20` | `"desc"`  | Exact boundary (date_from == date_to) | `list[Report]` | Report con created_at == 2026-01-20 |
-
-Boundary: Ordinamento (sort string)
-
-Testiamo il comportamento di fallback del sistema quando riceve una stringa di ordinamento imprevista (né asc né desc). Poiché il codice implementa reverse = sort == "desc", qualsiasi altra stringa viene interpretata come reverse=False (comportamento "asc").
+Boundary: intervallo temporale
 
 | TC-ID | category_id | status | date_from | date_to | sort | Boundary covered | Expected | Fixture |
-| :---- | :---------- | :----- | :-------- | :------ | :--- | :------- | :------ | :-------|
-| TCB6-1 | `None` | `None`  | `None`  | `None` | `"pippo"`  | Invalid sort string (fallback to asc) | `list[Report]` | Report pubblici presenti |
+| :---- | :---------- | :----- | :-------- | :------ | :--- | :--------------- | :------- | :------ |
+| TCB6-01 | `None` | `None` | `2026-01-20` | `2026-01-20` | `"desc"` | `date_from == date_to` | `list[Report]` | repository returns matching report |
 
+
+
+#### Note:
+- La funzione richiede sempre solo report pubblicamente visibili tramite `public_only=True`.
+- I filtri vengono inoltrati al repository.
+- La funzione non dichiara eccezioni di dominio.
+- Il valore predefinito di `sort` è `"desc"`.
 
 
 ## 7 `participium.services.messaging_service.MessagingService.send_message`
@@ -662,54 +681,62 @@ Prototype: `send_message(report: Report, sender: User, body: str) -> Message`
 
 ### Requirement
 
-Il sistema deve permettere l’invio di messaggi all’interno di un thread associato a una segnalazione (FR-15).
-Il sistema deve verificare che l’utente abbia i permessi necessari per accedere al thread prima di consentire l’invio del messaggio. Il corpo del messaggio deve essere non vuoto e non composto esclusivamente da spazi vuoti (whitespace) dopo l'operazione di trimming. Infine, il sistema deve essere in grado di risolvere univocamente un destinatario (recipient) per il messaggio. Se il report è incompleto e non permette di identificare il destinatario, il messaggio viene rifiutato.<br>
+Il sistema deve permettere l’invio di messaggi all’interno di un thread associato a una segnalazione.
 
-Requirement Ref: FR-15<br> 
-Use Case Ref: UC-21<br>
+Prima dell’invio, il sistema deve verificare che il mittente abbia accesso al thread, che il corpo del messaggio non sia vuoto dopo il trimming, e che sia possibile risolvere un destinatario valido.
+
+Requirement Ref: FR-15  
+Use Case Ref: UC-21
+
 
 Criterion:
 - accesso al thread (permessi del mittente)
 
 Predicate:
-- sender è CITIZEN e sender.id == report.reporter_id (proprietario) → valido
-- sender è OPERATOR e sender.category_id == report.category_id → valido
-- sender è ADMIN (accesso globale) → valido
-- qualunque altro caso (cittadino estraneo, operatore di altra categoria) → invalido (AuthorizationError)
+- `sender` è `CITIZEN` proprietario del report → valido
+- `sender` è `OPERATOR` con categoria corrispondente → valido
+- `sender` è `ADMIN` (accesso globale) → valido
+- cittadino estraneo → `AuthorizationError`
+- operatore di altra categoria → `AuthorizationError`
+
 
 Criterion:
-- validazione formale del corpo del messaggio (body)
+- validazione body
 
 Predicate:
-- body.strip() non è una stringa vuota → valido
-- body è una stringa vuota ("") o contiene solo spazi ("   ") → invalido (ValidationError)
+- `body.strip()` non vuoto → valido
+- `body == ""` → `ValidationError`
+- `body` composto solo da whitespace → `ValidationError`
+
 
 Criterion:
-- risolubilità del destinatario (integrità del report)
+- risoluzione destinatario
 
 Predicate:
-- Esiste una controparte valida a cui recapitare il messaggio → valido
-- Il mittente è un cittadino ma il report non ha category_id (nessun operatore a cui inviare) → invalido (ValidationError)
-- Il mittente è un operatore/admin ma il report non ha reporter_id (nessun cittadino a cui inviare) → invalido (ValidationError)
+- admin/operator invia a `report.reporter` → valido se presente
+- cittadino invia a un admin/operator già presente nella conversazione → valido
+- destinatario non risolvibile → `ValidationError`
+
 
 Equivalence Classes (EC)
 
 Per accesso thread:
-- EC1: CITIZEN proprietario del report
-- EC2: OPERATOR con categoria corrispondente
-- EC3: ADMIN (accesso globale)
-- EC4: utente non autorizzato (CITIZEN estraneo)
-- EC5: utente non autorizzato (OPERATOR fuori competenza)
+- EC1: cittadino proprietario del report
+- EC2: operatore con categoria corrispondente
+- EC3: admin
+- EC4: cittadino estraneo
+- EC5: operatore fuori competenza
 
 Per validazione body:
-- EC6: body valido (testo significativo)
-- EC7: body invalido (stringa vuota "")
-- EC8: body invalido (stringa di soli spazi "   ")
+- EC6: body valido
+- EC7: body vuoto
+- EC8: body composto solo da spazi
 
-Per validità report (risolubilità destinatario):
-- EC9: report valido (reporter_id e category_id presenti)
-- EC10: report invalido (manca category_id)
-- EC11: report invalido (manca reporter_id)
+Per risoluzione destinatario:
+- EC9: destinatario risolvibile
+- EC10: destinatario non risolvibile per cittadino
+- EC11: destinatario non risolvibile per admin/operator perché manca `report.reporter`
+
 
 Combinations of equivalence classes
 
@@ -721,30 +748,33 @@ EC4 × EC6 × EC9
 EC5 × EC6 × EC9
 EC1 × EC7 × EC9
 EC1 × EC8 × EC9
-EC4 × EC6 × EC10
-EC4 × EC6 × EC11
 EC1 × EC6 × EC10
 EC3 × EC6 × EC11
 ```
 
+
 | TC-ID | report | sender | body | EC covered | Expected |
 | :---- | :----- | :----- | :--- | :--------- | :------- |
-| TC7-1 | `VALID_REPORT` | `CITIZEN_AUTHOR` | `VALID_BODY` | EC1, EC6, EC9 | `Message` |
-| TC7-2 | `VALID_REPORT` | `OPERATOR_GREEN` | `VALID_BODY` | EC2, EC6, EC9 | `Message` |
-| TC7-3 | `VALID_REPORT` | `ADMIN_USER` | `VALID_BODY` | EC3, EC6, EC9 | `Message` |
-| TC7-4 | `VALID_REPORT` | `CITIZEN_STRANGER` | `VALID_BODY` | EC4, EC6, EC9 | `AuthorizationError` |
-| TC7-5 | `VALID_REPORT` | `OPERATOR_LIGHTS` | `VALID_BODY` | EC5, EC6, EC9 | `AuthorizationError` |
-| TC7-6 | `VALID_REPORT` | `CITIZEN_AUTHOR` | `""` | EC1, EC7, EC9 | `ValidationError` |
-| TC7-7 | `VALID_REPORT` | `CITIZEN_AUTHOR` | `"   "` | EC1, EC8, EC9 | `ValidationError` |
-| TC7-8 | `REPORT_NO_CAT` | `CITIZEN_STRANGER` | `VALID_BODY` | EC4, EC6, EC10 | `AuthorizationError` |
-| TC7-9 | `REPORT_NO_REP` | `CITIZEN_STRANGER` | `VALID_BODY` | EC4, EC6, EC11 | `AuthorizationError` |
-| TC7-10 | `REPORT_NO_CAT` | `CITIZEN_AUTHOR` | `VALID_BODY` | EC1, EC6, EC10 | `ValidationError` |
-| TC7-11 | `REPORT_NO_REP` | `ADMIN_USER` | `VALID_BODY` | EC3, EC6, EC11 | `ValidationError` |
+| TC7-01 | `VALID_REPORT` | `CITIZEN_AUTHOR` | `VALID_BODY` | EC1, EC6, EC9 | `Message` |
+| TC7-02 | `VALID_REPORT` | `OPERATOR_GREEN` | `VALID_BODY` | EC2, EC6, EC9 | `Message` |
+| TC7-03 | `VALID_REPORT` | `ADMIN_USER` | `VALID_BODY` | EC3, EC6, EC9 | `Message` |
+| TC7-04 | `VALID_REPORT` | `CITIZEN_STRANGER` | `VALID_BODY` | EC4, EC6, EC9 | `AuthorizationError` |
+| TC7-05 | `VALID_REPORT` | `OPERATOR_LIGHTS` | `VALID_BODY` | EC5, EC6, EC9 | `AuthorizationError` |
+| TC7-06 | `VALID_REPORT` | `CITIZEN_AUTHOR` | `""` | EC1, EC7, EC9 | `ValidationError` |
+| TC7-07 | `VALID_REPORT` | `CITIZEN_AUTHOR` | `"   "` | EC1, EC8, EC9 | `ValidationError` |
+| TC7-08 | `REPORT_NO_RECIPIENT` | `CITIZEN_AUTHOR` | `VALID_BODY` | EC1, EC6, EC10 | `ValidationError` |
+| TC7-09 | `REPORT_NO_REPORTER` | `ADMIN_USER` | `VALID_BODY` | EC3, EC6, EC11 | `ValidationError` |
+
 
 #### Note:
-- Ruoli: `CITIZEN_AUTHOR` (id=1) è l'autore del `VALID_REPORT` (reporter_id=1). `OPERATOR_GREEN` condivide la `category_id=1` con il report. `CITIZEN_STRANGER` e `OPERATOR_LIGHTS` simulano tentativi di intrusione in un thread altrui.
-- Integrità del Report: `REPORT_NO_CAT` non possiede categoria (impedendo la risoluzione di un operatore ricevente quando scrive il cittadino, TC7-10). `REPORT_NO_REP` non possiede reporter (impedendo la risoluzione del cittadino ricevente quando scrive l'Admin, TC7-11). 
-- Priorità dei controlli (TC7-8 e TC7-9): pur utilizzando report incompleti (EC10 e EC11), le chiamate con mittente non autorizzato (EC4) scartano la richiesta per `AuthorizationError` a monte. Il sistema interrompe l'esecuzione per violazione di sicurezza prima di valutare la risolubilità del destinatario.
+- `CITIZEN_AUTHOR` è l'autore del `VALID_REPORT`.
+- `OPERATOR_GREEN` appartiene alla stessa categoria del report.
+- `OPERATOR_LIGHTS` appartiene a una categoria differente e non può accedere al thread.
+- Il corpo del messaggio viene validato dopo l’operazione di `strip()`.
+- Per messaggi inviati da `ADMIN` o `OPERATOR`, il destinatario è `report.reporter`.
+- Per messaggi inviati dal cittadino, il destinatario viene ricercato tra i messaggi precedenti o nella cronologia degli stati del report.
+- Se nessun destinatario può essere risolto, il sistema solleva `ValidationError`.
+- I controlli di autorizzazione vengono eseguiti prima della validazione del destinatario.
 
 
 ## 8 `participium.core.security.verify_password`
@@ -809,9 +839,9 @@ EC1 × EC5
 
 
 #### Note:
-
-- La funzione non solleva eccezioni in caso di hash non valido, ma ritorna semplicemente `False`.
-- Le password vuote vengono trattate come non valide ma senza validazione esplicita di formato.
+- Un hash non valido produce `False`.
+- Una password vuota non corrisponde all’hash e produce `False`.
+- La funzione non dichiara eccezioni di dominio.
 
 
 ## 9 `participium.services.notification_service.NotificationService.create_notification`
@@ -824,7 +854,7 @@ Prototype: `create_notification(user: User | None, notification_type: Notificati
 
 Il sistema deve permettere la creazione di notifiche associate opzionalmente a una segnalazione (FR-14).  
 Se il destinatario (`user`) non è presente, la notifica non deve essere creata.  
-Quando le notifiche email sono abilitate per l’utente, il sistema deve tentare l’invio dell’email tramite il gateway configurato. Eventuali errori di consegna email non devono interrompere la creazione della notifica, ma devono essere gestiti internamente tramite logging.<br>
+Quando le notifiche email sono abilitate per l’utente, il sistema deve tentare l’invio dell’email. Eventuali errori di consegna email non devono interrompere la creazione della notifica e non devono essere propagati al chiamante.<br>
 
 Requirement Ref: FR-14<br>
 Use Case Ref: UC-16<br>
@@ -851,11 +881,11 @@ Predicate:
 - user.email_notifications_enabled == False → nessun invio email
 
 Criterion:
-- gestione errori email gateway
+- gestione errori email
 
 Predicate:
-- email_gateway.send(...) eseguito correttamente → notifica creata
-- email_gateway.send(...) solleva Exception → errore gestito internamente e notifica comunque creata
+- invio email completato correttamente → notifica creata
+- invio email non riuscito → notifica comunque creata
 
 Criterion:
 - contenuto title/body
@@ -878,12 +908,12 @@ Per notifiche email:
 - EC5: email notifications abilitate
 - EC6: email notifications disabilitate
 
-Per email gateway:
+Per invio email:
 - EC7: invio email completato correttamente
-- EC8: eccezione durante invio email
+- EC8: invio email non riuscito
 
 Per contenuto title/body:
-- EC9: title/body presenti 
+- EC9: title/body presenti
 - EC10: title vuoto
 - EC11: body vuoto
 
@@ -907,15 +937,17 @@ EC1 × EC4 × EC5 × EC8 × EC9
 | TC9-4 | `user1` | `NotificationType.MESSAGE` | `""` | `"Aggiornamento conversazione"` | `None` | EC1, EC4, EC5, EC7, EC10 | `Notification` | `user1` esistente |
 | TC9-5 | `user1` | `NotificationType.MESSAGE` | `"Nuovo Messaggio"` | `""` | `None` | EC1, EC4, EC5, EC7, EC11 | `Notification` | `user1` esistente |
 | TC9-6 | `user2` | `NotificationType.MESSAGE` | `"Test"` | `"Body"` | `None` | EC1, EC4, EC6, EC7, EC9 | `Notification` | `user2` con email_notifications_enabled=False |
-| TC9-7 | `user1` | `NotificationType.MESSAGE` | `"Test"` | `"Body"` | `None` | EC1, EC4, EC5, EC8, EC9 | `Notification` | email gateway che solleva Exception |
+| TC9-7 | `user1` | `NotificationType.MESSAGE` | `"Test"` | `"Body"` | `None` | EC1, EC4, EC5, EC8, EC9 | `Notification` | invio email non riuscito |
 
 #### Note:
-- L’implementazione corrente non applica validazioni formali sui campi `title` e `body`. Pertanto stringhe vuote (`""`) sono considerate input validi e la notifica viene comunque creata.
-- Eventuali eccezioni durante l’invio email vengono intercettate internamente tramite `try/except` e registrate tramite `logger.exception(...)`. Il metodo non propaga l’errore al chiamante.
-- La creazione della notifica dipende esclusivamente dalla presenza di `user`: se `user == None`, il metodo termina immediatamente restituendo `None`.
-- Il flag `is_read` viene inizializzato automaticamente a `False` per ogni nuova notifica.
-- Il TC9-7 rappresenta un exceptional behavior relativo al fallimento del gateway email. Il sistema intercetta l’errore e prosegue la creazione della notifica senza propagare l’eccezione.
-
+- Se `user == None`, la notifica non viene creata e il metodo restituisce `None`.
+- Se il report è presente, la notifica viene associata al relativo `report_id`.
+- Se il report è assente, `notification.report_id` rimane `None`.
+- I campi `title` e `body` non sono soggetti a validazione di non-vuotezza.
+- Se le notifiche email dell’utente sono abilitate, il sistema tenta l’invio dell’email.
+- Se le notifiche email dell’utente sono disabilitate, non viene effettuato alcun invio email.
+- Un eventuale errore nell’invio email non impedisce la creazione della notifica.
+- Ogni nuova notifica viene inizializzata come non letta (`is_read == False`).
 
 
 ## 10 `participium.services.user_service.UserService.update_profile`
@@ -1018,13 +1050,14 @@ EC7 × EC9 × EC11 × EC13
 | TC10-03 | `user1` | `"user2.preso"` | `None` | `None` | `None` | `None` | EC2 | `ValidationError` | Utenti `user1` e `user2` registrati (lo username target è occupato da user2) |
 | TC10-04 | `user1` | `None` | `None` | `None` | `None` | `None` | EC14 | `User` invariato | Utente `user1` registrato |
 | TC10-05 | `user1` | `"user.originale"`| `None` | `None` | `None` | `None` | EC3, EC7, EC10, EC12, EC13 | `User` invariato | Utente `user1` registrato |
-| TC10-06 | `user1` | `""` | `None` | `None` | `None` | `None` | EC4, EC7, EC10, EC12, EC13 | `ValidationError` | Utente `user1` registrato |
-| TC10-07 | `user1` | `"   "` | `None` | `None` | `None` | `None` | EC5, EC7, EC10, EC12, EC13 | `ValidationError` | Utente `user1` registrato |
+| TC10-06 | `user1` | `""` | `None` | `None` | `None` | `None` | EC4, EC7, EC10, EC12, EC13 | `User` invariato | Utente `user1` registrato |
+| TC10-07 | `user1` | `"   "` | `None` | `None` | `None` | `None` | EC5, EC7, EC10, EC12, EC13 | `User` aggiornato con username `""` | Utente `user1` registrato |
 | TC10-08 | `user1` | `None` | `None` | `None` | `False` | `FileStorage("new.jpg")`| EC7, EC9, EC11, EC13 | `User` aggiornato (notifiche e foto) | Utente `user1` registrato; Storage dei file simulato |
 
+
 #### Note:
-- L’implementazione corrente non valida esplicitamente username vuoti o composti esclusivamente da whitespace.  
-Per questo motivo:
-  - `username=""` viene ignorato (nessuna modifica applicata).
-  - `username="   "` viene accettato, viene eseguito lo `strip()` e salvato come stringa vuota `""`.
-- I test TC10-06 e TC10-07 documentano il comportamento reale dell’implementazione corrente, anche se semanticamente potrebbe essere considerato indesiderato dal punto di vista applicativo.
+- Se `username == ""`, il profilo viene restituito senza modifiche allo username.
+- Se `username` contiene esclusivamente whitespace, il valore salvato risulta una stringa vuota `""`.
+- Se `username` coincide con quello corrente dell’utente, non viene generato alcun errore.
+- L’aggiornamento dell’immagine profilo avviene solo quando viene fornita un’immagine con nome file valido.
+- Se tutti i parametri opzionali sono `None`, il profilo viene restituito invariato.

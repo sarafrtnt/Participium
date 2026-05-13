@@ -2,11 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from participium.core.exceptions import NotFoundError, AuthorizationError
 from participium.models.enums import NotificationType
 from participium.models.notification import Notification
-from participium.models.user import User
 from participium.models.report import Report
+from participium.models.user import User
 from participium.services.notification_service import NotificationService
 
 
@@ -34,6 +33,7 @@ class FakeEmailGateway:
         if self.should_fail:
             raise Exception("Email error")
         self.sent.append((email, title, body))
+
 
 # Fixture
 
@@ -71,7 +71,7 @@ def user2():
 def report1(user1):
     return Report(
         id=10,
-        reporter_id=user1.id
+        reporter_id=user1.id,
     )
 
 
@@ -80,7 +80,7 @@ def service():
     return NotificationService(
         session=FakeSession(),
         notification_repository=FakeNotificationRepo(),
-        email_gateway=FakeEmailGateway()
+        email_gateway=FakeEmailGateway(),
     )
 
 
@@ -93,7 +93,7 @@ def test_create_notification_user_none(service):
         notification_type=NotificationType.SYSTEM,
         title="Test",
         body="Test body",
-        report=None
+        report=None,
     )
 
     assert result is None
@@ -106,7 +106,7 @@ def test_create_notification_with_report(service, user1, report1):
         notification_type=NotificationType.STATUS_CHANGE,
         title="Aggiornamento",
         body="Stato cambiato",
-        report=report1
+        report=report1,
     )
 
     assert isinstance(result, Notification)
@@ -115,6 +115,9 @@ def test_create_notification_with_report(service, user1, report1):
     assert result.title == "Aggiornamento"
     assert result.body == "Stato cambiato"
     assert result.is_read is False
+    assert service.email_gateway.sent == [
+        ("user1@example.com", "Aggiornamento", "Stato cambiato")
+    ]
 
 
 # TC9-3
@@ -124,11 +127,14 @@ def test_create_notification_without_report(service, user1):
         notification_type=NotificationType.MESSAGE,
         title="Messaggio",
         body="Contenuto",
-        report=None
+        report=None,
     )
 
     assert isinstance(result, Notification)
     assert result.report_id is None
+    assert service.email_gateway.sent == [
+        ("user1@example.com", "Messaggio", "Contenuto")
+    ]
 
 
 # TC9-4
@@ -138,7 +144,7 @@ def test_create_notification_empty_title(service, user1):
         notification_type=NotificationType.MESSAGE,
         title="",
         body="Contenuto",
-        report=None
+        report=None,
     )
 
     assert isinstance(result, Notification)
@@ -152,7 +158,7 @@ def test_create_notification_empty_body(service, user1):
         notification_type=NotificationType.MESSAGE,
         title="Titolo",
         body="",
-        report=None
+        report=None,
     )
 
     assert isinstance(result, Notification)
@@ -166,10 +172,11 @@ def test_create_notification_email_disabled(service, user2):
         notification_type=NotificationType.MESSAGE,
         title="Test",
         body="Body",
-        report=None
+        report=None,
     )
 
     assert isinstance(result, Notification)
+    assert service.email_gateway.sent == []
 
 
 # TC9-7
@@ -177,7 +184,7 @@ def test_create_notification_email_exception(user1):
     service = NotificationService(
         session=FakeSession(),
         notification_repository=FakeNotificationRepo(),
-        email_gateway=FakeEmailGateway(should_fail=True)
+        email_gateway=FakeEmailGateway(should_fail=True),
     )
 
     result = service.create_notification(
@@ -185,7 +192,7 @@ def test_create_notification_email_exception(user1):
         notification_type=NotificationType.MESSAGE,
         title="Test",
         body="Body",
-        report=None
+        report=None,
     )
 
     assert isinstance(result, Notification)

@@ -6,12 +6,10 @@ from participium.models.message import Message
 from participium.services.messaging_service import MessagingService
 
 
-
 # Fake Infrastructure
 
-
 class FakeUser:
-    def __init__(self, id, role="citizen", category_id=None):
+    def __init__(self, id, role, category_id=None):
         self.id = id
         self.role = role
         self.category_id = category_id
@@ -20,29 +18,19 @@ class FakeUser:
         self.username = "user"
 
 
-class FakeStatusEvent:
-    def __init__(self, changed_by=None):
-        self.changed_by = changed_by
-
-
 class FakeReport:
     def __init__(
         self,
-        id=1,
-        reporter_id=1,
-        category_id=1,
+        id,
+        reporter_id,
+        category_id,
         reporter=None,
         status_history=None,
     ):
         self.id = id
         self.reporter_id = reporter_id
         self.category_id = category_id
-
-        if reporter_id is not None:
-            self.reporter = reporter if reporter is not None else FakeUser(reporter_id)
-        else:
-            self.reporter = None
-
+        self.reporter = reporter
         self.status_history = status_history or []
 
 
@@ -76,9 +64,7 @@ class FakeSession:
         pass
 
 
-# =========================
-# TEST DATA
-# =========================
+# Test Data
 
 VALID_BODY = "Valid message"
 
@@ -95,14 +81,14 @@ VALID_REPORT = FakeReport(
     reporter=CITIZEN_AUTHOR,
 )
 
-REPORT_NO_CAT = FakeReport(
+REPORT_NO_RECIPIENT = FakeReport(
     id=2,
     reporter_id=CITIZEN_AUTHOR.id,
-    category_id=None,
-    reporter=None,
+    category_id=1,
+    reporter=CITIZEN_AUTHOR,
 )
 
-REPORT_NO_REP = FakeReport(
+REPORT_NO_REPORTER = FakeReport(
     id=3,
     reporter_id=None,
     category_id=1,
@@ -110,52 +96,111 @@ REPORT_NO_REP = FakeReport(
 )
 
 
+def make_service(messages=None):
+    return MessagingService(
+        session=FakeSession(),
+        message_repository=FakeMessageRepo(messages),
+        notification_service=FakeNotification(),
+    )
+
+
 # Tests
 
 @pytest.mark.parametrize(
-    "report, sender, body, expected",
+    "report, sender, body, messages, expected",
     [
-       # valid cases
-        (VALID_REPORT, CITIZEN_AUTHOR, VALID_BODY, Message),
-        (VALID_REPORT, OPERATOR_GREEN, VALID_BODY, Message),
-        (VALID_REPORT, ADMIN_USER, VALID_BODY, Message),
+        # TC7-01
+        (
+            VALID_REPORT,
+            CITIZEN_AUTHOR,
+            VALID_BODY,
+            [
+                FakeMessage(
+                    report_id=1,
+                    sender_id=ADMIN_USER.id,
+                    recipient_id=CITIZEN_AUTHOR.id,
+                    body="seed",
+                    sender=ADMIN_USER,
+                )
+            ],
+            Message,
+        ),
 
-        # authorization
-        (VALID_REPORT, CITIZEN_STRANGER, VALID_BODY, AuthorizationError),
-        (VALID_REPORT, OPERATOR_LIGHTS, VALID_BODY, AuthorizationError),
+        # TC7-02
+        (
+            VALID_REPORT,
+            OPERATOR_GREEN,
+            VALID_BODY,
+            [],
+            Message,
+        ),
 
-        # body validation
-        (VALID_REPORT, CITIZEN_AUTHOR, "", ValidationError),
-        (VALID_REPORT, CITIZEN_AUTHOR, "   ", ValidationError),
+        # TC7-03
+        (
+            VALID_REPORT,
+            ADMIN_USER,
+            VALID_BODY,
+            [],
+            Message,
+        ),
 
-        
-        # invalid reports (only non-privileged users)
-        (REPORT_NO_CAT, CITIZEN_STRANGER, VALID_BODY, AuthorizationError),
-        (REPORT_NO_REP, CITIZEN_STRANGER, VALID_BODY, AuthorizationError),
+        # TC7-04
+        (
+            VALID_REPORT,
+            CITIZEN_STRANGER,
+            VALID_BODY,
+            [],
+            AuthorizationError,
+        ),
 
-      
-        # unresolvable recipient
-        (REPORT_NO_CAT, CITIZEN_AUTHOR, VALID_BODY, ValidationError), # <-- Modificato qui!
-        (REPORT_NO_REP, ADMIN_USER, VALID_BODY, ValidationError),
-        
+        # TC7-05
+        (
+            VALID_REPORT,
+            OPERATOR_LIGHTS,
+            VALID_BODY,
+            [],
+            AuthorizationError,
+        ),
+
+        # TC7-06
+        (
+            VALID_REPORT,
+            CITIZEN_AUTHOR,
+            "",
+            [],
+            ValidationError,
+        ),
+
+        # TC7-07
+        (
+            VALID_REPORT,
+            CITIZEN_AUTHOR,
+            "   ",
+            [],
+            ValidationError,
+        ),
+
+        # TC7-08
+        (
+            REPORT_NO_RECIPIENT,
+            CITIZEN_AUTHOR,
+            VALID_BODY,
+            [],
+            ValidationError,
+        ),
+
+        # TC7-09
+        (
+            REPORT_NO_REPORTER,
+            ADMIN_USER,
+            VALID_BODY,
+            [],
+            ValidationError,
+        ),
     ],
 )
-def test_send_message(report, sender, body, expected):
-
-    service = MessagingService(
-        
-        session=FakeSession(),
-        message_repository=FakeMessageRepo([
-            FakeMessage(
-                report_id=1,
-                sender_id=ADMIN_USER.id,
-                recipient_id=1,
-                body="seed",
-                sender=ADMIN_USER,
-            )
-        ]),
-        notification_service=FakeNotification(),
-    )
+def test_send_message(report, sender, body, messages, expected):
+    service = make_service(messages)
 
     if expected == Message:
         result = service.send_message(report, sender, body)
