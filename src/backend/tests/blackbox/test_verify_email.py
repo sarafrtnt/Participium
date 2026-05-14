@@ -110,3 +110,4 @@ def test_verify_email_used_token():
 
     with pytest.raises(ValidationError):
         service.verify_email("USED")
+
