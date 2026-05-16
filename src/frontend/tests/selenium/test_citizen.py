@@ -22,32 +22,59 @@ def login_as_citizen(driver, base_url, wait):
     wait.until(EC.url_contains("dashboard"))
 
 def test_submit_new_report(driver, base_url):
-    """UC-03"""
+    """UC-03 Extensions 3a, 6a, 6b"""
     wait = WebDriverWait(driver, 15)
     login_as_citizen(driver, base_url, wait)
     
     driver.get(f"{base_url}/reports/new")
     
     title_input = wait.until(EC.visibility_of_element_located((By.ID, "report-title")))
-    title_input.send_keys(f"Report {int(time.time())}")
-    
-    driver.find_element(By.ID, "report-description").send_keys("Test report description.")
-    
     lat_input = driver.find_element(By.ID, "report-latitude")
+    
+    is_title_valid = driver.execute_script("return arguments[0].checkValidity();", title_input)
+    assert is_title_valid is False
+    
     lat_input.send_keys(Keys.CONTROL + "a")
     lat_input.send_keys(Keys.DELETE)
+    is_lat_valid = driver.execute_script("return arguments[0].checkValidity();", lat_input)
+    assert is_lat_valid is False
+    
     lat_input.send_keys("45.0703")
-
-    fd, path = tempfile.mkstemp(suffix=".png")
-    os.write(fd, b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82")
-    os.close(fd)
     
-    driver.find_element(By.ID, "report-photos").send_keys(path)
+    paths = []
+    for _ in range(4):
+        fd, path = tempfile.mkstemp(suffix=".png")
+        os.write(fd, b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82")
+        os.close(fd)
+        paths.append(path)
+        
+    photo_input = driver.find_element(By.ID, "report-photos")
+    photo_input.send_keys("\n".join(paths))
     
-    driver.find_element(By.ID, "new-report-submit").click()
+    error_msg = wait.until(EC.visibility_of_element_located((By.ID, "new-report-error")))
+    assert "at most 3 photos" in error_msg.text
+    
+    title_input.send_keys(f"Report {int(time.time())}")
+    driver.find_element(By.ID, "report-description").send_keys("Test report description.")
+    
+    photo_input.send_keys(paths[0])
+    
+    map_container = wait.until(EC.presence_of_element_located((By.ID, "new-report-map")))
+    driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", map_container)
+    driver.execute_script("arguments[0].click();", map_container)
+    time.sleep(1)
+    
+    submit_btn = driver.find_element(By.ID, "new-report-submit")
+    driver.execute_script("arguments[0].click();", submit_btn)
     
     wait.until(EC.url_contains("reports/"))
     wait.until(EC.presence_of_element_located((By.ID, "report-detail-title-row")))
+    
+    for p in paths:
+        try:
+            os.remove(p)
+        except:
+            pass
 
 def test_follow_report_and_manage_profile(driver, base_url):
     """UC-07, UC-15"""
@@ -58,7 +85,8 @@ def test_follow_report_and_manage_profile(driver, base_url):
     profile_toggle = wait.until(EC.presence_of_element_located((By.ID, "profile-email-notifications")))
     driver.execute_script("arguments[0].click();", profile_toggle)
     
-    driver.find_element(By.ID, "profile-save").click()
+    save_btn = driver.find_element(By.ID, "profile-save")
+    driver.execute_script("arguments[0].click();", save_btn)
     wait.until(EC.visibility_of_element_located((By.ID, "profile-success")))
     
     driver.get(f"{base_url}/")
@@ -84,7 +112,9 @@ def test_citizen_reply_to_message(driver, base_url):
         
         reply_input = wait.until(EC.visibility_of_element_located((By.ID, "report-message-body")))
         reply_input.send_keys("Test reply")
-        driver.find_element(By.ID, "report-message-submit").click()
+        
+        submit_reply = driver.find_element(By.ID, "report-message-submit")
+        driver.execute_script("arguments[0].click();", submit_reply)
         
         wait.until(EC.presence_of_all_elements_located((By.XPATH, "//*[starts-with(@id, 'message-item-')]")))
     except:
