@@ -20,7 +20,7 @@ def login_admin(driver, base_url, wait):
     pwd_input.send_keys("Admin123!")
     driver.find_element(By.ID, "login-submit").click()
     wait.until(EC.url_contains("admin"))
-'''
+
 
 def test_admin_private_statistics_and_config(driver, base_url):
     """UC-13, UC-14"""
@@ -144,7 +144,7 @@ def test_admin_user_management_edit(driver, base_url):
 
     assert True
 
-    
+
 def test_admin_can_edit_user(driver, base_url):
     """UC-14 save"""
 
@@ -155,24 +155,38 @@ def test_admin_can_edit_user(driver, base_url):
     assert len(rows) > 0
 
     row_id = rows[0].get_attribute("id").replace("admin-user-row-","",)
-    field = wait.until(EC.presence_of_element_located((By.ID, f"admin-user-first-name-{row_id}")))
+    field = driver.find_element(By.ID, f"admin-user-first-name-{row_id}")
     original_value = field.get_attribute("value")
     new_value = f"Edited_{original_value}"
     
-    field.send_keys(Keys.CONTROL + "a")
-    field.send_keys(Keys.DELETE)
-    field.send_keys(new_value)
+    try:
+        field.send_keys(Keys.CONTROL + "a")
+        field.send_keys(Keys.DELETE)
+        field.send_keys(new_value)
 
-    time.sleep(1)
-    btn = wait.until(EC.element_to_be_clickable((By.ID,f"admin-user-save-{row_id}")))
-    time.sleep(1)
-    btn.click()
+        wait.until(lambda d: d.find_element(By.ID, f"admin-user-first-name-{row_id}")).get_attribute("value") == new_value
 
-    wait.until(lambda d: d.find_element( By.ID,f"admin-user-first-name-{row_id}",).get_attribute("value") == new_value)
-    updated_value = driver.find_element(By.ID,f"admin-user-first-name-{row_id}",).get_attribute("value")
+        save_btn = wait.until(EC.element_to_be_clickable((By.ID,f"admin-user-save-{row_id}")))
+        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", save_btn)
+        driver.execute_script("arguments[0].click();", save_btn)
+        wait.until(EC.visibility_of_element_located((By.ID, "admin-success")))
 
-    assert updated_value == new_value
-'''
+        assert driver.find_element(
+                By.ID, f"admin-user-first-name-{row_id}"
+            ).get_attribute("value") == new_value
+
+    
+    finally: 
+        field.send_keys(Keys.CONTROL + "a")
+        field.send_keys(Keys.DELETE)
+        field.send_keys(original_value)
+
+        save_btn = wait.until(EC.element_to_be_clickable((By.ID,f"admin-user-save-{row_id}")))
+        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", save_btn)
+        driver.execute_script("arguments[0].click();", save_btn)
+        wait.until(EC.visibility_of_element_located((By.ID, "admin-success")))
+
+
 '''
     # Restore value x repeatable
     r_field = wait.until(EC.presence_of_element_located((By.ID, f"admin-user-first-name-{row_id}")))
@@ -186,4 +200,5 @@ def test_admin_can_edit_user(driver, base_url):
     btnn.click()
 
     wait.until(lambda d: d.find_element(By.ID,f"admin-user-first-name-{row_id}",).get_attribute("value") == original_value)
+    wait.until(EC.visibility_of_element_located((By.ID, "admin-success")))
 '''
