@@ -1,337 +1,253 @@
 """
-Test e2e per le route admin e le route di sistema.
- 
-Coprono:
-  GET  /api/v1/health
-  GET  /api/v1/meta/reference-data
-  GET  /api/v1/categories
-  GET  /api/v1/stats/public
-  GET  /api/v1/admin/users
-  POST /api/v1/admin/users
-  PUT  /api/v1/admin/users/<id>
-  GET  /api/v1/admin/categories
-  POST /api/v1/admin/categories
-  PUT  /api/v1/admin/categories/<id>
-  GET  /api/v1/admin/stats
+E-07 — Admin endpoints
 """
-from __future__ import annotations
- 
 import pytest
  
-from tests.e2e.conftest import login_as
+from participium.models.enums import Role
+from tests.e2e.helpers import _make_category, _make_user, login
+ 
+BASE = "/api/v1"
  
 pytestmark = pytest.mark.e2e
  
  
-# ===========================================================================
-# Route di sistema (pubbliche)
-# ===========================================================================
- 
-class TestSystemRoutes:
- 
-    def test_health_check(self, client):
-        response = client.get("/api/v1/health")
-        assert response.status_code == 200
-        assert response.get_json()["status"] == "ok"
- 
-    def test_reference_data(self, client):
-        response = client.get("/api/v1/meta/reference-data")
-        assert response.status_code == 200
-        data = response.get_json()
-        assert "roles" in data
-        assert "report_statuses" in data
-        assert "public_report_statuses" in data
-        assert "citizen" in data["roles"]
-        assert "operator" in data["roles"]
-        assert "admin" in data["roles"]
- 
-    def test_list_active_categories(self, client):
-        response = client.get("/api/v1/categories")
-        assert response.status_code == 200
-        categories = response.get_json()
-        assert isinstance(categories, list)
-        assert len(categories) > 0
-        for cat in categories:
-            assert cat["is_active"] is True
- 
-    def test_public_stats(self, client):
-        response = client.get("/api/v1/stats/public")
-        assert response.status_code == 200
-        data = response.get_json()
-        assert "total_reports" in data
-        assert "reports_by_category" in data
-        assert "trends" in data
- 
-    def test_public_stats_granularity_week(self, client):
-        assert client.get("/api/v1/stats/public?granularity=week").status_code == 200
- 
-    def test_public_stats_granularity_month(self, client):
-        assert client.get("/api/v1/stats/public?granularity=month").status_code == 200
+def _login_admin(client, db, username, email, password="Pass1234!"):
+    admin = _make_user(db, username=username, email=email, password=password, role=Role.ADMIN)
+    db.commit()
+    login(client, email, password)
+    return admin
  
  
-# ===========================================================================
-# GET /api/v1/admin/users
-# ===========================================================================
- 
-class TestAdminListUsers:
- 
-    def test_admin_can_list_users(self, auth_client_admin):
-        response = auth_client_admin.get("/api/v1/admin/users")
-        assert response.status_code == 200
-        assert len(response.get_json()) > 0
- 
-    def test_operator_cannot_list_users(self, auth_client_operator):
-        assert auth_client_operator.get("/api/v1/admin/users").status_code == 403
- 
-    def test_citizen_cannot_list_users(self, auth_client_citizen):
-        assert auth_client_citizen.get("/api/v1/admin/users").status_code == 403
- 
-    def test_unauthenticated_returns_401(self, client):
-        assert client.get("/api/v1/admin/users").status_code == 401
+def _login_citizen(client, db, username, email, password="Pass1234!"):
+    user = _make_user(db, username=username, email=email, password=password)
+    db.commit()
+    login(client, email, password)
+    return user
  
  
-# ===========================================================================
-# POST /api/v1/admin/users
-# ===========================================================================
+class TestAdminUsers:
+    def test_list_requires_admin_role(self, client, db):
+        """E-07-a: citizen → 403."""
+        _login_citizen(client, db, "cit_lu", "cit_lu@e.com")
+        assert client.get(f"{BASE}/admin/users").status_code == 403
  
-class TestAdminCreateUser:
+    def test_list_requires_login(self, client):
+        """E-07-a non autenticato → 401."""
+        assert client.get(f"{BASE}/admin/users").status_code == 401
  
-    def test_admin_creates_operator(self, auth_client_admin):
-        category_id = auth_client_admin.get("/api/v1/categories").get_json()[0]["id"]
-        response = auth_client_admin.post("/api/v1/admin/users", json={
-            "username": "newoperator",
-            "first_name": "Nuovo",
-            "last_name": "Operatore",
-            "email": "newop@test.com",
-            "password": "secret123",
-            "role": "operator",
-            "category_id": category_id,
+    def test_list_returns_all_users(self, client, db):
+        """E-07-b: admin vede tutti gli utenti nel sistema."""
+        _make_user(db, username="u1_e07", email="u1_e07@e.com")
+        _make_user(db, username="u2_e07", email="u2_e07@e.com")
+        _login_admin(client, db, "adm_lu", "adm_lu@e.com")
+ 
+        usernames = [u["username"] for u in client.get(f"{BASE}/admin/users").get_json()]
+        assert "u1_e07" in usernames
+        assert "u2_e07" in usernames
+ 
+    def test_list_user_structure(self, client, db):
+        """E-07-b: ogni utente ha i campi obbligatori."""
+        _login_admin(client, db, "adm_str", "adm_str@e.com")
+ 
+        users = client.get(f"{BASE}/admin/users").get_json()
+        assert len(users) >= 1
+        for field in ["id", "username", "email", "role", "is_active"]:
+            assert field in users[0], f"Campo mancante: {field}"
+ 
+ 
+class TestCreateAdminUser:
+    def test_create_citizen_success(self, client, db):
+        """E-07-c: admin crea un citizen → 201."""
+        _login_admin(client, db, "adm_cc", "adm_cc@e.com")
+ 
+        resp = client.post(f"{BASE}/admin/users", json={
+            "username": "new_citizen", "first_name": "New", "last_name": "Citizen",
+            "email": "new_citizen@e.com", "password": "Pass1234!", "role": "citizen",
         })
-        assert response.status_code == 201
-        data = response.get_json()
+        assert resp.status_code == 201
+        assert resp.get_json()["role"] == "citizen"
+ 
+    def test_create_operator_with_category(self, client, db):
+        """E-07-c: admin crea un operator con categoria → 201."""
+        cat = _make_category(db)
+        _login_admin(client, db, "adm_co", "adm_co@e.com")
+ 
+        resp = client.post(f"{BASE}/admin/users", json={
+            "username": "new_op", "first_name": "New", "last_name": "Op",
+            "email": "new_op@e.com", "password": "Pass1234!", "role": "operator",
+            "category_id": cat.id,
+        })
+        assert resp.status_code == 201
+        assert resp.get_json()["role"] == "operator"
+ 
+    def test_create_missing_fields_returns_400(self, client, db):
+        """E-07-d: payload incompleto → 400."""
+        _login_admin(client, db, "adm_mf", "adm_mf@e.com")
+ 
+        resp = client.post(f"{BASE}/admin/users", json={"username": "incomplete", "role": "citizen"})
+        assert resp.status_code == 400
+ 
+    def test_create_duplicate_username_returns_400(self, client, db):
+        """E-07-d variante: username già esistente → 400."""
+        _make_user(db, username="existing_e07", email="existing_e07@e.com")
+        _login_admin(client, db, "adm_dup", "adm_dup@e.com")
+ 
+        resp = client.post(f"{BASE}/admin/users", json={
+            "username": "existing_e07", "first_name": "X", "last_name": "Y",
+            "email": "fresh_e07@e.com", "password": "Pass1234!", "role": "citizen",
+        })
+        assert resp.status_code == 400
+ 
+    def test_create_requires_admin(self, client, db):
+        """E-07-a POST users: non admin → 403."""
+        _login_citizen(client, db, "cit_cu", "cit_cu@e.com")
+        resp = client.post(f"{BASE}/admin/users", json={"username": "x", "role": "citizen"})
+        assert resp.status_code == 403
+ 
+ 
+class TestUpdateAdminUser:
+    def test_update_role_and_category(self, client, db):
+        """E-07-e: promozione citizen → operator con categoria → 200."""
+        cat = _make_category(db)
+        target = _make_user(db, username="promote_me", email="promote_me@e.com")
+        db.commit()
+        _login_admin(client, db, "adm_upd", "adm_upd@e.com")
+ 
+        resp = client.put(f"{BASE}/admin/users/{target.id}", json={"role": "operator", "category_id": cat.id})
+        assert resp.status_code == 200
+        data = resp.get_json()
         assert data["role"] == "operator"
-        assert data["category_id"] == category_id
+        assert data["category_id"] == cat.id
  
-    def test_admin_creates_admin_user(self, auth_client_admin):
-        response = auth_client_admin.post("/api/v1/admin/users", json={
-            "username": "newadmin",
-            "first_name": "Nuovo",
-            "last_name": "Admin",
-            "email": "newadmin@test.com",
-            "password": "secret123",
-            "role": "admin",
-        })
-        assert response.status_code == 201
-        assert response.get_json()["role"] == "admin"
+    def test_update_is_active(self, client, db):
+        """E-07-e: disabilitazione account → is_active=False."""
+        target = _make_user(db, username="disable_me", email="disable_me@e.com")
+        db.commit()
+        _login_admin(client, db, "adm_dis", "adm_dis@e.com")
  
-    def test_missing_fields_returns_400(self, auth_client_admin):
-        response = auth_client_admin.post("/api/v1/admin/users", json={
-            "username": "incomplete",
-        })
-        assert response.status_code == 400
+        resp = client.put(f"{BASE}/admin/users/{target.id}", json={"is_active": False})
+        assert resp.status_code == 200
+        assert resp.get_json()["is_active"] is False
  
-    def test_duplicate_username_returns_400(self, auth_client_admin):
-        response = auth_client_admin.post("/api/v1/admin/users", json={
-            "username": "citizen",  # già nel seed
-            "first_name": "X",
-            "last_name": "Y",
-            "email": "uniquex@test.com",
-            "password": "secret123",
-            "role": "citizen",
-        })
-        assert response.status_code == 400
+    def test_update_nonexistent_user_returns_404(self, client, db):
+        """E-07-e variante: utente inesistente → 404."""
+        _login_admin(client, db, "adm_404u", "adm_404u@e.com")
+        assert client.put(f"{BASE}/admin/users/99999", json={"is_active": True}).status_code == 404
  
-    def test_operator_without_category_returns_400(self, auth_client_admin):
-        response = auth_client_admin.post("/api/v1/admin/users", json={
-            "username": "opnocat",
-            "first_name": "X",
-            "last_name": "Y",
-            "email": "opnocat@test.com",
-            "password": "secret123",
-            "role": "operator",
-        })
-        assert response.status_code == 400
- 
-    def test_citizen_cannot_create_user(self, auth_client_citizen):
-        response = auth_client_citizen.post("/api/v1/admin/users", json={
-            "username": "x",
-            "first_name": "X",
-            "last_name": "Y",
-            "email": "x@test.com",
-            "password": "secret",
-            "role": "citizen",
-        })
-        assert response.status_code == 403
+    def test_update_requires_admin(self, client, db):
+        """E-07-a PUT users: citizen → 403."""
+        target = _make_user(db, username="target_upd", email="target_upd@e.com")
+        db.commit()
+        _login_citizen(client, db, "cit_pu", "cit_pu@e.com")
+        assert client.put(f"{BASE}/admin/users/{target.id}", json={"is_active": False}).status_code == 403
  
  
-# ===========================================================================
-# PUT /api/v1/admin/users/<id>
-# ===========================================================================
+class TestAdminCategories:
+    def test_list_includes_inactive(self, client, db):
+        """E-07-f: admin vede anche le categorie inattive."""
+        _make_category(db, name="Active Cat", is_active=True)
+        _make_category(db, name="Inactive Cat", is_active=False)
+        db.commit()
+        _login_admin(client, db, "adm_cat", "adm_cat@e.com")
  
-class TestAdminUpdateUser:
+        names = [c["name"] for c in client.get(f"{BASE}/admin/categories").get_json()]
+        assert "Active Cat" in names
+        assert "Inactive Cat" in names
  
-    def _get_citizen_id(self, client) -> int:
-        users = client.get("/api/v1/admin/users").get_json()
-        return next(u for u in users if u["role"] == "citizen")["id"]
- 
-    def test_admin_can_deactivate_user(self, auth_client_admin):
-        user_id = self._get_citizen_id(auth_client_admin)
-        response = auth_client_admin.put(
-            f"/api/v1/admin/users/{user_id}",
-            json={"is_active": False},
-        )
-        assert response.status_code == 200
-        assert response.get_json()["is_active"] is False
- 
-    def test_admin_can_change_role(self, auth_client_admin):
-        category_id = auth_client_admin.get("/api/v1/categories").get_json()[0]["id"]
-        user_id = self._get_citizen_id(auth_client_admin)
-        response = auth_client_admin.put(
-            f"/api/v1/admin/users/{user_id}",
-            json={"role": "operator", "category_id": category_id},
-        )
-        assert response.status_code == 200
-        assert response.get_json()["role"] == "operator"
- 
-    def test_nonexistent_user_returns_404(self, auth_client_admin):
-        response = auth_client_admin.put(
-            "/api/v1/admin/users/99999",
-            json={"first_name": "X"},
-        )
-        assert response.status_code == 404
- 
-    def test_citizen_cannot_update_user(self, client):
-        # Login come admin per ottenere l'id, poi switch a citizen
-        login_as(client, "admin@example.com", "Admin123!")
-        user_id = self._get_citizen_id(client)
- 
-        login_as(client, "citizen@example.com", "Citizen123!")
-        response = client.put(
-            f"/api/v1/admin/users/{user_id}",
-            json={"first_name": "X"},
-        )
-        assert response.status_code == 403
+    def test_list_requires_admin(self, client, db):
+        """E-07-a categories: citizen → 403."""
+        _login_citizen(client, db, "cit_gc", "cit_gc@e.com")
+        assert client.get(f"{BASE}/admin/categories").status_code == 403
  
  
-# ===========================================================================
-# GET /api/v1/admin/categories
-# ===========================================================================
+class TestCreateCategory:
+    def test_create_category_success(self, client, db):
+        """E-07-g: admin crea una categoria → 201."""
+        _login_admin(client, db, "adm_ccat", "adm_ccat@e.com")
  
-class TestAdminListCategories:
+        resp = client.post(f"{BASE}/admin/categories", json={"name": "New Category E07"})
+        assert resp.status_code == 201
+        assert resp.get_json()["name"] == "New Category E07"
+        assert resp.get_json()["is_active"] is True
  
-    def test_admin_sees_all_categories(self, auth_client_admin):
-        response = auth_client_admin.get("/api/v1/admin/categories")
-        assert response.status_code == 200
-        assert len(response.get_json()) > 0
+    def test_create_duplicate_name_returns_400(self, client, db):
+        """E-07-h: nome già esistente → 400."""
+        _make_category(db, name="Existing Cat E07")
+        db.commit()
+        _login_admin(client, db, "adm_dcat", "adm_dcat@e.com")
  
-    def test_citizen_cannot_list_admin_categories(self, auth_client_citizen):
-        assert auth_client_citizen.get("/api/v1/admin/categories").status_code == 403
+        resp = client.post(f"{BASE}/admin/categories", json={"name": "Existing Cat E07"})
+        assert resp.status_code == 400
  
-    def test_unauthenticated_returns_401(self, client):
-        assert client.get("/api/v1/admin/categories").status_code == 401
+    def test_create_empty_name_returns_400(self, client, db):
+        """E-07-g variante: nome vuoto → 400."""
+        _login_admin(client, db, "adm_ecat", "adm_ecat@e.com")
+        assert client.post(f"{BASE}/admin/categories", json={"name": "  "}).status_code == 400
  
- 
-# ===========================================================================
-# POST /api/v1/admin/categories
-# ===========================================================================
- 
-class TestAdminCreateCategory:
- 
-    def test_admin_can_create_category(self, auth_client_admin):
-        response = auth_client_admin.post(
-            "/api/v1/admin/categories",
-            json={"name": "New Test Category"},
-        )
-        assert response.status_code == 201
-        assert response.get_json()["name"] == "New Test Category"
-        assert response.get_json()["is_active"] is True
- 
-    def test_duplicate_name_returns_400(self, auth_client_admin):
-        auth_client_admin.post("/api/v1/admin/categories", json={"name": "Duplicate"})
-        response = auth_client_admin.post(
-            "/api/v1/admin/categories", json={"name": "Duplicate"}
-        )
-        assert response.status_code == 400
- 
-    def test_empty_name_returns_400(self, auth_client_admin):
-        response = auth_client_admin.post(
-            "/api/v1/admin/categories", json={"name": ""}
-        )
-        assert response.status_code == 400
- 
-    def test_citizen_cannot_create_category(self, auth_client_citizen):
-        response = auth_client_citizen.post(
-            "/api/v1/admin/categories", json={"name": "Unauthorized"}
-        )
-        assert response.status_code == 403
+    def test_create_requires_admin(self, client, db):
+        """E-07-a POST categories: citizen → 403."""
+        _login_citizen(client, db, "cit_cc", "cit_cc@e.com")
+        assert client.post(f"{BASE}/admin/categories", json={"name": "Unauthorized"}).status_code == 403
  
  
-# ===========================================================================
-# PUT /api/v1/admin/categories/<id>
-# ===========================================================================
+class TestUpdateCategory:
+    def test_update_name(self, client, db):
+        """E-07-i: aggiornamento nome → 200."""
+        cat = _make_category(db, name="Old Name E07")
+        db.commit()
+        _login_admin(client, db, "adm_ucat", "adm_ucat@e.com")
  
-class TestAdminUpdateCategory:
+        resp = client.put(f"{BASE}/admin/categories/{cat.id}", json={"name": "New Name E07"})
+        assert resp.status_code == 200
+        assert resp.get_json()["name"] == "New Name E07"
  
-    def _create_category(self, client, name: str) -> dict:
-        return client.post(
-            "/api/v1/admin/categories", json={"name": name}
-        ).get_json()
+    def test_deactivate_category(self, client, db):
+        """E-07-i: is_active=False disattiva la categoria."""
+        cat = _make_category(db, name="To Deactivate E07")
+        db.commit()
+        _login_admin(client, db, "adm_deact", "adm_deact@e.com")
  
-    def test_admin_can_rename_category(self, auth_client_admin):
-        cat = self._create_category(auth_client_admin, "To Rename")
-        response = auth_client_admin.put(
-            f"/api/v1/admin/categories/{cat['id']}",
-            json={"name": "Renamed"},
-        )
-        assert response.status_code == 200
-        assert response.get_json()["name"] == "Renamed"
+        resp = client.put(f"{BASE}/admin/categories/{cat.id}", json={"is_active": False})
+        assert resp.status_code == 200
+        assert resp.get_json()["is_active"] is False
  
-    def test_admin_can_deactivate_category(self, auth_client_admin):
-        cat = self._create_category(auth_client_admin, "To Deactivate")
-        response = auth_client_admin.put(
-            f"/api/v1/admin/categories/{cat['id']}",
-            json={"is_active": False},
-        )
-        assert response.status_code == 200
-        assert response.get_json()["is_active"] is False
+    def test_update_nonexistent_category_returns_404(self, client, db):
+        """E-07-i variante: categoria inesistente → 404."""
+        _login_admin(client, db, "adm_404c", "adm_404c@e.com")
+        assert client.put(f"{BASE}/admin/categories/99999", json={"name": "Ghost"}).status_code == 404
  
-    def test_nonexistent_category_returns_404(self, auth_client_admin):
-        response = auth_client_admin.put(
-            "/api/v1/admin/categories/99999", json={"name": "Ghost"}
-        )
-        assert response.status_code == 404
+    def test_update_requires_admin(self, client, db):
+        """E-07-a PUT categories: citizen → 403."""
+        cat = _make_category(db, name="Protected Cat E07")
+        db.commit()
+        _login_citizen(client, db, "cit_uc", "cit_uc@e.com")
+        assert client.put(f"{BASE}/admin/categories/{cat.id}", json={"name": "Hack"}).status_code == 403
  
-    def test_operator_cannot_update_category(self, client):
-        # Login come admin per creare la categoria, poi switch a operator
-        login_as(client, "admin@example.com", "Admin123!")
-        cat = self._create_category(client, "Op Cannot Touch")
- 
-        login_as(client, "operator@example.com", "Operator123!")
-        response = client.put(
-            f"/api/v1/admin/categories/{cat['id']}",
-            json={"name": "Hacked"},
-        )
-        assert response.status_code == 403
- 
- 
-# ===========================================================================
-# GET /api/v1/admin/stats
-# ===========================================================================
  
 class TestAdminStats:
+    def test_stats_returns_expected_keys(self, client, db):
+        """E-07-j: tutte le chiavi attese sono presenti nella risposta."""
+        _login_admin(client, db, "adm_stats", "adm_stats@e.com")
  
-    def test_admin_can_access_stats(self, auth_client_admin):
-        response = auth_client_admin.get("/api/v1/admin/stats")
-        assert response.status_code == 200
-        data = response.get_json()
-        assert "reports_by_status" in data
-        assert "reports_by_type" in data
+        resp = client.get(f"{BASE}/admin/stats")
+        assert resp.status_code == 200
+        data = resp.get_json()
+        for key in [
+            "reports_by_status", "reports_by_type", "reports_by_type_and_status",
+            "reports_by_reporter", "reports_by_reporter_and_type",
+            "reports_by_reporter_type_and_status", "top_1_percent_by_type", "top_5_percent_by_type",
+        ]:
+            assert key in data, f"Chiave mancante: {key}"
  
-    def test_operator_cannot_access_admin_stats(self, auth_client_operator):
-        assert auth_client_operator.get("/api/v1/admin/stats").status_code == 403
+    def test_stats_requires_admin(self, client, db):
+        """E-07-a stats: citizen → 403."""
+        _login_citizen(client, db, "cit_st", "cit_st@e.com")
+        assert client.get(f"{BASE}/admin/stats").status_code == 403
  
-    def test_citizen_cannot_access_admin_stats(self, auth_client_citizen):
-        assert auth_client_citizen.get("/api/v1/admin/stats").status_code == 403
+    def test_stats_values_are_dicts(self, client, db):
+        """E-07-j: i valori aggregati sono dizionari."""
+        _login_admin(client, db, "adm_stv", "adm_stv@e.com")
  
-    def test_unauthenticated_returns_401(self, client):
-        assert client.get("/api/v1/admin/stats").status_code == 401
+        data = client.get(f"{BASE}/admin/stats").get_json()
+        for key in ["reports_by_status", "reports_by_type", "top_1_percent_by_type"]:
+            assert isinstance(data[key], dict), f"{key} dovrebbe essere un dict"

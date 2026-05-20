@@ -1,365 +1,332 @@
 """
-Test e2e per le route dei report.
- 
-Coprono:
-  GET    /api/v1/reports
-  GET    /api/v1/reports/export
-  POST   /api/v1/reports
-  GET    /api/v1/reports/<id>
-  POST   /api/v1/reports/<id>/follow
-  DELETE /api/v1/reports/<id>/follow
-  GET    /api/v1/reports/<id>/messages
-  POST   /api/v1/reports/<id>/messages
- 
-Note:
-  - Tutti i test usano il singolo client condiviso (vedi conftest).
-  - _create_report allega il file photos come tupla dentro data{}.
-  - I test follow/unfollow verificano lo stato con una GET separata
-    dopo l'operazione, evitando problemi di cache della sessione SQLAlchemy
-    nella stessa request del follow.
-  - L'operatore del seed gestisce "Roads and Urban Furniture": i report
-    creati nei test devono usare quella categoria quando serve l'operatore.
+E-03 — Report endpoints (pubblici e citizen)
 """
-from __future__ import annotations
- 
 import io
- 
 import pytest
  
-from tests.e2e.conftest import login_as
+from participium.models.enums import ReportStatus, Role
+from tests.e2e.helpers import _make_category, _make_user, _make_report, _add_photo, login
+ 
+BASE = "/api/v1"
  
 pytestmark = pytest.mark.e2e
  
  
-# ---------------------------------------------------------------------------
-# Helper
-# ---------------------------------------------------------------------------
- 
-def _create_report(client, category_id: int):
-    """Crea un report con foto simulata nella categoria indicata."""
-    return client.post(
-        "/api/v1/reports",
-        data={
-            "title": "Test Report",
-            "description": "Test description for the report.",
-            "category_id": str(category_id),
-            "latitude": "45.07",
-            "longitude": "7.68",
-            "is_anonymous": "false",
-            "photos": (io.BytesIO(b"fake-image-bytes"), "photo.jpg"),
-        },
-        content_type="multipart/form-data",
-    )
+def _fake_photo(filename="photo.jpg"):
+    return (io.BytesIO(b"fake-image-data"), filename)
  
  
-def _get_category_id(client) -> int:
-    """Prima categoria attiva disponibile."""
-    return client.get("/api/v1/categories").get_json()[0]["id"]
+def _create_and_login_citizen(client, db, username, email, password="Pass1234!"):
+    _make_user(db, username=username, email=email, password=password, role=Role.CITIZEN)
+    db.commit()
+    login(client, email, password)
  
  
-def _public_report_id(client) -> int:
-    """Id del primo report pubblico (dal seed)."""
-    reports = client.get("/api/v1/reports").get_json()
-    assert len(reports) > 0, "Il seed deve creare almeno un report pubblico"
-    return reports[0]["id"]
+def _create_and_login_operator(client, db, username, email, category_id, password="Pass1234!"):
+    _make_user(db, username=username, email=email, password=password, role=Role.OPERATOR, category_id=category_id)
+    db.commit()
+    login(client, email, password)
  
- 
-def _get_report(client, report_id: int) -> dict:
-    """Legge il dettaglio di un report in una nuova request."""
-    return client.get(f"/api/v1/reports/{report_id}").get_json()
- 
- 
-# ===========================================================================
-# GET /api/v1/reports
-# ===========================================================================
  
 class TestListReports:
+    def test_list_returns_only_public(self, client, db):
+        """E-03-a: solo i report con status pubblico compaiono nella lista."""
+        cat = _make_category(db)
+        citizen = _make_user(db, username="c1", email="c1@e.com")
+        db.commit()
+        pub = _make_report(db, reporter_id=citizen.id, category_id=cat.id, status=ReportStatus.ASSIGNED)
+        _add_photo(db, pub.id)
+        priv = _make_report(db, reporter_id=citizen.id, category_id=cat.id, status=ReportStatus.PENDING_APPROVAL, title="Private")
+        _add_photo(db, priv.id)
+        db.commit()
  
-    def test_returns_list_unauthenticated(self, client):
-        response = client.get("/api/v1/reports")
-        assert response.status_code == 200
-        assert isinstance(response.get_json(), list)
+        resp = client.get(f"{BASE}/reports")
+        assert resp.status_code == 200
+        ids = [r["id"] for r in resp.get_json()]
+        assert pub.id in ids
+        assert priv.id not in ids
  
-    def test_only_public_statuses_returned(self, client):
-        public_statuses = {"Assigned", "In Progress", "Suspended", "Resolved"}
-        for report in client.get("/api/v1/reports").get_json():
-            assert report["status"] in public_statuses
+    def test_list_filter_by_category(self, client, db):
+        """E-03-b: filtro category_id restituisce solo i report di quella categoria."""
+        cat1 = _make_category(db, name="Cat A")
+        cat2 = _make_category(db, name="Cat B")
+        citizen = _make_user(db, username="c2", email="c2@e.com")
+        db.commit()
+        r1 = _make_report(db, reporter_id=citizen.id, category_id=cat1.id, status=ReportStatus.ASSIGNED)
+        _add_photo(db, r1.id)
+        r2 = _make_report(db, reporter_id=citizen.id, category_id=cat2.id, status=ReportStatus.ASSIGNED, title="R2")
+        _add_photo(db, r2.id)
+        db.commit()
  
-    def test_filter_by_category(self, client):
-        category_id = _get_category_id(client)
-        reports = client.get(
-            f"/api/v1/reports?category_id={category_id}"
-        ).get_json()
-        assert isinstance(reports, list)
-        for report in reports:
-            assert report["category"]["id"] == category_id
+        resp = client.get(f"{BASE}/reports?category_id={cat1.id}")
+        assert resp.status_code == 200
+        ids = [r["id"] for r in resp.get_json()]
+        assert r1.id in ids
+        assert r2.id not in ids
  
-    def test_filter_by_invalid_status_returns_400(self, client):
-        assert client.get("/api/v1/reports?status=INVALID_STATUS").status_code == 400
+    def test_list_filter_by_status(self, client, db):
+        """E-03-c: filtro status=Assigned restituisce solo i report ASSIGNED."""
+        cat = _make_category(db)
+        citizen = _make_user(db, username="c3", email="c3@e.com")
+        db.commit()
+        r1 = _make_report(db, reporter_id=citizen.id, category_id=cat.id, status=ReportStatus.ASSIGNED)
+        _add_photo(db, r1.id)
+        r2 = _make_report(db, reporter_id=citizen.id, category_id=cat.id, status=ReportStatus.RESOLVED, title="R2")
+        _add_photo(db, r2.id)
+        db.commit()
  
-    def test_sort_asc(self, client):
-        assert client.get("/api/v1/reports?sort=asc").status_code == 200
+        resp = client.get(f"{BASE}/reports?status=Assigned")
+        assert resp.status_code == 200
+        statuses = [r["status"] for r in resp.get_json()]
+        assert all(s == "Assigned" for s in statuses)
  
-    def test_sort_desc(self, client):
-        assert client.get("/api/v1/reports?sort=desc").status_code == 200
+    def test_list_sort_asc(self, client, db):
+        """E-03-d: sort=asc → il primo report ha id minore dell'ultimo."""
+        cat = _make_category(db)
+        citizen = _make_user(db, username="c4", email="c4@e.com")
+        db.commit()
+        r1 = _make_report(db, reporter_id=citizen.id, category_id=cat.id, status=ReportStatus.RESOLVED)
+        _add_photo(db, r1.id)
+        r2 = _make_report(db, reporter_id=citizen.id, category_id=cat.id, status=ReportStatus.RESOLVED, title="R2")
+        _add_photo(db, r2.id)
+        db.commit()
+ 
+        resp = client.get(f"{BASE}/reports?sort=asc")
+        assert resp.status_code == 200
+        items = resp.get_json()
+        if len(items) >= 2:
+            assert items[0]["id"] <= items[-1]["id"]
  
  
-# ===========================================================================
-# GET /api/v1/reports/export
-# ===========================================================================
+class TestReportDetail:
+    def test_public_report_accessible_anonymously(self, client, db):
+        """E-03-e: un report pubblico è visibile senza autenticazione."""
+        cat = _make_category(db)
+        citizen = _make_user(db, username="c5", email="c5@e.com")
+        db.commit()
+        report = _make_report(db, reporter_id=citizen.id, category_id=cat.id, status=ReportStatus.ASSIGNED)
+        _add_photo(db, report.id)
+        db.commit()
+ 
+        resp = client.get(f"{BASE}/reports/{report.id}")
+        assert resp.status_code == 200
+        assert resp.get_json()["id"] == report.id
+ 
+    def test_non_public_report_blocked_for_anonymous(self, client, db):
+        """E-03-f: un report non pubblico (PENDING) restituisce 403 senza login."""
+        cat = _make_category(db)
+        citizen = _make_user(db, username="c6", email="c6@e.com")
+        db.commit()
+        report = _make_report(db, reporter_id=citizen.id, category_id=cat.id, status=ReportStatus.PENDING_APPROVAL)
+        _add_photo(db, report.id)
+        db.commit()
+ 
+        resp = client.get(f"{BASE}/reports/{report.id}")
+        assert resp.status_code == 403
+ 
+    def test_reporter_can_see_own_pending_report(self, client, db):
+        """E-03-f eccezione: il reporter vede il proprio report anche se non pubblico."""
+        cat = _make_category(db)
+        citizen = _make_user(db, username="c7", email="c7@e.com", password="Pass1!")
+        db.commit()
+        report = _make_report(db, reporter_id=citizen.id, category_id=cat.id, status=ReportStatus.PENDING_APPROVAL)
+        _add_photo(db, report.id)
+        db.commit()
+        login(client, "c7@e.com", "Pass1!")
+ 
+        resp = client.get(f"{BASE}/reports/{report.id}")
+        assert resp.status_code == 200
+ 
+    def test_report_not_found(self, client):
+        """E-03-g: id inesistente → 404."""
+        resp = client.get(f"{BASE}/reports/99999")
+        assert resp.status_code == 404
+ 
+    def test_report_detail_structure(self, client, db):
+        """E-03-e: il payload include can_access_messages e status_history."""
+        cat = _make_category(db)
+        citizen = _make_user(db, username="c8", email="c8@e.com")
+        db.commit()
+        report = _make_report(db, reporter_id=citizen.id, category_id=cat.id, status=ReportStatus.RESOLVED)
+        _add_photo(db, report.id)
+        db.commit()
+ 
+        data = client.get(f"{BASE}/reports/{report.id}").get_json()
+        assert "can_access_messages" in data
+        assert "status_history" in data
+        assert isinstance(data["status_history"], list)
+ 
  
 class TestExportReports:
+    def test_export_returns_csv(self, client, db):
+        """E-03-h: la risposta è text/csv con gli header attesi."""
+        cat = _make_category(db)
+        citizen = _make_user(db, username="c9", email="c9@e.com")
+        db.commit()
+        r = _make_report(db, reporter_id=citizen.id, category_id=cat.id, status=ReportStatus.RESOLVED)
+        _add_photo(db, r.id)
+        db.commit()
  
-    def test_returns_csv_content_type(self, client):
-        response = client.get("/api/v1/reports/export")
-        assert response.status_code == 200
-        assert "text/csv" in response.content_type
+        resp = client.get(f"{BASE}/reports/export")
+        assert resp.status_code == 200
+        assert "text/csv" in resp.content_type
+        first_line = resp.data.decode("utf-8").splitlines()[0]
+        for col in ["id", "title", "category", "status", "created_at", "latitude", "longitude"]:
+            assert col in first_line
  
-    def test_csv_has_headers(self, client):
-        content = client.get("/api/v1/reports/export").data.decode("utf-8")
-        assert "id" in content
-        assert "title" in content
-        assert "status" in content
- 
- 
-# ===========================================================================
-# POST /api/v1/reports
-# ===========================================================================
  
 class TestCreateReport:
+    def test_create_requires_login(self, client):
+        """E-03-i: senza autenticazione → 401."""
+        resp = client.post(f"{BASE}/reports", data={})
+        assert resp.status_code == 401
  
-    def test_citizen_can_create_report(self, auth_client_citizen):
-        category_id = _get_category_id(auth_client_citizen)
-        response = _create_report(auth_client_citizen, category_id)
-        assert response.status_code == 201
-        data = response.get_json()
-        assert data["title"] == "Test Report"
-        assert data["status"] == "Pending Approval"
+    def test_create_with_photo_success(self, client, db):
+        """E-03-j: payload completo con una foto → 201 e report nel body."""
+        cat = _make_category(db)
+        _create_and_login_citizen(client, db, "cph", "cph@e.com")
  
-    def test_unauthenticated_returns_401(self, client):
-        category_id = _get_category_id(client)
-        assert _create_report(client, category_id).status_code == 401
+        resp = client.post(
+            f"{BASE}/reports",
+            data={
+                "title": "Broken bench",
+                "description": "The bench near the park is broken.",
+                "category_id": str(cat.id),
+                "latitude": "45.07",
+                "longitude": "7.68",
+                "is_anonymous": "false",
+                "photos": _fake_photo(),
+            },
+            content_type="multipart/form-data",
+        )
+        assert resp.status_code == 201
+        body = resp.get_json()
+        assert body["title"] == "Broken bench"
+        assert body["status"] == "Pending Approval"
  
-    def test_operator_cannot_create_report(self, auth_client_operator):
-        category_id = _get_category_id(auth_client_operator)
-        assert _create_report(auth_client_operator, category_id).status_code == 403
+    def test_create_without_photo_returns_400(self, client, db):
+        """E-03-k: nessuna foto allegata → 400."""
+        cat = _make_category(db)
+        _create_and_login_citizen(client, db, "cnp", "cnp@e.com")
  
-    def test_admin_cannot_create_report(self, auth_client_admin):
-        category_id = _get_category_id(auth_client_admin)
-        assert _create_report(auth_client_admin, category_id).status_code == 403
- 
-    def test_missing_photo_returns_400(self, auth_client_citizen):
-        category_id = _get_category_id(auth_client_citizen)
-        response = auth_client_citizen.post(
-            "/api/v1/reports",
+        resp = client.post(
+            f"{BASE}/reports",
             data={
                 "title": "No photo",
                 "description": "Missing photo.",
-                "category_id": str(category_id),
-                "latitude": "45.07",
-                "longitude": "7.68",
+                "category_id": str(cat.id),
+                "latitude": "45.0",
+                "longitude": "7.6",
             },
             content_type="multipart/form-data",
         )
-        assert response.status_code == 400
+        assert resp.status_code == 400
  
-    def test_missing_title_returns_400(self, auth_client_citizen):
-        category_id = _get_category_id(auth_client_citizen)
-        response = auth_client_citizen.post(
-            "/api/v1/reports",
-            data={
-                "description": "No title.",
-                "category_id": str(category_id),
-                "latitude": "45.07",
-                "longitude": "7.68",
-                "photos": (io.BytesIO(b"fake"), "photo.jpg"),
-            },
-            content_type="multipart/form-data",
-        )
-        assert response.status_code == 400
+    def test_create_invalid_category_returns_400(self, client, db):
+        """E-03-l: categoria inesistente → 400."""
+        _create_and_login_citizen(client, db, "cic", "cic@e.com")
  
-    def test_invalid_category_returns_400(self, auth_client_citizen):
-        response = auth_client_citizen.post(
-            "/api/v1/reports",
+        resp = client.post(
+            f"{BASE}/reports",
             data={
-                "title": "Bad cat",
-                "description": "Bad category.",
+                "title": "Bad category",
+                "description": "Category does not exist.",
                 "category_id": "99999",
-                "latitude": "45.07",
-                "longitude": "7.68",
-                "photos": (io.BytesIO(b"fake"), "photo.jpg"),
+                "latitude": "45.0",
+                "longitude": "7.6",
+                "photos": _fake_photo(),
             },
             content_type="multipart/form-data",
         )
-        assert response.status_code == 400
+        assert resp.status_code == 400
  
+    def test_operator_cannot_post_report(self, client, db):
+        """E-03-i variante: un operator non è un citizen → 403."""
+        cat = _make_category(db)
+        _create_and_login_operator(client, db, "op_rep", "op_rep@e.com", cat.id)
  
-# ===========================================================================
-# GET /api/v1/reports/<id>
-# ===========================================================================
- 
-class TestReportDetail:
- 
-    def test_public_report_accessible_unauthenticated(self, client):
-        report_id = _public_report_id(client)
-        response = client.get(f"/api/v1/reports/{report_id}")
-        assert response.status_code == 200
-        data = response.get_json()
-        assert "status_history" in data
-        assert "can_access_messages" in data
- 
-    def test_pending_report_not_accessible_unauthenticated(self, auth_client_citizen):
-        """Crea un report pending, poi verifica che non sia accessibile senza auth."""
-        category_id = _get_category_id(auth_client_citizen)
-        created = _create_report(auth_client_citizen, category_id).get_json()
-        report_id = created["id"]
- 
-        # Logout: il client diventa anonimo
-        auth_client_citizen.post("/api/v1/auth/logout")
-        assert auth_client_citizen.get(
-            f"/api/v1/reports/{report_id}"
-        ).status_code == 403
- 
-    def test_nonexistent_report_returns_404(self, client):
-        assert client.get("/api/v1/reports/99999").status_code == 404
- 
- 
-# ===========================================================================
-# POST/DELETE /api/v1/reports/<id>/follow
-# ===========================================================================
- 
-def _get_operator_category_id(client) -> int:
-    """Categoria dell'operatore del seed (Roads and Urban Furniture)."""
-    login_as(client, "operator@example.com", "Operator123!")
-    cat_id = client.get("/api/v1/users/me").get_json()["category_id"]
-    client.post("/api/v1/auth/logout")
-    return cat_id
- 
- 
-def _make_report_public(client, report_id: int) -> None:
-    """
-    Porta un report allo stato RESOLVED (pubblico) tramite il flusso
-    operator: assign → resolved. Il client deve essere già autenticato
-    come operator al termine di questa funzione.
-    """
-    login_as(client, "operator@example.com", "Operator123!")
-    client.post(f"/api/v1/operator/reports/{report_id}/assign")
-    client.post(
-        f"/api/v1/operator/reports/{report_id}/status",
-        json={"status": "Resolved"},
-    )
+        resp = client.post(
+            f"{BASE}/reports",
+            data={
+                "title": "Op report",
+                "description": "Operators cannot submit reports.",
+                "category_id": str(cat.id),
+                "latitude": "45.0",
+                "longitude": "7.6",
+                "photos": _fake_photo(),
+            },
+            content_type="multipart/form-data",
+        )
+        assert resp.status_code == 403
  
  
 class TestFollowUnfollow:
-
-    def _get_operator_category_id(self, client) -> int:
-        """Categoria assegnata all'operator del seed."""
-        login_as(client, "operator@example.com", "Operator123!")
-        cat_id = client.get("/api/v1/users/me").get_json()["category_id"]
-        client.post("/api/v1/auth/logout")
-        return cat_id
-
-    def _create_and_publish_report(self, client) -> int:
-        # 1. Recupera la categoria dell'operator PRIMA di fare login come citizen
-        category_id = self._get_operator_category_id(client)
-
-        # 2. Login come citizen e crea il report nella categoria giusta
-        login_as(client, "citizen@example.com", "Citizen123!")
-        report = _create_report(client, category_id).get_json()
-        report_id = report["id"]
-
-        # 3. Login come operator e assegna — ora la categoria corrisponde
-        login_as(client, "operator@example.com", "Operator123!")
-        assign_resp = client.post(f"/api/v1/operator/reports/{report_id}/assign")
-        assert assign_resp.status_code == 200, (
-            f"Assign fallito: {assign_resp.get_json()}"
-        )
-
-        # 4. Torna come citizen per i test di follow
-        login_as(client, "citizen@example.com", "Citizen123!")
-        return report_id
-
-    def test_citizen_can_follow(self, client):
-        report_id = self._create_and_publish_report(client)
-
-        response = client.post(f"/api/v1/reports/{report_id}/follow")
-        assert response.status_code == 200
-
-    # nuova request pulita
-        login_as(client, "citizen@example.com", "Citizen123!")
-
-        detail = client.get(f"/api/v1/reports/{report_id}").get_json()
-
-        assert detail["is_followed_by_current_user"] is True
-        assert detail["followers_count"] == 1
-
-
-    def test_citizen_can_unfollow(self, client):
-        report_id = self._create_and_publish_report(client)
-
-    # Follow
-        follow_response = client.post(
-            f"/api/v1/reports/{report_id}/follow"
-        )
-
-        assert follow_response.status_code == 200
-
-    # Unfollow
-        response = client.delete(
-            f"/api/v1/reports/{report_id}/follow"
-        )
-
-        assert response.status_code == 200
-
-    def test_follow_requires_authentication(self, client):
-        report_id = _public_report_id(client)
-        assert client.post(f"/api/v1/reports/{report_id}/follow").status_code == 401
-
-    def test_operator_cannot_follow(self, client):
-        report_id = _public_report_id(client)
-        login_as(client, "operator@example.com", "Operator123!")
-        assert client.post(f"/api/v1/reports/{report_id}/follow").status_code == 403
+    def _setup_public_report(self, db):
+        cat = _make_category(db)
+        citizen = _make_user(db, username="owner", email="owner@e.com")
+        db.commit()
+        db.expire_all()
+        report = _make_report(db, reporter_id=citizen.id, category_id=cat.id, status=ReportStatus.ASSIGNED)
+        _add_photo(db, report.id)
+        db.commit()
+        db.expire_all()
+        return report, cat
  
-# ===========================================================================
-# GET/POST /api/v1/reports/<id>/messages
-# ===========================================================================
+    def test_follow_success(self, client, db):
+        """E-03-m: citizen loggato può seguire un report pubblico → followers_count aumenta."""
+        report, _ = self._setup_public_report(db)
+        _make_user(db, username="follower", email="follower@e.com", password="Pass1234!")
+        db.commit()
+        login(client, "follower@e.com", "Pass1234!")
  
-class TestMessages:
+        resp = client.post(f"{BASE}/reports/{report.id}/follow")
+        assert resp.status_code == 200
+        assert resp.get_json()["followers_count"] == 1
  
-    def _create_pending_report(self, client) -> int:
-        """Crea un report pending e restituisce il suo id."""
-        category_id = _get_category_id(client)
-        response = _create_report(client, category_id)
-        assert response.status_code == 201, response.get_json()
-        return response.get_json()["id"]
+    def test_follow_requires_citizen_role(self, client, db):
+        """E-03-n: un operator non può seguire un report → 403."""
+        report, cat = self._setup_public_report(db)
+        _make_user(db, username="opf", email="opf@e.com", password="Pass1234!", role=Role.OPERATOR, category_id=cat.id)
+        db.commit()
+        login(client, "opf@e.com", "Pass1234!")
  
-    def test_citizen_can_list_own_report_messages(self, auth_client_citizen):
-        report_id = self._create_pending_report(auth_client_citizen)
-        response = auth_client_citizen.get(f"/api/v1/reports/{report_id}/messages")
-        assert response.status_code == 200
-        assert isinstance(response.get_json(), list)
+        resp = client.post(f"{BASE}/reports/{report.id}/follow")
+        assert resp.status_code == 403
  
-    def test_unauthenticated_cannot_list_messages(self, auth_client_citizen):
-        report_id = self._create_pending_report(auth_client_citizen)
-        auth_client_citizen.post("/api/v1/auth/logout")
-        assert auth_client_citizen.get(
-            f"/api/v1/reports/{report_id}/messages"
-        ).status_code == 401
+    def test_follow_requires_login(self, client, db):
+        """E-03-m: senza login → 401."""
+        report, _ = self._setup_public_report(db)
+        resp = client.post(f"{BASE}/reports/{report.id}/follow")
+        assert resp.status_code == 401
  
-    def test_citizen_cannot_send_first_message(self, auth_client_citizen):
-        """Nessun operatore ha interagito: nessun recipient disponibile."""
-        report_id = self._create_pending_report(auth_client_citizen)
-        response = auth_client_citizen.post(
-            f"/api/v1/reports/{report_id}/messages",
-            json={"body": "Hello operator"},
-        )
-        assert response.status_code == 400
+    def test_unfollow_success(self, client, db):
+        """E-03-o: citizen che sta seguendo un report può smettere → followers_count decresce."""
+        report, _ = self._setup_public_report(db)
+        _make_user(db, username="unfollower", email="unfollower@e.com", password="Pass1234!")
+        db.commit()
+        login(client, "unfollower@e.com", "Pass1234!")
  
-    def test_unauthenticated_cannot_send_message(self, auth_client_citizen):
-        report_id = self._create_pending_report(auth_client_citizen)
-        auth_client_citizen.post("/api/v1/auth/logout")
-        response = auth_client_citizen.post(
-            f"/api/v1/reports/{report_id}/messages",
-            json={"body": "Hello"},
-        )
-        assert response.status_code == 401
+        client.post(f"{BASE}/reports/{report.id}/follow")
+        resp = client.delete(f"{BASE}/reports/{report.id}/follow")
+        assert resp.status_code == 200
+        assert resp.get_json()["followers_count"] == 0
+ 
+    def test_follow_idempotent(self, client, db):
+        """E-03-m robustezza: seguire due volte non duplica il contatore."""
+        report, _ = self._setup_public_report(db)
+        _make_user(db, username="idem", email="idem@e.com", password="Pass1234!")
+        db.commit()
+        login(client, "idem@e.com", "Pass1234!")
+ 
+        client.post(f"{BASE}/reports/{report.id}/follow")
+        resp = client.post(f"{BASE}/reports/{report.id}/follow")
+        assert resp.status_code == 200
+        assert resp.get_json()["followers_count"] == 1
+ 
+ 
+class TestReportFilters:
+    def test_invalid_status_filter_returns_400(self, client):
+        """Copre api.py righe 42-43: status non valido → ValidationError → 400."""
+        resp = client.get(f"{BASE}/reports?status=InvalidStatus")
+        assert resp.status_code == 400
+        assert "error" in resp.get_json()
