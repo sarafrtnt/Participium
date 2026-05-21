@@ -6,7 +6,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.keys import Keys
 
-
+#PASSANO TUTTI  21/05
 def login_as_operator(driver, base_url, wait):
     driver.get(f"{base_url}/login")
     email_input = wait.until(EC.presence_of_element_located((By.ID, "login-identifier")))
@@ -144,5 +144,3 @@ def test_empty_message_is_rejected(driver, base_url):
     )
     assert is_invalid, "campo vuoto is invalid in HTML"
     assert "report-message-body" in driver.page_source
-
-

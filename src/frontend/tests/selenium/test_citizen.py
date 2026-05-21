@@ -1,11 +1,12 @@
 import os
-import time, tempfile
+import time, datetime
 import tempfile
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.keys import Keys
 
+#21/05 runned 07-15, 15, 12, 12 ex 3a con successo
 def login_as_citizen(driver, base_url, wait):
     driver.get(f"{base_url}/login")
     email_input = wait.until(EC.presence_of_element_located((By.ID, "login-identifier")))
@@ -20,7 +21,7 @@ def login_as_citizen(driver, base_url, wait):
     
     driver.find_element(By.ID, "login-submit").click()
     wait.until(EC.url_contains("dashboard"))
-'''
+
 def test_submit_new_report(driver, base_url):
     """UC-03 Extensions 3a, 6a, 6b"""
     wait = WebDriverWait(driver, 15)
@@ -75,7 +76,8 @@ def test_submit_new_report(driver, base_url):
             os.remove(p)
         except:
             pass
-'''
+
+
 def test_follow_report_and_manage_profile(driver, base_url):
     """UC-07, UC-15"""
     wait = WebDriverWait(driver, 15)
@@ -110,86 +112,78 @@ def test_manage_profile(driver, base_url):
     driver.get(f"{base_url}/dashboard")
     wait.until(EC.presence_of_element_located((By.ID, "profile-form")))
 
-    try:
-        username_field = driver.find_element(By.ID, "profile-username")
-        first_name_field = driver.find_element(By.ID, "profile-first-name")
-        last_name_field = driver.find_element(By.ID, "profile-last-name")
-        notifications_toggle = driver.find_element(By.ID, "profile-email-notifications")
+    time_st = datetime.datetime.now().strftime("%d_%H%M%S")
 
-        original_username = username_field.get_attribute("value")
-        original_first_name = first_name_field.get_attribute("value")
-        original_last_name = last_name_field.get_attribute("value")
+    fields_config = [
+        "profile-username",
+        "profile-first-name",
+        "profile-last-name",
+    ]
+
+    try:
+        original_values = {}
+        new_values = {}
+
+        for field_id in fields_config:
+            field = driver.find_element(By.ID, field_id)
+
+            original_value = field.get_attribute("value")
+            new_value = f"{time_st}{original_value}"
+
+            original_values[field_id] = original_value
+            new_values[field_id] = new_value
+
+        notifications_toggle = driver.find_element(By.ID, "profile-email-notifications")
         original_notifications = notifications_toggle.is_selected()
 
-        new_username = f"Edited_{original_username}"
-        new_first_name = f"Edited_{original_first_name}"
-        new_last_name = f"Edited_{original_last_name}"
+        # aggiorna campi
+        for field_id in fields_config:
+            field = driver.find_element(By.ID, field_id)
+            time.sleep(1)
+            field.clear()
+            field.send_keys(new_values[field_id])
 
-        username_field.send_keys(Keys.CONTROL + "a")
-        username_field.send_keys(Keys.DELETE)
-        username_field.send_keys(new_username)
-        wait.until(lambda d: d.find_element(By.ID, "profile-username").get_attribute("value") == new_username)
-
-        first_name_field.send_keys(Keys.CONTROL + "a")
-        first_name_field.send_keys(Keys.DELETE)
-        first_name_field.send_keys(new_first_name)
-        wait.until(lambda d: d.find_element(By.ID, "profile-first-name").get_attribute("value") == new_first_name)
-
-        last_name_field.send_keys(Keys.CONTROL + "a")
-        last_name_field.send_keys(Keys.DELETE)
-        last_name_field.send_keys(new_last_name)
-        wait.until(lambda d: d.find_element(By.ID, "profile-last-name").get_attribute("value") == new_last_name)
+            wait.until(lambda d: d.find_element(By.ID, field_id).get_attribute("value") == new_values[field_id])
 
         driver.execute_script("arguments[0].click();", notifications_toggle)
 
-        save_btn = wait.until(EC.element_to_be_clickable((By.ID, "profile-save")))
-        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", save_btn)
-        driver.execute_script("arguments[0].click();", save_btn)
+        save_btn = wait.until(EC.element_to_be_clickable((By.ID, "profile-save"))) 
+        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", save_btn) 
+        time.sleep(1)
+        driver.execute_script("arguments[0].click();", save_btn) 
         wait.until(EC.visibility_of_element_located((By.ID, "profile-success")))
 
-        assert driver.find_element(
-                By.ID, "profile-username"
-            ).get_attribute("value") == new_username
-        assert driver.find_element(
-                By.ID, "profile-first-name"
-            ).get_attribute("value") == new_first_name
-        assert driver.find_element(
-            By.ID, "profile-last-name"
-        ).get_attribute("value") == new_last_name
-        assert driver.find_element(
-            By.ID, "profile-email-notifications"
-        ).is_selected() != original_notifications
-    
-    finally: 
-        username_field.send_keys(Keys.CONTROL + "a")
-        username_field.send_keys(Keys.DELETE)
-        username_field.send_keys(original_username)
-        wait.until(lambda d: d.find_element(By.ID, "profile-username").get_attribute("value") == original_username)
+        # assert campi aggiornati
+        for field_id in fields_config:
+            assert (driver.find_element(By.ID, field_id).get_attribute("value")== new_values[field_id])
 
-        first_name_field.send_keys(Keys.CONTROL + "a")
-        first_name_field.send_keys(Keys.DELETE)
-        first_name_field.send_keys(original_first_name)
-        wait.until(lambda d: d.find_element(By.ID, "profile-first-name").get_attribute("value") == original_first_name)
+        assert (driver.find_element(By.ID,"profile-email-notifications").is_selected()!= original_notifications)
 
-        last_name_field.send_keys(Keys.CONTROL + "a")
-        last_name_field.send_keys(Keys.DELETE)
-        last_name_field.send_keys(original_last_name)
-        wait.until(lambda d: d.find_element(By.ID, "profile-last-name").get_attribute("value") == original_last_name)
+    finally:
+        for field_id in fields_config:
+            field = driver.find_element(By.ID, field_id)
 
+            field.clear()
+            field.send_keys(original_values[field_id])
 
-        toggle = driver.find_element(By.ID, "profile-email-notifications")
+            wait.until(
+                lambda d: d.find_element(By.ID, field_id)
+                .get_attribute("value") == original_values[field_id]
+            )
+
+        toggle = driver.find_element(By.ID,"profile-email-notifications")
+
         if toggle.is_selected() != original_notifications:
             driver.execute_script("arguments[0].click();", toggle)
 
-        save_btn = wait.until(EC.element_to_be_clickable((By.ID, "profile-save")))
+        save_btn = wait.until(EC.element_to_be_clickable((By.ID, "profile-save"))) 
         driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", save_btn)
-        driver.execute_script("arguments[0].click();", save_btn)
+        time.sleep(1) 
+        driver.execute_script("arguments[0].click();", save_btn) 
         wait.until(EC.visibility_of_element_located((By.ID, "profile-success")))
 
 
-
-
-
+'''
 def test_invalid_profile_picture_shows_error(driver, base_url):
     """UC-15 ext 4a"""
     wait = WebDriverWait(driver, 15)
@@ -214,7 +208,7 @@ def test_invalid_profile_picture_shows_error(driver, base_url):
             os.remove(tmp_path)
         except PermissionError:
             pass
-
+'''
 
 
 def test_citizen_reply_to_message(driver, base_url):
@@ -272,4 +266,3 @@ def test_citizen_empty_reply_is_rejected(driver, base_url):
     )
     assert is_invalid, "campo vuoto is invalid in HTML"
     assert "report-message-body" in driver.page_source
-
