@@ -1,87 +1,194 @@
-import pytest
+from __future__ import annotations
+
 from unittest.mock import MagicMock
-from participium.controllers.operator_controller import OperatorController, OperatorDashboardContext
+
+import pytest
+
+from participium.controllers.operator_controller import (
+    OperatorController,
+    OperatorDashboardContext,
+)
 from participium.models.enums import Role
 
-# Fixture
 
 @pytest.fixture
-def mock_report_service():
+def report_service():
     return MagicMock()
 
-@pytest.fixture
-def mock_notification_service():
-    return MagicMock()
 
 @pytest.fixture
-def controller(mock_report_service, mock_notification_service):
+def notification_service():
+    return MagicMock()
+
+
+@pytest.fixture
+def controller(report_service, notification_service):
     return OperatorController(
-        report_service=mock_report_service,
-        notification_service=mock_notification_service
+        report_service=report_service,
+        notification_service=notification_service,
     )
 
 
-# Test: build_dashboard
-class TestOperatorControllerDashboard:
+def test_build_dashboard_admin_uses_filters_without_category_override(
+    controller,
+    report_service,
+    notification_service,
+):
+    admin = MagicMock(id=1, role=Role.ADMIN)
+    filters = {"priority": "high"}
 
-    def test_build_dashboard_admin(self, controller, mock_report_service, mock_notification_service):
-        """Verifica che l'Admin veda tutti i report pendenti senza filtro categoria."""
-        admin = MagicMock(id=1, role=Role.ADMIN)
-        filters = {"priority": "high"}
-        
-        # Setup mock returns
-        mock_report_service.list_pending_reports.return_value = ["rep1", "rep2"]
-        mock_report_service.list_operator_reports.return_value = ["assigned1"]
-        mock_notification_service.count_unread_message_notifications_by_report.return_value = {101: 5}
+    report_service.list_pending_reports.return_value = ["pending1", "pending2"]
+    report_service.list_operator_reports.return_value = ["assigned1"]
+    notification_service.count_unread_message_notifications_by_report.return_value = {
+        101: 5,
+    }
 
-        result = controller.build_dashboard(admin, filters)
+    result = controller.build_dashboard(admin, filters)
 
-        assert isinstance(result, OperatorDashboardContext)
-        assert result.pending_reports == ["rep1", "rep2"]
-        # Verifica che il filtro sia passato così com'è
-        mock_report_service.list_pending_reports.assert_called_once_with(filters)
+    assert isinstance(result, OperatorDashboardContext)
+    assert result.pending_reports == ["pending1", "pending2"]
+    assert result.assigned_reports == ["assigned1"]
+    assert result.unread_message_counts == {101: 5}
 
-    def test_build_dashboard_operator(self, controller, mock_report_service):
-        """Verifica che l'Operatore veda solo i report della sua categoria."""
-        operator = MagicMock(id=2, role=Role.OPERATOR, category_id=10)
-        
-        controller.build_dashboard(operator, filters=None)
-
-        # Verifica che sia stato aggiunto il category_id ai filtri (riga 45 del controller)
-        expected_filters = {"category_id": 10}
-        mock_report_service.list_pending_reports.assert_called_once_with(expected_filters)
-
-    def test_build_dashboard_citizen_fallback(self, controller, mock_report_service):
-        """Verifica il ramo di fallback dove il ruolo non è né Admin né Operatore."""
-        citizen = MagicMock(id=3, role=Role.CITIZEN)
-        
-        result = controller.build_dashboard(citizen)
-        
-        # In questo caso pending_reports rimane una lista vuota (riga 40 del controller)
-        assert result.pending_reports == []
-        mock_report_service.list_pending_reports.assert_not_called()
+    report_service.list_pending_reports.assert_called_once_with(filters)
+    report_service.list_operator_reports.assert_called_once_with(admin)
+    notification_service.count_unread_message_notifications_by_report.assert_called_once_with(
+        admin.id
+    )
 
 
+def test_build_dashboard_operator_adds_category_filter(
+    controller,
+    report_service,
+    notification_service,
+):
+    operator = MagicMock(id=2, role=Role.OPERATOR, category_id=10)
+    filters = {"status": "pending"}
 
-# Test: Report Actions
-class TestOperatorControllerActions:
+    report_service.list_pending_reports.return_value = ["pending1"]
+    report_service.list_operator_reports.return_value = ["assigned1"]
+    notification_service.count_unread_message_notifications_by_report.return_value = {}
 
-    def test_assign_report(self, controller, mock_report_service):
-        user = MagicMock()
-        mock_report_service.assign_report.return_value = "assigned_report"
-        
-        result = controller.assign_report(101, user)
-        
-        assert result == "assigned_report"
-        mock_report_service.assign_report.assert_called_once_with(101, user)
+    result = controller.build_dashboard(operator, filters)
 
-    def test_update_status(self, controller, mock_report_service):
-        user = MagicMock()
-        mock_report_service.update_status.return_value = "updated_report"
-        
-        result = controller.update_status(101, user, "resolved", note="Ottimo lavoro")
-        
-        assert result == "updated_report"
-        mock_report_service.update_status.assert_called_once_with(
-            101, user, "resolved", "Ottimo lavoro"
-        )
+    assert isinstance(result, OperatorDashboardContext)
+    assert result.pending_reports == ["pending1"]
+    assert result.assigned_reports == ["assigned1"]
+    assert result.unread_message_counts == {}
+
+    report_service.list_pending_reports.assert_called_once_with(
+        {
+            "status": "pending",
+            "category_id": 10,
+        }
+    )
+    report_service.list_operator_reports.assert_called_once_with(operator)
+    notification_service.count_unread_message_notifications_by_report.assert_called_once_with(
+        operator.id
+    )
+
+
+def test_build_dashboard_operator_without_filters_uses_category_only(
+    controller,
+    report_service,
+    notification_service,
+):
+    operator = MagicMock(id=2, role=Role.OPERATOR, category_id=10)
+
+    report_service.list_pending_reports.return_value = ["pending1"]
+    report_service.list_operator_reports.return_value = ["assigned1"]
+    notification_service.count_unread_message_notifications_by_report.return_value = {
+        200: 1,
+    }
+
+    result = controller.build_dashboard(operator)
+
+    assert isinstance(result, OperatorDashboardContext)
+    assert result.pending_reports == ["pending1"]
+    assert result.assigned_reports == ["assigned1"]
+    assert result.unread_message_counts == {200: 1}
+
+    report_service.list_pending_reports.assert_called_once_with(
+        {
+            "category_id": 10,
+        }
+    )
+    report_service.list_operator_reports.assert_called_once_with(operator)
+    notification_service.count_unread_message_notifications_by_report.assert_called_once_with(
+        operator.id
+    )
+
+
+def test_build_dashboard_unsupported_role_has_no_pending_reports(
+    controller,
+    report_service,
+    notification_service,
+):
+    user = MagicMock(id=3, role=Role.CITIZEN)
+
+    report_service.list_operator_reports.return_value = ["assigned1"]
+    notification_service.count_unread_message_notifications_by_report.return_value = {
+        300: 2,
+    }
+
+    result = controller.build_dashboard(user)
+
+    assert isinstance(result, OperatorDashboardContext)
+    assert result.pending_reports == []
+    assert result.assigned_reports == ["assigned1"]
+    assert result.unread_message_counts == {300: 2}
+
+    report_service.list_pending_reports.assert_not_called()
+    report_service.list_operator_reports.assert_called_once_with(user)
+    notification_service.count_unread_message_notifications_by_report.assert_called_once_with(
+        user.id
+    )
+
+
+def test_assign_report_delegates_to_report_service(controller, report_service):
+    operator = MagicMock()
+    report_service.assign_report.return_value = "assigned_report"
+
+    result = controller.assign_report(101, operator)
+
+    assert result == "assigned_report"
+    report_service.assign_report.assert_called_once_with(101, operator)
+
+
+def test_update_status_delegates_to_report_service(controller, report_service):
+    operator = MagicMock()
+    report_service.update_status.return_value = "updated_report"
+
+    result = controller.update_status(
+        report_id=101,
+        operator=operator,
+        next_status_value="resolved",
+        note="Ottimo lavoro",
+    )
+
+    assert result == "updated_report"
+    report_service.update_status.assert_called_once_with(
+        101,
+        operator,
+        "resolved",
+        "Ottimo lavoro",
+    )
+
+
+def test_update_status_without_note_delegates_none(controller, report_service):
+    operator = MagicMock()
+    report_service.update_status.return_value = "updated_report"
+
+    result = controller.update_status(
+        report_id=101,
+        operator=operator,
+        next_status_value="assigned",
+    )
+
+    assert result == "updated_report"
+    report_service.update_status.assert_called_once_with(
+        101,
+        operator,
+        "assigned",
+        None,
+    )
