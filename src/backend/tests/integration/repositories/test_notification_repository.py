@@ -9,9 +9,9 @@ pytestmark = pytest.mark.integration
 
 class TestNotificationRepositoryIntegration:
 
-    def test_add_and_get_by_id(self, db_session):
+    def test_add_and_get_by_id(self, session):
         """Verifica l'inserimento e il recupero singolo."""
-        repo = NotificationRepository(db_session)
+        repo = NotificationRepository(session)
         notif = Notification(
             user_id=1, 
             type=NotificationType.SYSTEM, 
@@ -22,7 +22,7 @@ class TestNotificationRepositoryIntegration:
         
         # Act
         result = repo.add(notif)
-        db_session.commit()
+        session.commit()
         
         # Assert
         assert result.id is not None
@@ -35,9 +35,9 @@ class TestNotificationRepositoryIntegration:
         # Test ID inesistente
         assert repo.get_by_id(9999) is None
 
-    def test_list_for_user_ordering(self, db_session):
+    def test_list_for_user_ordering(self, session):
         """Verifica che le notifiche siano filtrate per utente e in ordine DESC (più recenti prima)."""
-        repo = NotificationRepository(db_session)
+        repo = NotificationRepository(session)
         base_time = datetime.now()
         
         # Setup
@@ -46,8 +46,8 @@ class TestNotificationRepositoryIntegration:
         n_new = Notification(user_id=1, type=NotificationType.SYSTEM, title="T", body="Nuova", created_at=base_time + timedelta(days=1))
         n_mid = Notification(user_id=1, type=NotificationType.SYSTEM, title="T", body="Media", created_at=base_time)
         
-        db_session.add_all([n_other, n_old, n_new, n_mid])
-        db_session.commit()
+        session.add_all([n_other, n_old, n_new, n_mid])
+        session.commit()
         
         # Act
         results = repo.list_for_user(1)
@@ -59,9 +59,9 @@ class TestNotificationRepositoryIntegration:
         assert results[1].body == "Media"
         assert results[2].body == "Vecchia"
 
-    def test_list_unread_message_notifications(self, db_session):
+    def test_list_unread_message_notifications(self, session):
         """Verifica il filtro complesso: utente corretto, tipo MESSAGE, non lette, e filtro report opzionale."""
-        repo = NotificationRepository(db_session)
+        repo = NotificationRepository(session)
         
         # Setup
         n1 = Notification(user_id=1, type=NotificationType.MESSAGE, is_read=False, report_id=10, title="Msg", body="Unread msg R10")
@@ -69,8 +69,8 @@ class TestNotificationRepositoryIntegration:
         n3 = Notification(user_id=1, type=NotificationType.STATUS_CHANGE, is_read=False, report_id=10, title="Status", body="Unread status")
         n4 = Notification(user_id=1, type=NotificationType.MESSAGE, is_read=False, report_id=20, title="Msg", body="Unread msg R20")
         
-        db_session.add_all([n1, n2, n3, n4])
-        db_session.commit()
+        session.add_all([n1, n2, n3, n4])
+        session.commit()
         
         # Act 1
         unread_all = repo.list_unread_message_notifications(user_id=1)
@@ -84,17 +84,17 @@ class TestNotificationRepositoryIntegration:
         assert len(unread_r10) == 1
         assert unread_r10[0].body == "Unread msg R10"
 
-    def test_delete_for_user(self, db_session):
+    def test_delete_for_user(self, session):
         """Verifica che la cancellazione colpisca solo le notifiche dell'utente richiesto."""
-        repo = NotificationRepository(db_session)
+        repo = NotificationRepository(session)
         
-        db_session.add(Notification(user_id=1, type=NotificationType.SYSTEM, title="T", body="Cancella questa"))
-        db_session.add(Notification(user_id=2, type=NotificationType.SYSTEM, title="T", body="Tieni questa"))
-        db_session.commit()
+        session.add(Notification(user_id=1, type=NotificationType.SYSTEM, title="T", body="Cancella questa"))
+        session.add(Notification(user_id=2, type=NotificationType.SYSTEM, title="T", body="Tieni questa"))
+        session.commit()
         
         # Act
         repo.delete_for_user(user_id=1)
-        db_session.commit()
+        session.commit()
         
         # Assert
         assert len(repo.list_for_user(1)) == 0

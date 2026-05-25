@@ -8,9 +8,9 @@ pytestmark = pytest.mark.integration
 
 class TestTokenRepositoryIntegration:
 
-    def test_add_and_get_by_token(self, db_session):
+    def test_add_and_get_by_token(self, session):
         """Verifica l'inserimento di un token e il suo recupero tramite la stringa token."""
-        repo = TokenRepository(db_session)
+        repo = TokenRepository(session)
         expiration = datetime.now() + timedelta(days=1)
         
         # Setup: Creiamo l'entità token rispettando i campi obbligatori
@@ -23,7 +23,7 @@ class TestTokenRepositoryIntegration:
         
         # Act: Aggiungiamo al DB
         result = repo.add(token_obj)
-        db_session.commit()
+        session.commit()
         
         # Assert: Controllo salvataggio
         assert result.id is not None
@@ -37,9 +37,9 @@ class TestTokenRepositoryIntegration:
         # Act & Assert: Recupero fallito con token inesistente
         assert repo.get_by_token("invalid-token") is None
 
-    def test_list_for_user(self, db_session):
+    def test_list_for_user(self, session):
         """Verifica che la ricerca per user_id estragga solo i token dell'utente specificato."""
-        repo = TokenRepository(db_session)
+        repo = TokenRepository(session)
         expiration = datetime.now() + timedelta(days=1)
         
         # Setup: Creiamo due token per l'utente 10 e uno per l'utente 20
@@ -47,8 +47,8 @@ class TestTokenRepositoryIntegration:
         t2 = EmailVerificationToken(user_id=10, token="tok-2", expires_at=expiration, is_used=True)
         t3 = EmailVerificationToken(user_id=20, token="tok-3", expires_at=expiration)
         
-        db_session.add_all([t1, t2, t3])
-        db_session.commit()
+        session.add_all([t1, t2, t3])
+        session.commit()
         
         # Act: Cerchiamo per i vari utenti
         user_10_tokens = repo.list_for_user(10)
@@ -65,3 +65,11 @@ class TestTokenRepositoryIntegration:
         assert user_20_tokens[0].token == "tok-3"
         
         assert len(user_99_tokens) == 0
+
+        tokens_20_strings = [t.token for t in user_20_tokens]
+        
+        assert "tok-1" not in tokens_20_strings
+        assert "tok-2" not in tokens_20_strings
+
+        # e i token dell'utente 20 NON devono comparire nella lista dell'utente 10
+        assert "tok-3" not in tokens_10_strings

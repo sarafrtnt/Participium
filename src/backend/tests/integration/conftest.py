@@ -1,4 +1,4 @@
-from __future__ import annotations
+"""from __future__ import annotations
  
 import os
  
@@ -23,5 +23,23 @@ def db_session():
     finally:
         session.rollback()
         session.close()
-        close_connection()
+        close_connection()"""
+import pytest
+from participium.database import close_connection, create_all, get_session, open_connection
+
+
+@pytest.fixture()
+def db_conn(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:///:memory:")
+    conn = open_connection()
+    create_all()
+    yield conn
+    close_connection()
+
+
+@pytest.fixture()
+def session(db_conn):          # ← era db_session, ora session
+    s = get_session()
+    yield s
+    s.rollback()
  
