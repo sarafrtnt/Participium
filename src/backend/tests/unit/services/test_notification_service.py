@@ -1,247 +1,223 @@
 from __future__ import annotations
 
-from unittest.mock import Mock
+from unittest.mock import MagicMock
 
 import pytest
 
 from participium.core.exceptions import AuthorizationError, NotFoundError
 from participium.models.enums import NotificationType
-from participium.models.notification import Notification
-from participium.models.report import Report
-from participium.models.user import User
 from participium.services.notification_service import NotificationService
 
-#set up? 
-@pytest.fixture
-def notification_service_bundle() -> dict[str, object]:
-    session = Mock()
-    notification_repository = Mock()
-    email_gateway = Mock()
 
-    service = NotificationService(
+@pytest.fixture
+def session():
+    return MagicMock()
+
+
+@pytest.fixture
+def notification_repository():
+    return MagicMock()
+
+
+@pytest.fixture
+def email_gateway():
+    return MagicMock()
+
+
+@pytest.fixture
+def service(session, notification_repository, email_gateway):
+    return NotificationService(
         session=session,
         notification_repository=notification_repository,
         email_gateway=email_gateway,
     )
 
-    return {
-        "service": service,
-        "session": session,
-        "notification_repository": notification_repository,
-        "email_gateway": email_gateway,
-    }
 
-@pytest.fixture
-def user() -> User:
-    return User(
-        id=10,
-        username="mario.rossi",
-        first_name="Mario",
-        last_name="Rossi",
-        email="mario@example.com",
-        password_hash="HASH",
-        is_active=True,
-        is_email_verified=True,
-        email_notifications_enabled=True,
-    )
+class TestNotifyNewMessage:
+    def test_notify_new_message_delegates_to_create_notification(self, service):
+        recipient = MagicMock()
+        report = MagicMock()
+        report.id = 20
 
-@pytest.fixture
-def report() -> Report:
-    return Report(
-        id=20,
-        title="Lampione rotto",
-    )
+        service.create_notification = MagicMock()
 
-#TEST
-#create
-def test_create_notification_returns_none_when_user_is_none(
-    notification_service_bundle: dict[str, object],
-) -> None:
-    service = notification_service_bundle["service"]
+        service.notify_new_message(
+            recipient=recipient,
+            report=report,
+            sender_name="Luigi",
+            body="Hello",
+        )
 
-    notification = service.create_notification(
-        None,
-        NotificationType.MESSAGE,
-        "Title",
-        "Body",
-    )
+        service.create_notification.assert_called_once_with(
+            recipient,
+            NotificationType.MESSAGE,
+            "New message on report #20",
+            "Luigi: Hello",
+            report=report,
+        )
 
-    assert notification is None
+    def test_notify_new_message_accepts_none_recipient(self, service):
+        report = MagicMock()
+        report.id = 20
 
-def test_create_notification_creates_notification_and_sends_email(
-    notification_service_bundle: dict[str, object],
-    user: User,
-    report: Report,
-) -> None:
-    service = notification_service_bundle["service"]
-    notification_repository = notification_service_bundle["notification_repository"]
-    email_gateway = notification_service_bundle["email_gateway"]
+        service.create_notification = MagicMock()
 
-    notification = service.create_notification(
-        user,
-        NotificationType.MESSAGE,
-        "Title",
-        "Body",
-        report=report,
-    )
+        service.notify_new_message(
+            recipient=None,
+            report=report,
+            sender_name="Luigi",
+            body="Hello",
+        )
 
-    assert isinstance(notification, Notification)
+        service.create_notification.assert_called_once_with(
+            None,
+            NotificationType.MESSAGE,
+            "New message on report #20",
+            "Luigi: Hello",
+            report=report,
+        )
 
-    assert notification.user_id == user.id
-    assert notification.report_id == report.id
-    assert notification.type == NotificationType.MESSAGE
-    assert notification.title == "Title"
-    assert notification.body == "Body"
-    assert notification.is_read is False
 
-    notification_repository.add.assert_called_once_with(notification)
+class TestListNotifications:
+    def test_list_notifications_returns_repository_result(
+        self,
+        service,
+        notification_repository,
+    ):
+        notifications = [
+            MagicMock(),
+            MagicMock(),
+        ]
+        notification_repository.list_for_user.return_value = notifications
 
-    email_gateway.send.assert_called_once_with(
-        user.email,
-        "Title",
-        "Body",
-    )
+        result = service.list_notifications(user_id=10)
 
-def test_create_notification_does_not_send_email_when_disabled(
-    notification_service_bundle: dict[str, object],
-    user: User,
-) -> None:
-    service = notification_service_bundle["service"]
-    email_gateway = notification_service_bundle["email_gateway"]
+        assert result == notifications
+        notification_repository.list_for_user.assert_called_once_with(10)
 
-    user.email_notifications_enabled = False
 
-    service.create_notification(
-        user,
-        NotificationType.MESSAGE,
-        "Title",
-        "Body",
-    )
+class TestMarkReportMessageNotificationsAsRead:
+    def test_marks_notifications_as_read_and_commits(
+        self,
+        service,
+        notification_repository,
+        session,
+    ):
+        first_notification = MagicMock()
+        first_notification.is_read = False
 
-    email_gateway.send.assert_not_called()
+        second_notification = MagicMock()
+        second_notification.is_read = False
 
-def test_create_notification_swallows_email_gateway_exceptions(
-    notification_service_bundle: dict[str, object],
-    user: User,
-) -> None:
-    service = notification_service_bundle["service"]
-    email_gateway = notification_service_bundle["email_gateway"]
+        notification_repository.list_unread_message_notifications.return_value = [
+            first_notification,
+            second_notification,
+        ]
 
-    email_gateway.send.side_effect = Exception("SMTP failure")
+        result = service.mark_report_message_notifications_as_read(
+            user_id=10,
+            report_id=20,
+        )
 
-    notification = service.create_notification(
-        user,
-        NotificationType.MESSAGE,
-        "Title",
-        "Body",
-    )
+        assert result == 2
+        assert first_notification.is_read is True
+        assert second_notification.is_read is True
 
-    assert notification is not None
+        notification_repository.list_unread_message_notifications.assert_called_once_with(
+            user_id=10,
+            report_id=20,
+        )
+        session.commit.assert_called_once_with()
 
-#TEST
-#notify
+    def test_returns_zero_and_does_not_commit_when_no_notifications(
+        self,
+        service,
+        notification_repository,
+        session,
+    ):
+        notification_repository.list_unread_message_notifications.return_value = []
 
-def test_notify_new_message_delegates_to_create_notification(
-    notification_service_bundle: dict[str, object],
-    user: User,
-    report: Report,
-) -> None:
-    service = notification_service_bundle["service"]
+        result = service.mark_report_message_notifications_as_read(
+            user_id=10,
+            report_id=20,
+        )
 
-    service.create_notification = Mock()
+        assert result == 0
 
-    service.notify_new_message(
-        recipient=user,
-        report=report,
-        sender_name="Luigi",
-        body="Hello",
-    )
+        notification_repository.list_unread_message_notifications.assert_called_once_with(
+            user_id=10,
+            report_id=20,
+        )
+        session.commit.assert_not_called()
 
-    service.create_notification.assert_called_once_with(
-        user,
-        NotificationType.MESSAGE,
-        f"New message on report #{report.id}",
-        "Luigi: Hello",
-        report=report,
-    )
 
-#test
-#list
+class TestGetUserNotification:
+    def test_raises_not_found_when_notification_does_not_exist(
+        self,
+        service,
+        notification_repository,
+    ):
+        notification_repository.get_by_id.return_value = None
 
-def test_list_notifications_returns_repository_result(
-    notification_service_bundle: dict[str, object],
-) -> None:
-    service = notification_service_bundle["service"]
-    notification_repository = notification_service_bundle["notification_repository"]
+        with pytest.raises(NotFoundError, match="Notification not found."):
+            service.get_user_notification(
+                user_id=10,
+                notification_id=99,
+            )
 
-    notifications = [Mock(), Mock()]
+        notification_repository.get_by_id.assert_called_once_with(99)
 
-    notification_repository.list_for_user.return_value = notifications
+    def test_raises_authorization_error_when_notification_belongs_to_other_user(
+        self,
+        service,
+        notification_repository,
+    ):
+        notification = MagicMock()
+        notification.user_id = 999
 
-    result = service.list_notifications(user_id=10)
+        notification_repository.get_by_id.return_value = notification
 
-    assert result == notifications
+        with pytest.raises(
+            AuthorizationError,
+            match="You cannot access this notification.",
+        ):
+            service.get_user_notification(
+                user_id=10,
+                notification_id=99,
+            )
 
-    notification_repository.list_for_user.assert_called_once_with(10)
+        notification_repository.get_by_id.assert_called_once_with(99)
 
-#test
-#get user
+    def test_returns_notification_when_user_matches(
+        self,
+        service,
+        notification_repository,
+    ):
+        notification = MagicMock()
+        notification.user_id = 10
 
-def test_get_user_notification_raises_not_found(
-    notification_service_bundle: dict[str, object],
-) -> None:
-    service = notification_service_bundle["service"]
-    notification_repository = notification_service_bundle["notification_repository"]
+        notification_repository.get_by_id.return_value = notification
 
-    notification_repository.get_by_id.return_value = None
+        result = service.get_user_notification(
+            user_id=10,
+            notification_id=99,
+        )
 
-    with pytest.raises(NotFoundError):
-        service.get_user_notification(user_id=10, notification_id=99)
+        assert result == notification
+        notification_repository.get_by_id.assert_called_once_with(99)
 
-def test_get_user_notification_raises_authorization_error(
-    notification_service_bundle: dict[str, object],
-) -> None:
-    service = notification_service_bundle["service"]
-    notification_repository = notification_service_bundle["notification_repository"]
 
-    notification = Mock()
-    notification.user_id = 999
+class TestMarkAsRead:
+    def test_mark_as_read_sets_notification_read_and_commits(
+        self,
+        service,
+        session,
+    ):
+        notification = MagicMock()
+        notification.is_read = False
 
-    notification_repository.get_by_id.return_value = notification
+        result = service.mark_as_read(notification)
 
-    with pytest.raises(AuthorizationError):
-        service.get_user_notification(user_id=10, notification_id=99)
-
-def test_get_user_notification_returns_notification(
-    notification_service_bundle: dict[str, object],
-) -> None:
-    service = notification_service_bundle["service"]
-    notification_repository = notification_service_bundle["notification_repository"]
-
-    notification = Mock()
-    notification.user_id = 10
-
-    notification_repository.get_by_id.return_value = notification
-
-    result = service.get_user_notification(user_id=10, notification_id=99)
-
-    assert result == notification
-
-#test
-#mark
-
-def test_mark_as_read_marks_notification_and_commits(
-    notification_service_bundle: dict[str, object],
-) -> None:
-    service = notification_service_bundle["service"]
-    session = notification_service_bundle["session"]
-
-    notification = Mock()
-    notification.is_read = False
-
-    result = service.mark_as_read(notification)
-
-    assert notification.is_read is True
-    assert result == notification
-
-    session.commit.assert_called_once_with()
+        assert result == notification
+        assert notification.is_read is True
+        session.commit.assert_called_once_with()

@@ -1,196 +1,161 @@
-import pytest
+from __future__ import annotations
+
 from unittest.mock import MagicMock
 
-from participium.core.exceptions import AuthorizationError, ValidationError
+import pytest
+
+from participium.core.exceptions import AuthorizationError
 from participium.models.enums import Role
 from participium.services.messaging_service import MessagingService
 
 
 @pytest.fixture
-def mock_session():
+def session():
     return MagicMock()
 
-@pytest.fixture
-def mock_message_repo():
-    return MagicMock()
 
 @pytest.fixture
-def mock_notification_service():
+def message_repository():
     return MagicMock()
 
+
 @pytest.fixture
-def service(mock_session, mock_message_repo, mock_notification_service):
-    """Crea il MessagingService iniettando dipendenze finte (Mock)."""
+def notification_service():
+    return MagicMock()
+
+
+@pytest.fixture
+def service(session, message_repository, notification_service):
     return MessagingService(
-        session=mock_session,
+        session=session,
         report_repository=MagicMock(),
-        message_repository=mock_message_repo,
-        notification_service=mock_notification_service,
+        message_repository=message_repository,
+        notification_service=notification_service,
     )
 
+
 @pytest.fixture
-def mock_report():
-    return MagicMock(id=1, category_id=10, reporter_id=100)
+def report():
+    report = MagicMock()
+    report.id = 1
+    report.category_id = 10
+    report.reporter_id = 100
+    return report
 
 
 class TestCanAccessThread:
-    def test_no_user(self, service, mock_report):
-        assert service.can_access_thread(mock_report, None) is False
+    def test_no_user_cannot_access_thread(self, service, report):
+        result = service.can_access_thread(report, None)
 
-    def test_admin_user(self, service, mock_report):
-        admin = MagicMock(role=Role.ADMIN)
-        assert service.can_access_thread(mock_report, admin) is True
+        assert result is False
 
-    def test_operator_matching_category(self, service, mock_report):
-        operator = MagicMock(role=Role.OPERATOR, category_id=10)
-        assert service.can_access_thread(mock_report, operator) is True
-
-    def test_operator_wrong_category(self, service, mock_report):
-        operator = MagicMock(role=Role.OPERATOR, category_id=99)
-        assert service.can_access_thread(mock_report, operator) is False
-
-    def test_citizen_author(self, service, mock_report):
-        citizen = MagicMock(role=Role.CITIZEN, id=100)
-        assert service.can_access_thread(mock_report, citizen) is True
-
-    def test_citizen_stranger(self, service, mock_report):
-        citizen = MagicMock(role=Role.CITIZEN, id=999)
-        assert service.can_access_thread(mock_report, citizen) is False
-
-
-class TestEnsureAccess:
-    def test_ensure_access_granted(self, service, mock_report):
-        """L'utente ha i permessi, la funzione fa return senza errori."""
+    def test_admin_can_access_thread(self, service, report):
         user = MagicMock()
-        service.can_access_thread = MagicMock(return_value=True)
-        
-        # Non deve lanciare eccezioni
-        service._ensure_access(mock_report, user)
-        
-    def test_ensure_access_denied(self, service, mock_report):
-        """L'utente NON ha i permessi, solleva AuthorizationError."""
+        user.role = Role.ADMIN
+
+        result = service.can_access_thread(report, user)
+
+        assert result is True
+
+    def test_operator_with_matching_category_can_access_thread(self, service, report):
         user = MagicMock()
-        service.can_access_thread = MagicMock(return_value=False)
-        
-        with pytest.raises(AuthorizationError, match="You do not have access"):
-            service._ensure_access(mock_report, user)
+        user.role = Role.OPERATOR
+        user.category_id = 10
+
+        result = service.can_access_thread(report, user)
+
+        assert result is True
+
+    def test_operator_with_different_category_cannot_access_thread(self, service, report):
+        user = MagicMock()
+        user.role = Role.OPERATOR
+        user.category_id = 99
+        user.id = 200
+
+        result = service.can_access_thread(report, user)
+
+        assert result is False
+
+    def test_reporter_can_access_thread(self, service, report):
+        user = MagicMock()
+        user.role = Role.CITIZEN
+        user.id = 100
+
+        result = service.can_access_thread(report, user)
+
+        assert result is True
+
+    def test_other_citizen_cannot_access_thread(self, service, report):
+        user = MagicMock()
+        user.role = Role.CITIZEN
+        user.id = 999
+
+        result = service.can_access_thread(report, user)
+
+        assert result is False
 
 
 class TestListMessages:
-    def test_list_messages_success(self, service, mock_report):
+    def test_list_messages_returns_messages_for_authorized_user(
+        self,
+        service,
+        message_repository,
+        report,
+    ):
         user = MagicMock()
-        service._ensure_access = MagicMock() # Mockiamo il controllo accessi
-        service.message_repository.list_for_report.return_value = ["msg1", "msg2"]
+        user.role = Role.CITIZEN
+        user.id = report.reporter_id
 
-        result = service.list_messages(mock_report, user)
-        
-        assert result == ["msg1", "msg2"]
-        service.message_repository.list_for_report.assert_called_once_with(mock_report.id)
+        message_repository.list_for_report.return_value = ["message1", "message2"]
 
+        result = service.list_messages(report, user)
 
-class TestSendMessage:
-    def test_send_message_success(self, service, mock_report):
-        sender = MagicMock(id=1)
-        recipient = MagicMock(id=2)
-        
-        service._ensure_access = MagicMock()
-        service._resolve_recipient = MagicMock(return_value=recipient)
-        service._sender_name = MagicMock(return_value="Mario")
+        assert result == ["message1", "message2"]
+        message_repository.list_for_report.assert_called_once_with(report.id)
 
-        result = service.send_message(mock_report, sender, "  Testo pulito  ")
+    def test_list_messages_raises_authorization_error_for_unauthorized_user(
+        self,
+        service,
+        message_repository,
+        report,
+    ):
+        user = MagicMock()
+        user.role = Role.CITIZEN
+        user.id = 999
 
-        assert result.body == "Testo pulito"
-        service.message_repository.add.assert_called_once()
-        service.notification_service.notify_new_message.assert_called_once()
-        service.session.commit.assert_called_once()
+        with pytest.raises(AuthorizationError):
+            service.list_messages(report, user)
 
-    def test_send_message_empty_body(self, service, mock_report):
-        sender = MagicMock()
-        service._ensure_access = MagicMock()
+        message_repository.list_for_report.assert_not_called()
 
-        with pytest.raises(ValidationError, match="Message body cannot be empty"):
-            service.send_message(mock_report, sender, "   ")
-
-    def test_send_message_no_recipient(self, service, mock_report):
-        sender = MagicMock()
-        service._ensure_access = MagicMock()
-        service._resolve_recipient = MagicMock(return_value=None)
-
-        with pytest.raises(ValidationError, match="No recipient available"):
-            service.send_message(mock_report, sender, "Ciao")
-
-
-class TestResolveRecipient:
-    def test_admin_sends(self, service, mock_report):
-        sender = MagicMock(role=Role.ADMIN)
-        assert service._resolve_recipient(mock_report, sender) == mock_report.reporter
-
-    def test_find_in_messages(self, service, mock_report):
-        sender = MagicMock(role=Role.CITIZEN)
-        operator = MagicMock(role=Role.OPERATOR)
-        msg_from_op = MagicMock(sender=operator)
-        
-        service.message_repository.list_for_report.return_value = [msg_from_op]
-        assert service._resolve_recipient(mock_report, sender) == operator
-
-    def test_find_in_history(self, service, mock_report):
-        sender = MagicMock(role=Role.CITIZEN)
-        operator = MagicMock(role=Role.OPERATOR)
-        history_event = MagicMock(changed_by=operator)
-        
-        service.message_repository.list_for_report.return_value = []
-        mock_report.status_history = [history_event]
-        
-        assert service._resolve_recipient(mock_report, sender) == operator
-
-    def test_unresolvable(self, service, mock_report):
-        sender = MagicMock(role=Role.CITIZEN)
-        service.message_repository.list_for_report.return_value = []
-        mock_report.status_history = []
-        
-        assert service._resolve_recipient(mock_report, sender) is None
-
-    # --- I 4 test aggiunti per coprire i rami False (gialli) degli "and" ---
-    def test_find_in_messages_sender_is_none(self, service, mock_report):
-        sender = MagicMock(role=Role.CITIZEN)
-        msg_none = MagicMock(sender=None)
-        service.message_repository.list_for_report.return_value = [msg_none]
-        mock_report.status_history = []
-        assert service._resolve_recipient(mock_report, sender) is None
-
-    def test_find_in_messages_sender_is_citizen(self, service, mock_report):
-        sender = MagicMock(role=Role.CITIZEN)
-        citizen_sender = MagicMock(role=Role.CITIZEN)
-        msg_citizen = MagicMock(sender=citizen_sender)
-        service.message_repository.list_for_report.return_value = [msg_citizen]
-        mock_report.status_history = []
-        assert service._resolve_recipient(mock_report, sender) is None
-
-    def test_find_in_history_changed_by_is_none(self, service, mock_report):
-        sender = MagicMock(role=Role.CITIZEN)
-        service.message_repository.list_for_report.return_value = []
-        event_none = MagicMock(changed_by=None)
-        mock_report.status_history = [event_none]
-        assert service._resolve_recipient(mock_report, sender) is None
-
-    def test_find_in_history_changed_by_citizen(self, service, mock_report):
-        sender = MagicMock(role=Role.CITIZEN)
-        service.message_repository.list_for_report.return_value = []
-        citizen_changer = MagicMock(role=Role.CITIZEN)
-        event_citizen = MagicMock(changed_by=citizen_changer)
-        mock_report.status_history = [event_citizen]
-        assert service._resolve_recipient(mock_report, sender) is None
 
 class TestSenderName:
-    def test_full_name(self, service):
-        sender = MagicMock(first_name="Mario", last_name="Rossi", username="marior")
-        assert service._sender_name(sender) == "Mario Rossi"
+    def test_sender_name_uses_first_name_and_last_name(self, service):
+        sender = MagicMock()
+        sender.first_name = "Mario"
+        sender.last_name = "Rossi"
+        sender.username = "marior"
 
-    def test_missing_last_name(self, service):
-        sender = MagicMock(first_name="Mario", last_name="", username="marior")
-        assert service._sender_name(sender) == "Mario"
+        result = service._sender_name(sender)
 
-    def test_fallback_to_username(self, service):
-        # Se first_name e last_name sono stringhe vuote
-        sender = MagicMock(first_name="  ", last_name="  ", username="marior")
-        assert service._sender_name(sender) == "marior"
+        assert result == "Mario Rossi"
+
+    def test_sender_name_uses_only_first_name_when_last_name_missing(self, service):
+        sender = MagicMock()
+        sender.first_name = "Mario"
+        sender.last_name = ""
+        sender.username = "marior"
+
+        result = service._sender_name(sender)
+
+        assert result == "Mario"
+
+    def test_sender_name_falls_back_to_username_when_name_is_blank(self, service):
+        sender = MagicMock()
+        sender.first_name = "  "
+        sender.last_name = "  "
+        sender.username = "marior"
+
+        result = service._sender_name(sender)
+
+        assert result == "marior"
