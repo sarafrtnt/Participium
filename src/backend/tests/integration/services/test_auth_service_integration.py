@@ -17,14 +17,14 @@ from participium.services.auth_service import AuthService
 
 
 @pytest.mark.integration
-def test_register_user_persists_user_and_token(db_session):
-    user_repository = UserRepository(db_session)
-    token_repository = TokenRepository(db_session)
+def test_register_user_persists_user_and_token(session):
+    user_repository = UserRepository(session)
+    token_repository = TokenRepository(session)
 
     email_gateway = Mock()
 
     service = AuthService(
-        db_session,
+        session,
         user_repository,
         token_repository,
         email_gateway,
@@ -43,7 +43,7 @@ def test_register_user_persists_user_and_token(db_session):
         verification_base_url="http://localhost/verify",
     )
 
-    db_session.expire_all()
+    session.expire_all()
 
     persisted_user = user_repository.get_by_email("mario@example.com")
 
@@ -66,14 +66,14 @@ def test_register_user_persists_user_and_token(db_session):
 
 
 @pytest.mark.integration
-def test_verify_email_marks_token_used_and_user_verified(db_session):
-    user_repository = UserRepository(db_session)
-    token_repository = TokenRepository(db_session)
+def test_verify_email_marks_token_used_and_user_verified(session):
+    user_repository = UserRepository(session)
+    token_repository = TokenRepository(session)
 
     email_gateway = Mock()
 
     service = AuthService(
-        db_session,
+        session,
         user_repository,
         token_repository,
         email_gateway,
@@ -91,8 +91,8 @@ def test_verify_email_marks_token_used_and_user_verified(db_session):
         email_notifications_enabled=True,
     )
 
-    db_session.add(user)
-    db_session.flush()
+    session.add(user)
+    session.flush()
 
     token = EmailVerificationToken(
         user_id=user.id,
@@ -101,12 +101,12 @@ def test_verify_email_marks_token_used_and_user_verified(db_session):
         is_used=False,
     )
 
-    db_session.add(token)
-    db_session.commit()
+    session.add(token)
+    session.commit()
 
     verified_user = service.verify_email("valid-token")
 
-    db_session.expire_all()
+    session.expire_all()
 
     updated_user = user_repository.get_by_id(user.id)
     updated_token = token_repository.get_by_token("valid-token")
@@ -118,14 +118,14 @@ def test_verify_email_marks_token_used_and_user_verified(db_session):
 
 
 @pytest.mark.integration
-def test_authenticate_returns_user_for_valid_credentials(db_session):
-    user_repository = UserRepository(db_session)
-    token_repository = TokenRepository(db_session)
+def test_authenticate_returns_user_for_valid_credentials(session):
+    user_repository = UserRepository(session)
+    token_repository = TokenRepository(session)
 
     email_gateway = Mock()
 
     service = AuthService(
-        db_session,
+        session,
         user_repository,
         token_repository,
         email_gateway,
@@ -143,8 +143,8 @@ def test_authenticate_returns_user_for_valid_credentials(db_session):
         email_notifications_enabled=True,
     )
 
-    db_session.add(user)
-    db_session.commit()
+    session.add(user)
+    session.commit()
 
     authenticated = service.authenticate(
         "authuser",
@@ -155,14 +155,14 @@ def test_authenticate_returns_user_for_valid_credentials(db_session):
 
 
 @pytest.mark.integration
-def test_authenticate_raises_error_for_wrong_password(db_session):
-    user_repository = UserRepository(db_session)
-    token_repository = TokenRepository(db_session)
+def test_authenticate_raises_error_for_wrong_password(session):
+    user_repository = UserRepository(session)
+    token_repository = TokenRepository(session)
 
     email_gateway = Mock()
 
     service = AuthService(
-        db_session,
+        session,
         user_repository,
         token_repository,
         email_gateway,
@@ -180,8 +180,8 @@ def test_authenticate_raises_error_for_wrong_password(db_session):
         email_notifications_enabled=True,
     )
 
-    db_session.add(user)
-    db_session.commit()
+    session.add(user)
+    session.commit()
 
     with pytest.raises(AuthenticationError):
         service.authenticate(
@@ -191,14 +191,14 @@ def test_authenticate_raises_error_for_wrong_password(db_session):
 
 
 @pytest.mark.integration
-def test_authenticate_raises_error_if_email_not_verified(db_session):
-    user_repository = UserRepository(db_session)
-    token_repository = TokenRepository(db_session)
+def test_authenticate_raises_error_if_email_not_verified(session):
+    user_repository = UserRepository(session)
+    token_repository = TokenRepository(session)
 
     email_gateway = Mock()
 
     service = AuthService(
-        db_session,
+        session,
         user_repository,
         token_repository,
         email_gateway,
@@ -216,8 +216,8 @@ def test_authenticate_raises_error_if_email_not_verified(db_session):
         email_notifications_enabled=True,
     )
 
-    db_session.add(user)
-    db_session.commit()
+    session.add(user)
+    session.commit()
 
     with pytest.raises(AuthenticationError):
         service.authenticate(
