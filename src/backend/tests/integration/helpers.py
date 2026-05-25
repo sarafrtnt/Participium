@@ -1,14 +1,3 @@
-"""
-Funzioni helper per i test di integrazione.
- 
-Inseriscono oggetti direttamente nel DB tramite la sessione SQLAlchemy.
-Differenza con tests/factories.py:
-  - factories.py  → oggetti in-memory senza DB (per unit test)
-  - helpers.py    → oggetti persistiti nel DB (per integration test)
- 
-Ogni funzione chiama session.flush() (non commit) per ottenere l'id
-assegnato dal DB lasciando al test il controllo sul commit.
-"""
 from __future__ import annotations
  
 from datetime import datetime
@@ -126,7 +115,6 @@ def make_file_storage(
     filename: str = "photo.jpg",
     content: bytes = b"fake-image",
 ) -> FileStorage:
-    """Crea un FileStorage in-memory — usato nei test di service."""
     return FileStorage(
         stream=BytesIO(content),
         filename=filename,

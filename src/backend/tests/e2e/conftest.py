@@ -1,8 +1,8 @@
 import pytest
 import sqlalchemy
- 
+
 from participium.database import get_session, remove_session
- 
+
 _TABLES = [
     "report_followers",
     "messages",
@@ -14,11 +14,10 @@ _TABLES = [
     "users",
     "categories",
 ]
- 
- 
+
+
 @pytest.fixture(autouse=True)
 def clean_db(app):
-    """Svuota tutte le tabelle prima di ogni test."""
     with app.app_context():
         s = get_session()
         s.execute(sqlalchemy.text("PRAGMA foreign_keys = OFF"))
@@ -28,15 +27,10 @@ def clean_db(app):
         s.commit()
         remove_session()
     yield
- 
- 
+
+
 @pytest.fixture()
 def db(app):
-    """
-    Con SQLite su file, test e app usano connessioni diverse ma vedono
-    gli stessi dati perché ogni commit è persistito su disco.
-    La sessione viene rimossa dopo ogni test per evitare contaminazione.
-    """
     with app.app_context():
         s = get_session()
         yield s

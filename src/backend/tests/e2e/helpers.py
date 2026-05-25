@@ -1,25 +1,24 @@
-"""
-Funzioni helper condivise dai test e2e.
-NON sono fixture pytest — vanno importate direttamente nei file di test.
-"""
-from participium.core.security import hash_password, generate_token
-from participium.models.enums import Role, ReportStatus, NotificationType
+from datetime import timedelta
+
+from participium.core.security import generate_token, hash_password
+from participium.core.utils import utcnow
 from participium.models.category import Category
-from participium.models.user import User
+from participium.models.enums import NotificationType, ReportStatus, Role
+from participium.models.notification import Notification
 from participium.models.report import Report, ReportPhoto, ReportStatusHistory
 from participium.models.token import EmailVerificationToken
-from participium.models.notification import Notification
-from participium.core.utils import utcnow
-from datetime import timedelta
- 
- 
-def _make_category(session, name="Roads and Urban Furniture", is_active=True) -> Category:
+from participium.models.user import User
+
+
+def _make_category(
+    session, name="Roads and Urban Furniture", is_active=True
+) -> Category:
     cat = Category(name=name, is_active=is_active)
     session.add(cat)
     session.flush()
     return cat
- 
- 
+
+
 def _make_user(
     session,
     *,
@@ -46,8 +45,8 @@ def _make_user(
     session.add(user)
     session.flush()
     return user
- 
- 
+
+
 def _make_report(
     session,
     *,
@@ -80,8 +79,8 @@ def _make_report(
     )
     session.flush()
     return report
- 
- 
+
+
 def _add_photo(session, report_id: int) -> ReportPhoto:
     photo = ReportPhoto(
         report_id=report_id,
@@ -92,9 +91,11 @@ def _add_photo(session, report_id: int) -> ReportPhoto:
     session.add(photo)
     session.flush()
     return photo
- 
- 
-def _make_token(session, user_id: int, *, expired=False, used=False) -> EmailVerificationToken:
+
+
+def _make_token(
+    session, user_id: int, *, expired=False, used=False
+) -> EmailVerificationToken:
     delta = timedelta(hours=-1) if expired else timedelta(hours=48)
     token = EmailVerificationToken(
         user_id=user_id,
@@ -105,8 +106,8 @@ def _make_token(session, user_id: int, *, expired=False, used=False) -> EmailVer
     session.add(token)
     session.flush()
     return token
- 
- 
+
+
 def _add_notification(session, user_id: int, report_id=None) -> Notification:
     notif = Notification(
         user_id=user_id,
@@ -119,16 +120,22 @@ def _add_notification(session, user_id: int, report_id=None) -> Notification:
     session.add(notif)
     session.flush()
     return notif
- 
- 
+
+
 def login(client, email: str, password: str):
     return client.post(
         "/api/v1/auth/login",
         json={"identifier": email, "password": password},
     )
- 
- 
-def register(client, *, username="newuser", email="new@example.com", password="Password1!"):
+
+
+def register(
+    client,
+    *,
+    username="newuser",
+    email="new@example.com",
+    password="Password1!",
+):
     return client.post(
         "/api/v1/auth/register",
         json={
@@ -139,4 +146,3 @@ def register(client, *, username="newuser", email="new@example.com", password="P
             "password": password,
         },
     )
- 
