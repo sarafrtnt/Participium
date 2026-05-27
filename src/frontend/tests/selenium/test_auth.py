@@ -117,6 +117,8 @@ def login_with_credentials(driver, base_url, wait, identifier: str, password: st
 
 
 class TestAuthentication:
+    # UC-02 Main scenario + UC-16 Main scenario / Ext 2a:
+    # valid citizen login, logout, then restricted dashboard is no longer accessible.
     def test_uc02_login_and_uc16_logout_citizen_success(
         self,
         driver,
@@ -148,6 +150,8 @@ class TestAuthentication:
             or current_driver.current_url.rstrip("/") == base_url.rstrip("/")
         )
 
+    # UC-02 Extension 4a:
+    # invalid credentials are rejected and an error message is shown.
     def test_uc02_invalid_credentials_show_login_error(
         self,
         driver,
@@ -167,6 +171,8 @@ class TestAuthentication:
         assert error_message.is_displayed()
         assert error_message.text.strip() != ""
 
+    # UC-02 Extension 4b + UC-01 Extension 5a observable behavior:
+    # a registered but not yet verified account cannot authenticate.
     def test_uc02_unverified_account_cannot_login(
         self,
         driver,
@@ -192,6 +198,8 @@ class TestAuthentication:
 
 
 class TestRegistration:
+    # UC-01 Extension 4c:
+    # missing required fields prevent registration through browser validation.
     def test_uc01_register_missing_required_fields_uses_html_validation(
         self,
         driver,
@@ -214,6 +222,8 @@ class TestRegistration:
 
         assert username_valid is False
 
+    # UC-01 Main scenario:
+    # successful registration, verification link opening, and login with verified account.
     def test_uc01_register_verify_and_login_success(
         self,
         driver,
@@ -242,6 +252,8 @@ class TestRegistration:
 
         wait.until(EC.url_contains("dashboard"))
 
+    # UC-01 Extension 4a:
+    # registration with an already used username is rejected.
     def test_uc01_duplicate_username_is_rejected(
         self,
         driver,
@@ -264,6 +276,8 @@ class TestRegistration:
         assert error_message.is_displayed()
         assert error_message.text.strip() != ""
 
+    # UC-01 Extension 4b:
+    # registration with an already used email is rejected.
     def test_uc01_duplicate_email_is_rejected(
         self,
         driver,

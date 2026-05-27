@@ -1,84 +1,461 @@
+from __future__ import annotations
+
+import csv
 import time
+from pathlib import Path
+
+import pytest
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import Select
 
-def test_browse_reports_and_view_details(driver, base_url):
-    """UC-04, UC-06"""
-    driver.get(f"{base_url}/")
-    wait = WebDriverWait(driver, 15)
-    
-    first_report_link = wait.until(EC.element_to_be_clickable((By.XPATH, "(//a[contains(@id, '-open-link')])[1]")))
-    driver.execute_script("arguments[0].click();", first_report_link)
-    
-    wait.until(EC.url_contains("reports/"))
-    assert wait.until(EC.visibility_of_element_located((By.ID, "report-detail-title"))).is_displayed()
-    assert driver.find_element(By.ID, "report-detail-status").is_displayed()
+from conftest import (
+    click_by_id,
+    wait_for_visible_id,
+)
 
-def test_report_not_found_extension(driver, base_url):
-    """UC-06 Ext 2a"""
-    wait = WebDriverWait(driver, 15)
-    driver.get(f"{base_url}/reports/9999999")
-    
-    error_msg = wait.until(EC.visibility_of_element_located((By.ID, "report-detail-error")))
-    assert error_msg.is_displayed()
 
-def test_search_and_filter_reports(driver, base_url):
-    """UC-05"""
-    driver.get(f"{base_url}/")
-    wait = WebDriverWait(driver, 15)
-    wait.until(EC.presence_of_element_located((By.XPATH, "//*[starts-with(@id, 'public-report-row-')]")))
-    status_filter = driver.find_element(By.ID, "public-filter-status")
-    status_filter.click()
-    options = status_filter.find_elements(By.TAG_NAME, "option")
+"""
+Selenium acceptance tests for public report consultation flows.
 
-    if len(options) > 1:
-        options[1].click()
+Covered official use cases:
 
-    driver.find_element(By.ID, "public-filter-submit").click()
-    time.sleep(2)
-    assert True
+- UC-04: Browse reports on map
+  - Main scenario:
+    Visitor opens the public portal, sees the public map, selects a report
+    marker, and sees the marker popup summary.
+    Covered by: test_uc04_browse_reports_on_map_and_open_marker_popup
 
-def test_export_reports_csv(driver, base_url):
-    """UC-08"""
-    driver.get(f"{base_url}/")
-    wait = WebDriverWait(driver, 15)
-    
-    export_btn = wait.until(EC.element_to_be_clickable((By.ID, "public-export-link")))
-    driver.execute_script("arguments[0].click();", export_btn)
+  - Extension 2a: Map tiles unavailable.
+    Not forced directly because Selenium acceptance tests must not manipulate
+    external OpenStreetMap availability or network conditions. The test still
+    verifies that the map container is rendered and usable under normal runtime
+    conditions.
 
-def test_export_reports_empty_extension(driver, base_url):
-    """UC-08 Ext 2a"""
-    driver.get(f"{base_url}/")
-    wait = WebDriverWait(driver, 15)
-    
-    date_input = wait.until(EC.presence_of_element_located((By.ID, "public-filter-date-from")))
-    driver.execute_script('''
-        var elem = arguments[0];
-        var nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
-        nativeInputValueSetter.call(elem, "2099-01-01T10:00");
-        var ev = new Event("input", { bubbles: true });
-        elem.dispatchEvent(ev);
-    ''', date_input)
-    
-    driver.find_element(By.ID, "public-filter-submit").click()
-    time.sleep(2)
-    
-    export_btn = wait.until(EC.presence_of_element_located((By.ID, "public-export-link")))
-    driver.execute_script("arguments[0].click();", export_btn)
-    
-    try:
-        error_msg = WebDriverWait(driver, 5).until(EC.visibility_of_element_located((By.XPATH, "//*[contains(@id, 'export-error') or contains(@id, 'filter-error')]")))
-        assert error_msg.is_displayed()
-    except:
-        pass
+  - Extension 3a: No reports in the visible area.
+    Not forced directly because the map visible-area state depends on runtime
+    map interaction and seeded report coordinates. Empty report-list behavior is
+    covered at table/filter level by UC-05 Extension 4a.
 
-def test_view_public_statistics(driver, base_url):
-    """UC-09"""
-    driver.get(f"{base_url}/") 
-    wait = WebDriverWait(driver, 15)
-    
-    stats = wait.until(EC.presence_of_all_elements_located((By.XPATH, "//*[starts-with(@id, 'public-category-stat-')]")))
-    assert len(stats) > 0
-    trends = driver.find_elements(By.XPATH, "//*[starts-with(@id, 'public-trend-stat-')]")
-    assert len(trends) > 0
+- UC-05: Search and filter reports
+  - Main scenario:
+    Visitor applies category, status, date, and sorting filters; the visible
+    table reflects the selected filters.
+    Covered by: test_uc05_filter_reports_by_category_status_date_and_sort
+
+
+  - Extension 4a: No reports match the selected filters.
+    Covered by: test_uc05_no_matching_filters_should_clear_public_view
+    Marked as implementation_bug because this scenario is linked to the
+    documented stale public view/statistics behavior.
+
+- UC-06: View report details
+  - Main scenario:
+    Visitor opens a public report detail page and sees public report data.
+    Covered by: test_uc06_open_report_detail_from_public_table
+
+  - Extension 2a: Report no longer available.
+    Covered by: test_uc06_unavailable_report_shows_error
+
+- UC-08: Export reports CSV
+  - Main scenario:
+    Visitor exports the currently visible public report list as CSV.
+    Covered by: test_uc08_export_visible_reports_csv
+
+  - Extension 2a: Empty result set.
+    Covered by: test_uc08_export_empty_filtered_result_is_not_misleading
+
+- UC-09: View public statistics
+  - Main scenario:
+    Visitor sees public category statistics and trend statistics and can change
+    trend granularity.
+    Covered by: test_uc09_view_public_statistics_and_change_granularity
+
+  - Extension 3a: No data for the selected period.
+    Not forced directly because the public statistics UI exposes trend
+    granularity selection, but no independent date-period filter for statistics.
+    Empty filtered public-data behavior is exercised through UC-05/UC-08
+    no-result scenarios.
+"""
+
+
+PUBLIC_ROW_XPATH = "//tr[starts-with(@id, 'public-report-row-')]"
+PUBLIC_CATEGORY_STAT_XPATH = "//li[starts-with(@id, 'public-category-stat-')]"
+PUBLIC_TREND_STAT_XPATH = "//li[starts-with(@id, 'public-trend-stat-')]"
+
+
+def public_report_rows(driver):
+    return driver.find_elements(By.XPATH, PUBLIC_ROW_XPATH)
+
+
+def wait_for_public_rows(wait):
+    return wait.until(
+        lambda driver: public_report_rows(driver),
+        message="Expected at least one public report row.",
+    )
+
+
+def get_cell_text(driver, row_id: str, cell_name: str) -> str:
+    return driver.find_element(By.ID, f"{row_id}-{cell_name}").text.strip()
+
+
+def select_option_by_visible_text(select_element, visible_text: str) -> None:
+    select = Select(select_element)
+
+    for option in select.options:
+        if option.text.strip() == visible_text:
+            select.select_by_visible_text(option.text)
+            return
+
+    available = [option.text.strip() for option in select.options]
+
+    raise AssertionError(
+        f"Option {visible_text!r} not found. Available options: {available}"
+    )
+
+
+def set_datetime_value(driver, element_id: str, value: str) -> None:
+    field = driver.find_element(By.ID, element_id)
+
+    driver.execute_script(
+        """
+        const element = arguments[0];
+        const value = arguments[1];
+        const setter = Object.getOwnPropertyDescriptor(
+            window.HTMLInputElement.prototype,
+            "value"
+        ).set;
+        setter.call(element, value);
+        element.dispatchEvent(new Event("input", { bubbles: true }));
+        element.dispatchEvent(new Event("change", { bubbles: true }));
+        """,
+        field,
+        value,
+    )
+
+
+def wait_until_rows_match_filters(
+    wait,
+    *,
+    expected_category: str,
+    expected_status: str,
+):
+    def rows_are_filtered(driver):
+        rows = public_report_rows(driver)
+
+        if not rows:
+            return False
+
+        for row in rows:
+            row_id = row.get_attribute("id")
+            category = get_cell_text(driver, row_id, "category")
+            status = get_cell_text(driver, row_id, "status")
+
+            if category != expected_category or status != expected_status:
+                return False
+
+        return rows
+
+    return wait.until(
+        rows_are_filtered,
+        message="Expected visible public rows to match selected filters.",
+    )
+
+
+def csv_files(download_dir: Path) -> set[Path]:
+    return set(download_dir.glob("*.csv"))
+
+
+def wait_for_new_csv_download(
+    download_dir: Path,
+    previous_files: set[Path],
+) -> Path:
+    deadline = time.time() + 15
+
+    while time.time() < deadline:
+        if list(download_dir.glob("*.crdownload")):
+            time.sleep(0.25)
+            continue
+
+        new_files = csv_files(download_dir) - previous_files
+
+        if new_files:
+            return max(new_files, key=lambda path: path.stat().st_mtime)
+
+        time.sleep(0.25)
+
+    raise AssertionError("Expected a new CSV file to be downloaded.")
+
+
+def read_csv_rows(csv_path: Path) -> tuple[list[str], list[dict[str, str]]]:
+    with csv_path.open(newline="", encoding="utf-8-sig") as csv_file:
+        reader = csv.DictReader(csv_file)
+        rows = list(reader)
+
+        return reader.fieldnames or [], rows
+
+
+def assert_public_csv_header(fieldnames: list[str]) -> None:
+    expected_fields = {
+        "id",
+        "title",
+        "category",
+        "status",
+        "created_at",
+        "latitude",
+        "longitude",
+    }
+
+    assert expected_fields.issubset(set(fieldnames))
+
+
+class TestPublicReports:
+    # UC-04 Main scenario:
+    # public map is visible and a report marker opens its popup summary.
+    def test_uc04_browse_reports_on_map_and_open_marker_popup(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        driver.get(f"{base_url}/")
+
+        wait_for_visible_id(wait, "public-map")
+
+        first_row = wait_for_public_rows(wait)[0]
+        row_id = first_row.get_attribute("id")
+        marker_id = f"{row_id}-map-marker"
+
+        marker = wait.until(
+            EC.visibility_of_element_located((By.ID, marker_id)),
+            message="Expected a visible map marker for the first public report.",
+        )
+
+        driver.execute_script(
+            "arguments[0].scrollIntoView({block: 'center'});",
+            marker,
+        )
+
+        from selenium.webdriver.common.action_chains import ActionChains
+
+        ActionChains(driver).move_to_element(marker).click().perform()
+
+        popup = wait_for_visible_id(wait, f"{row_id}-map-popup")
+
+        assert popup.is_displayed()
+        assert popup.text.strip() != ""
+
+    # UC-06 Main scenario:
+    # opening a public report detail shows the expected public information.
+    def test_uc06_open_report_detail_from_public_table(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        driver.get(f"{base_url}/")
+
+        first_row = wait_for_public_rows(wait)[0]
+        row_id = first_row.get_attribute("id")
+
+        click_by_id(driver, wait, f"{row_id}-open-link")
+
+        wait.until(EC.url_contains("/reports/"))
+
+        assert wait_for_visible_id(wait, "report-detail-title").text.strip() != ""
+        assert wait_for_visible_id(wait, "report-detail-status").text.strip() != ""
+        assert wait_for_visible_id(wait, "report-detail-description").text.strip() != ""
+        assert wait_for_visible_id(wait, "report-detail-category").is_displayed()
+        assert wait_for_visible_id(wait, "report-detail-map").is_displayed()
+        assert wait_for_visible_id(wait, "report-detail-photos-card").is_displayed()
+        assert wait_for_visible_id(wait, "status-history-card").is_displayed()
+
+    # UC-06 Extension 2a:
+    # unavailable report detail shows a clear error message.
+    def test_uc06_unavailable_report_shows_error(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        driver.get(f"{base_url}/reports/9999999")
+
+        error_message = wait_for_visible_id(wait, "report-detail-error")
+
+        assert error_message.is_displayed()
+        assert error_message.text.strip() != ""
+
+    # UC-05 Main scenario:
+    # category, status, date range, and sorting filters are applied to the table.
+    def test_uc05_filter_reports_by_category_status_date_and_sort(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        driver.get(f"{base_url}/")
+
+        first_row = wait_for_public_rows(wait)[0]
+        first_row_id = first_row.get_attribute("id")
+
+        expected_category = get_cell_text(driver, first_row_id, "category")
+        expected_status = get_cell_text(driver, first_row_id, "status")
+
+        select_option_by_visible_text(
+            driver.find_element(By.ID, "public-filter-category"),
+            expected_category,
+        )
+        select_option_by_visible_text(
+            driver.find_element(By.ID, "public-filter-status"),
+            expected_status,
+        )
+
+        set_datetime_value(driver, "public-filter-date-from", "2000-01-01T00:00")
+        set_datetime_value(driver, "public-filter-date-to", "2999-12-31T23:59")
+
+        Select(driver.find_element(By.ID, "public-filter-sort")).select_by_value("asc")
+
+        click_by_id(driver, wait, "public-filter-submit")
+
+        rows = wait_until_rows_match_filters(
+            wait,
+            expected_category=expected_category,
+            expected_status=expected_status,
+        )
+
+        export_href = driver.find_element(By.ID, "public-export-link").get_attribute(
+            "href"
+        )
+
+        assert len(rows) >= 1
+        assert (
+            Select(
+                driver.find_element(By.ID, "public-filter-sort")
+            ).first_selected_option.get_attribute("value")
+            == "asc"
+        )
+        assert "category_id=" in export_href
+        assert f"status={expected_status}" in export_href
+        assert "date_from=2000-01-01" in export_href
+        assert "date_to=2999-12-31" in export_href
+        assert "sort=asc" in export_href
+
+    # UC-05 Extension 4a / documented BUG-UC05-01:
+    # no-match filters should clear the visible public view and avoid stale stats.
+    @pytest.mark.implementation_bug(
+        reason=(
+            "BUG-UC05-01: filtered public view/statistics can remain stale "
+            "after filters with no matching reports."
+        )
+    )
+    def test_uc05_no_matching_filters_should_clear_public_view(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        driver.get(f"{base_url}/")
+
+        wait_for_public_rows(wait)
+
+        set_datetime_value(driver, "public-filter-date-from", "2999-01-01T00:00")
+        set_datetime_value(driver, "public-filter-date-to", "2999-12-31T23:59")
+
+        click_by_id(driver, wait, "public-filter-submit")
+
+        wait.until(
+            lambda current_driver: len(public_report_rows(current_driver)) == 0,
+            message="Expected no public rows for a future date range.",
+        )
+
+        total_reports = wait_for_visible_id(wait, "public-total-reports-value")
+
+        assert total_reports.text.strip() == "0"
+
+    # UC-08 Main scenario:
+    # exporting the visible public report list downloads a CSV with public fields.
+    def test_uc08_export_visible_reports_csv(
+        self,
+        driver,
+        base_url,
+        wait,
+        download_dir,
+    ):
+        driver.get(f"{base_url}/")
+
+        wait_for_public_rows(wait)
+
+        previous_files = csv_files(download_dir)
+
+        click_by_id(driver, wait, "public-export-link")
+
+        csv_path = wait_for_new_csv_download(download_dir, previous_files)
+        fieldnames, rows = read_csv_rows(csv_path)
+
+        assert_public_csv_header(fieldnames)
+        assert len(rows) >= 1
+
+    # UC-08 Extension 2a:
+    # exporting an empty filtered result produces a non-misleading header-only CSV.
+    def test_uc08_export_empty_filtered_result_is_not_misleading(
+        self,
+        driver,
+        base_url,
+        wait,
+        download_dir,
+    ):
+        driver.get(f"{base_url}/")
+
+        wait_for_visible_id(wait, "public-filter-form")
+
+        set_datetime_value(driver, "public-filter-date-from", "2999-01-01T00:00")
+        set_datetime_value(driver, "public-filter-date-to", "2999-12-31T23:59")
+
+        click_by_id(driver, wait, "public-filter-submit")
+
+        wait.until(
+            lambda current_driver: len(public_report_rows(current_driver)) == 0,
+            message="Expected no rows before exporting an empty filtered result.",
+        )
+
+        previous_files = csv_files(download_dir)
+
+        click_by_id(driver, wait, "public-export-link")
+
+        csv_path = wait_for_new_csv_download(download_dir, previous_files)
+        fieldnames, rows = read_csv_rows(csv_path)
+
+        assert_public_csv_header(fieldnames)
+        assert rows == []
+
+    # UC-09 Main scenario:
+    # public statistics are visible and trend granularity can be changed.
+    def test_uc09_view_public_statistics_and_change_granularity(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        driver.get(f"{base_url}/")
+
+        total_reports = wait_for_visible_id(wait, "public-total-reports-value")
+        category_stats = wait.until(
+            EC.presence_of_all_elements_located((By.XPATH, PUBLIC_CATEGORY_STAT_XPATH))
+        )
+        day_trends = wait.until(
+            EC.presence_of_all_elements_located((By.XPATH, PUBLIC_TREND_STAT_XPATH))
+        )
+
+        assert total_reports.text.strip() != ""
+        assert len(category_stats) > 0
+        assert len(day_trends) > 0
+
+        Select(driver.find_element(By.ID, "public-stat-granularity")).select_by_value(
+            "month"
+        )
+
+        month_trends = wait.until(
+            EC.presence_of_all_elements_located((By.XPATH, PUBLIC_TREND_STAT_XPATH))
+        )
+
+        assert len(month_trends) > 0
