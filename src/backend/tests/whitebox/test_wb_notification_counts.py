@@ -97,7 +97,6 @@ def multiple_notifications_case(
     return notification_service_bundle
 
 
-#@pytest.mark.skip(reason="Disabled.")
 def test_count_empty_notifications(empty_notifications_case: dict[str, object],
 ) -> None:
     service = empty_notifications_case["service"]
@@ -112,7 +111,7 @@ def test_count_empty_notifications(empty_notifications_case: dict[str, object],
     )
 
 
-#@pytest.mark.skip(reason="Disabled.")
+
 def test_count_single_valid_notification(single_valid_notification_case: dict[str, object],
 ) -> None:
     service = single_valid_notification_case["service"]
@@ -124,7 +123,7 @@ def test_count_single_valid_notification(single_valid_notification_case: dict[st
     }
 
 
-#@pytest.mark.skip(reason="Disabled.")
+
 def test_count_without_report_id(single_none_notification_case: dict[str, object],
 ) -> None:
     service = single_none_notification_case["service"]
@@ -134,7 +133,6 @@ def test_count_without_report_id(single_none_notification_case: dict[str, object
     assert counts == {}
 
 
-#@pytest.mark.skip(reason="Disabled.")
 def test_count_valid_report_id(multiple_notifications_case: dict[str, object],
 ) -> None:
     service = multiple_notifications_case["service"]
