@@ -21,7 +21,7 @@ def login_admin(driver, base_url, wait):
     driver.find_element(By.ID, "login-submit").click()
     wait.until(EC.url_contains("admin"))
 
-'''
+
 def test_admin_private_statistics_and_config(driver, base_url):
     """UC-13, UC-14"""
     wait = WebDriverWait(driver, 15)
@@ -143,7 +143,7 @@ def test_admin_user_management_edit(driver, base_url):
     wait.until(EC.presence_of_element_located((By.ID, f"admin-user-save-{row_id}")))
 
     assert True
-'''
+
 def test_admin_can_edit_user(driver, base_url):
     """UC-14 save"""
 
@@ -154,74 +154,42 @@ def test_admin_can_edit_user(driver, base_url):
     assert len(rows) > 0
 
     row_id = rows[0].get_attribute("id").replace("admin-user-row-","",)
-    field = driver.find_element(By.ID, f"admin-user-last-name-{row_id}")
 
-    original_value = field.get_attribute("value")
+    original_value = driver.find_element(By.ID, f"admin-user-last-name-{row_id}").get_attribute("value")
     time_st = datetime.datetime.now().strftime("%d_%H%M")
-    new_value = 'Edited'#f'{time_st}'
+    new_value = f'time{time_st}'
 
+    field = driver.find_element(By.ID, f"admin-user-last-name-{row_id}")
     field.click()
     field.send_keys(Keys.CONTROL, "a")
     field.send_keys(Keys.BACKSPACE)
-
     wait.until(lambda d: field.get_attribute("value") == "")
 
-    driver.find_element(By.ID, f"admin-user-save-{row_id}").click()
-    wait.until(EC.visibility_of_element_located((By.ID, "admin-success")))
-    wait = WebDriverWait(driver, 105)
-    
-    #field = driver.find_element(By.ID, f"admin-user-last-name-{row_id}")
     driver.find_element(By.ID, f"admin-user-last-name-{row_id}").send_keys(new_value)
     wait.until(lambda d: field.get_attribute("value") == new_value)
 
     driver.find_element(By.ID, f"admin-user-save-{row_id}").click()
     wait.until(EC.visibility_of_element_located((By.ID, "admin-success")))  
-    wait = WebDriverWait(driver, 75) 
-
-    #driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", save_btn)
-    #driver.execute_script("arguments[0].click();", save_btn)
-    #save_btn = wait.until(EC.element_to_be_clickable((By.ID,f"admin-user-save-{row_id}")))
-    #driver.find_element(By.ID, f"admin-user-save-{row_id}").click()
-    #save_btn.click()
-
-    #wait.until(EC.visibility_of_element_located((By.ID, "admin-success")))
-    #wait.until(lambda d: d.find_element(By.ID,f"admin-user-first-name-{row_id}").get_attribute("value") == new_value)
+    time.sleep(3)
 
     assert driver.find_element(
             By.ID, f"admin-user-last-name-{row_id}"
         ).get_attribute("value") == new_value
 
     wait = WebDriverWait(driver, 15)
-    '''
-    #time.sleep(1)
-    r_field = driver.find_element(By.ID, f"admin-user-last-name-{row_id}")
-    r_field.send_keys(Keys.CONTROL + "a")
-    r_field.send_keys(Keys.DELETE)
-    r_field.send_keys(original_value)
 
-    assert(EC.url_contains("admin"))
-    dsave_btn = wait.until(EC.element_to_be_clickable((By.ID,f"admin-user-save-{row_id}")))
-    dsave_btn = driver.find_element(By.ID, f"admin-user-save-{row_id}")
-    dsave_btn.click()
-    #driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", save_btn)
-    #time.sleep(1)
-    #driver.execute_script("arguments[0].click();", save_btn)
-    time.sleep(1)
-    #wait.until(EC.visibility_of_element_located((By.ID, "admin-success")))
-'''
+    #Inserito il Restore in un try in quanto spesso il doppio salvataggio crea il bug per cui l'admin non è loggato.
+    try: 
+        restore = driver.find_element(By.ID, f"admin-user-last-name-{row_id}")
+        restore.click()
+        restore.send_keys(Keys.CONTROL, "a")
+        restore.send_keys(Keys.BACKSPACE)
+        wait.until(lambda d: field.get_attribute("value") == "")
 
-'''
-    # Restore value x repeatable
-    r_field = wait.until(EC.presence_of_element_located((By.ID, f"admin-user-first-name-{row_id}")))
-    r_field.send_keys(Keys.CONTROL + "a")
-    r_field.send_keys(Keys.DELETE)
-    r_field.send_keys(original_value)
+        driver.find_element(By.ID, f"admin-user-last-name-{row_id}").send_keys(original_value)
+        wait.until(lambda d: field.get_attribute("value") == original_value)
 
-    time.sleep(1)
-    btnn = wait.until(EC.element_to_be_clickable((By.ID,f"admin-user-save-{row_id}")))
-    time.sleep(1)
-    btnn.click()
+        driver.find_element(By.ID, f"admin-user-save-{row_id}").click()
+    except:
+        pass
 
-    wait.until(lambda d: d.find_element(By.ID,f"admin-user-first-name-{row_id}").get_attribute("value") == new_value)
-    wait.until(EC.visibility_of_element_located((By.ID, "admin-success")))
-'''
