@@ -1,14 +1,14 @@
 {
   "info": {
-    "_postman_id": "007e436c-304a-4914-85ef-9e7c750bba1a",
+    "_postman_id": "4d99914b-861a-48b7-8609-3667b52f42f1",
     "name": "Participium API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "54829863",
-    "_collection_link": "https://go.postman.co/collection/54829863-007e436c-304a-4914-85ef-9e7c750bba1a?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/54829863-4d99914b-861a-48b7-8609-3667b52f42f1?source=collection_link"
   },
   "item": [
     {
-      "name": "Health",
+      "name": "System",
       "item": [
         {
           "name": "Health Check",
@@ -47,6 +47,53 @@
               ],
               "path": [
                 "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Meta Reference",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "const json = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Contains roles\", function () {\r",
+                  "    pm.expect(json).to.have.property(\"roles\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Roles is array\", function () {\r",
+                  "    pm.expect(json.roles).to.be.an(\"array\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Contains report statuses\", function () {\r",
+                  "    pm.expect(json).to.have.property(\"report_statuses\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/meta/reference-data",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "meta",
+                "reference-data"
               ]
             }
           },
