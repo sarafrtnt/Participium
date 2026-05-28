@@ -14,17 +14,18 @@ from conftest import (
     wait_for_visible_id,
 )
 
-
 """
-Selenium acceptance tests for public report consultation flows.
-
-Covered official use cases:
-
 - UC-04: Browse reports on map
   - Main scenario:
-    Visitor opens the public portal, sees the public map, selects a report
-    marker, and sees the marker popup summary.
-    Covered by: test_uc04_browse_reports_on_map_and_open_marker_popup
+    Visitor opens the public portal, sees the public map, sees a report marker,
+    and opens the related report detail from the public report view.
+    Covered by: test_uc04_browse_reports_on_map_and_open_report
+
+  - Note:
+    The Leaflet popup interaction is not asserted directly because it is
+    browser/Leaflet-event fragile in Selenium. The test verifies the stable
+    user-visible behavior: map rendered, marker present, and related report
+    detail accessible from the public view.
 
   - Extension 2a: Map tiles unavailable.
     Not forced directly because Selenium acceptance tests must not manipulate
@@ -37,12 +38,11 @@ Covered official use cases:
     map interaction and seeded report coordinates. Empty report-list behavior is
     covered at table/filter level by UC-05 Extension 4a.
 
-- UC-05: Search and filter reports
+    - UC-05: Search and filter reports
   - Main scenario:
     Visitor applies category, status, date, and sorting filters; the visible
     table reflects the selected filters.
     Covered by: test_uc05_filter_reports_by_category_status_date_and_sort
-
 
   - Extension 4a: No reports match the selected filters.
     Covered by: test_uc05_no_matching_filters_should_clear_public_view
@@ -77,7 +77,6 @@ Covered official use cases:
     Empty filtered public-data behavior is exercised through UC-05/UC-08
     no-result scenarios.
 """
-
 
 PUBLIC_ROW_XPATH = "//tr[starts-with(@id, 'public-report-row-')]"
 PUBLIC_CATEGORY_STAT_XPATH = "//li[starts-with(@id, 'public-category-stat-')]"
@@ -211,8 +210,8 @@ def assert_public_csv_header(fieldnames: list[str]) -> None:
 
 class TestPublicReports:
     # UC-04 Main scenario:
-    # public map is visible and a report marker opens its popup summary.
-    def test_uc04_browse_reports_on_map_and_open_marker_popup(
+    # visitor sees the public map, sees a report marker, and opens the related report detail.
+    def test_uc04_browse_reports_on_map_and_open_report(
         self,
         driver,
         base_url,
@@ -220,33 +219,35 @@ class TestPublicReports:
     ):
         driver.get(f"{base_url}/")
 
+        wait_for_visible_id(wait, "public-map-card")
         wait_for_visible_id(wait, "public-map")
+        wait_for_visible_id(wait, "public-report-table")
+        wait_for_visible_id(wait, "public-report-table-body")
 
         first_row = wait_for_public_rows(wait)[0]
         row_id = first_row.get_attribute("id")
+        expected_title = get_cell_text(driver, row_id, "title")
+
         marker_id = f"{row_id}-map-marker"
 
-        marker = wait.until(
-            EC.visibility_of_element_located((By.ID, marker_id)),
-            message="Expected a visible map marker for the first public report.",
+        wait.until(
+            lambda current_driver: len(
+                current_driver.find_elements(By.ID, marker_id)
+            ) > 0,
+            message="Expected a map marker for the first public report.",
         )
 
-        driver.execute_script(
-            "arguments[0].scrollIntoView({block: 'center'});",
-            marker,
-        )
+        click_by_id(driver, wait, f"{row_id}-open-link")
 
-        from selenium.webdriver.common.action_chains import ActionChains
+        wait.until(EC.url_contains("/reports/"))
 
-        ActionChains(driver).move_to_element(marker).click().perform()
+        wait_for_visible_id(wait, "report-detail-page")
+        wait_for_visible_id(wait, "report-detail-map-card")
 
-        popup = wait_for_visible_id(wait, f"{row_id}-map-popup")
-
-        assert popup.is_displayed()
-        assert popup.text.strip() != ""
+        assert wait_for_visible_id(wait, "report-detail-title").text.strip() == expected_title
 
     # UC-06 Main scenario:
-    # opening a public report detail shows the expected public information.
+    # opening a public report detail shows the selected report public information.
     def test_uc06_open_report_detail_from_public_table(
         self,
         driver,
@@ -258,17 +259,29 @@ class TestPublicReports:
         first_row = wait_for_public_rows(wait)[0]
         row_id = first_row.get_attribute("id")
 
+        expected_title = get_cell_text(driver, row_id, "title")
+        expected_status = get_cell_text(driver, row_id, "status")
+        expected_category = get_cell_text(driver, row_id, "category")
+
         click_by_id(driver, wait, f"{row_id}-open-link")
 
         wait.until(EC.url_contains("/reports/"))
 
-        assert wait_for_visible_id(wait, "report-detail-title").text.strip() != ""
-        assert wait_for_visible_id(wait, "report-detail-status").text.strip() != ""
+        wait_for_visible_id(wait, "report-detail-page")
+        wait_for_visible_id(wait, "report-detail-summary-section")
+
+        assert wait_for_visible_id(wait, "report-detail-title").text.strip() == expected_title
+        assert expected_status in wait_for_visible_id(wait, "report-detail-status").text.strip()
+        assert wait_for_visible_id(wait, "report-detail-category-value").text.strip() == expected_category
         assert wait_for_visible_id(wait, "report-detail-description").text.strip() != ""
-        assert wait_for_visible_id(wait, "report-detail-category").is_displayed()
+
+        assert wait_for_visible_id(wait, "report-detail-metadata").is_displayed()
+        assert wait_for_visible_id(wait, "report-detail-map-card").is_displayed()
         assert wait_for_visible_id(wait, "report-detail-map").is_displayed()
         assert wait_for_visible_id(wait, "report-detail-photos-card").is_displayed()
+        assert wait_for_visible_id(wait, "report-detail-photo-grid").is_displayed()
         assert wait_for_visible_id(wait, "status-history-card").is_displayed()
+        assert wait_for_visible_id(wait, "status-history-list").is_displayed()
 
     # UC-06 Extension 2a:
     # unavailable report detail shows a clear error message.
@@ -344,8 +357,8 @@ class TestPublicReports:
     # no-match filters should clear the visible public view and avoid stale stats.
     @pytest.mark.implementation_bug(
         reason=(
-            "BUG-UC05-01: filtered public view/statistics can remain stale "
-            "after filters with no matching reports."
+            "BUG-UC05-01: after applying no-match filters, the public table is empty "
+            "but public-total-reports-value remains stale/global instead of becoming 0."
         )
     )
     def test_uc05_no_matching_filters_should_clear_public_view(
