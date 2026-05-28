@@ -2,12 +2,17 @@ from __future__ import annotations
 
 from uuid import uuid4
 
+import pytest
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 
 from conftest import (
+    ADMIN_EMAIL,
+    ADMIN_PASSWORD,
     CITIZEN_EMAIL,
     CITIZEN_PASSWORD,
+    OPERATOR_EMAIL,
+    OPERATOR_PASSWORD,
     fill_input,
     wait_for_visible_id,
 )
@@ -35,15 +40,15 @@ Covered official use cases:
     Covered by: test_uc01_register_missing_required_fields_uses_html_validation
 
   - Extension 5a: Verification link expired or not used in time.
-    Not forced directly here because Selenium tests must not manipulate backend
-    time, database rows, or token state. The observable related behavior is
-    covered by test_uc02_unverified_account_cannot_login: a pending, unverified
-    account cannot authenticate.
+    Not forced directly here because Selenium tests should not manipulate backend
+    time, database rows, or token expiration state. The observable related
+    behavior is covered by test_uc02_unverified_account_cannot_login: a pending,
+    unverified account cannot authenticate.
 
 - UC-02: Login
   - Main scenario:
     A registered and verified citizen logs in with valid credentials.
-    Covered by: test_uc02_login_and_uc16_logout_citizen_success
+    Covered by: test_uc02_citizen_can_login_successfully
 
   - Extension 4a: Credentials are invalid.
     Covered by: test_uc02_invalid_credentials_show_login_error
@@ -53,14 +58,14 @@ Covered official use cases:
 
 - UC-16: Logout
   - Main scenario:
-    An authenticated citizen activates logout, the session is terminated, and
+    An authenticated user activates logout, the session is terminated, and
     restricted pages require authentication again.
-    Covered by: test_uc02_login_and_uc16_logout_citizen_success
+    Covered for citizen by: test_uc16_citizen_can_logout_and_session_is_terminated
+    Covered for all roles by:
+    test_uc16_logout_terminates_session_for_all_authenticated_roles
 
   - Extension 2a: Session already expired.
-    Not forced by manually editing cookies or local storage. The same observable
-    logged-out behavior is checked after logout by trying to access /dashboard
-    and verifying that the user is redirected away from the restricted area.
+    Covered by: test_uc16_session_already_expired_is_treated_as_logged_out
 """
 
 
@@ -99,13 +104,20 @@ def register_pending_user(driver, base_url, wait, data: dict[str, str]) -> str:
     assert verification_link.is_displayed()
 
     href = verification_link.get_attribute("href")
+
     assert href is not None
     assert href.strip() != ""
 
     return href
 
 
-def login_with_credentials(driver, base_url, wait, identifier: str, password: str) -> None:
+def login_with_credentials(
+    driver,
+    base_url,
+    wait,
+    identifier: str,
+    password: str,
+) -> None:
     driver.get(f"{base_url}/login")
 
     wait.until(EC.presence_of_element_located((By.ID, "login-identifier")))
@@ -116,10 +128,46 @@ def login_with_credentials(driver, base_url, wait, identifier: str, password: st
     driver.find_element(By.ID, "login-submit").click()
 
 
+def logout(driver, wait, base_url) -> None:
+    wait.until(EC.presence_of_element_located((By.ID, "logout-button")))
+
+    driver.find_element(By.ID, "logout-button").click()
+
+    wait.until(
+        lambda current_driver: (
+            "login" in current_driver.current_url
+            or current_driver.current_url.rstrip("/") == base_url.rstrip("/")
+            or len(current_driver.find_elements(By.ID, "nav-login")) > 0
+            or len(current_driver.find_elements(By.ID, "logout-button")) == 0
+        )
+    )
+
+
+def assert_restricted_page_requires_authentication(
+    driver,
+    base_url,
+    wait,
+    restricted_path: str,
+    restricted_page_id: str,
+) -> None:
+    driver.get(f"{base_url}{restricted_path}")
+
+    wait.until(
+        lambda current_driver: (
+            "login" in current_driver.current_url
+            or current_driver.current_url.rstrip("/") == base_url.rstrip("/")
+            or len(current_driver.find_elements(By.ID, "nav-login")) > 0
+            or len(current_driver.find_elements(By.ID, restricted_page_id)) == 0
+        )
+    )
+
+    assert driver.find_elements(By.ID, restricted_page_id) == []
+
+
 class TestAuthentication:
-    # UC-02 Main scenario + UC-16 Main scenario / Ext 2a:
-    # valid citizen login, logout, then restricted dashboard is no longer accessible.
-    def test_uc02_login_and_uc16_logout_citizen_success(
+    # UC-02 Main scenario:
+    # verified citizen can log in with valid credentials.
+    def test_uc02_citizen_can_login_successfully(
         self,
         driver,
         base_url,
@@ -134,21 +182,7 @@ class TestAuthentication:
         )
 
         wait.until(EC.url_contains("dashboard"))
-        wait.until(EC.presence_of_element_located((By.ID, "logout-button")))
-
-        driver.find_element(By.ID, "logout-button").click()
-
-        wait.until(
-            lambda current_driver: "login" in current_driver.current_url
-            or current_driver.current_url.rstrip("/") == base_url.rstrip("/")
-        )
-
-        driver.get(f"{base_url}/dashboard")
-
-        wait.until(
-            lambda current_driver: "login" in current_driver.current_url
-            or current_driver.current_url.rstrip("/") == base_url.rstrip("/")
-        )
+        assert wait_for_visible_id(wait, "dashboard-page").is_displayed()
 
     # UC-02 Extension 4a:
     # invalid credentials are rejected and an error message is shown.
@@ -251,6 +285,7 @@ class TestRegistration:
         )
 
         wait.until(EC.url_contains("dashboard"))
+        assert wait_for_visible_id(wait, "dashboard-page").is_displayed()
 
     # UC-01 Extension 4a:
     # registration with an already used username is rejected.
@@ -299,3 +334,148 @@ class TestRegistration:
 
         assert error_message.is_displayed()
         assert error_message.text.strip() != ""
+
+
+class TestLogout:
+    # UC-16 Main scenario:
+    # citizen can logout and then cannot access a citizen-only page.
+    def test_uc16_citizen_can_logout_and_session_is_terminated(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        login_with_credentials(
+            driver=driver,
+            base_url=base_url,
+            wait=wait,
+            identifier=CITIZEN_EMAIL,
+            password=CITIZEN_PASSWORD,
+        )
+
+        wait.until(EC.url_contains("dashboard"))
+        assert wait_for_visible_id(wait, "dashboard-page").is_displayed()
+
+        logout(driver, wait, base_url)
+
+        wait.until(
+            lambda current_driver: len(
+                current_driver.find_elements(By.ID, "nav-login")
+            )
+            > 0
+            or "login" in current_driver.current_url
+            or current_driver.current_url.rstrip("/") == base_url.rstrip("/")
+        )
+
+        assert_restricted_page_requires_authentication(
+            driver=driver,
+            base_url=base_url,
+            wait=wait,
+            restricted_path="/reports/new",
+            restricted_page_id="new-report-page",
+        )
+
+    # UC-16 Main scenario / FR-19:
+    # logout terminates the authenticated session for Citizen, Operator, and Admin.
+    @pytest.mark.parametrize(
+        (
+            "identifier",
+            "password",
+            "expected_url_part",
+            "restricted_path",
+            "restricted_page_id",
+        ),
+        [
+            (
+                CITIZEN_EMAIL,
+                CITIZEN_PASSWORD,
+                "dashboard",
+                "/reports/new",
+                "new-report-page",
+            ),
+            (
+                OPERATOR_EMAIL,
+                OPERATOR_PASSWORD,
+                "operator",
+                "/operator",
+                "operator-page",
+            ),
+            (
+                ADMIN_EMAIL,
+                ADMIN_PASSWORD,
+                "admin",
+                "/admin",
+                "admin-page",
+            ),
+        ],
+    )
+    def test_uc16_logout_terminates_session_for_all_authenticated_roles(
+        self,
+        driver,
+        base_url,
+        wait,
+        identifier,
+        password,
+        expected_url_part,
+        restricted_path,
+        restricted_page_id,
+    ):
+        login_with_credentials(
+            driver=driver,
+            base_url=base_url,
+            wait=wait,
+            identifier=identifier,
+            password=password,
+        )
+
+        wait.until(EC.url_contains(expected_url_part))
+
+        logout(driver, wait, base_url)
+
+        wait.until(
+            lambda current_driver: len(
+                current_driver.find_elements(By.ID, "nav-login")
+            )
+            > 0
+            or "login" in current_driver.current_url
+            or current_driver.current_url.rstrip("/") == base_url.rstrip("/")
+        )
+
+        assert_restricted_page_requires_authentication(
+            driver=driver,
+            base_url=base_url,
+            wait=wait,
+            restricted_path=restricted_path,
+            restricted_page_id=restricted_page_id,
+        )
+
+    # UC-16 Extension 2a:
+    # an expired/cleared session is treated as logged out.
+    def test_uc16_session_already_expired_is_treated_as_logged_out(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        login_with_credentials(
+            driver=driver,
+            base_url=base_url,
+            wait=wait,
+            identifier=CITIZEN_EMAIL,
+            password=CITIZEN_PASSWORD,
+        )
+
+        wait.until(EC.url_contains("dashboard"))
+        assert wait_for_visible_id(wait, "dashboard-page").is_displayed()
+
+        driver.execute_script("window.localStorage.clear();")
+        driver.execute_script("window.sessionStorage.clear();")
+        driver.delete_all_cookies()
+
+        assert_restricted_page_requires_authentication(
+            driver=driver,
+            base_url=base_url,
+            wait=wait,
+            restricted_path="/reports/new",
+            restricted_page_id="new-report-page",
+        )

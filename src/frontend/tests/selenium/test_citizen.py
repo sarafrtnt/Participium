@@ -33,8 +33,9 @@ Covered official use cases:
   - Extension 6a / 6b: Invalid or excessive photo upload.
     Excessive-photo behavior is covered by:
     test_uc03_more_than_three_photos_should_block_submission
-    Marked as implementation_bug because the current UI truncates the selection
-    to 3 photos instead of blocking submission until the citizen manually fixes it.
+    Marked as implementation_bug because the current UI automatically truncates
+    the selection to 3 photos instead of asking the citizen to manually reduce it.
+    This is a partial specification mismatch rather than a severe functional failure.
 
 - UC-07: Follow report
   - Main scenario:
@@ -67,6 +68,11 @@ Covered official use cases:
     Covered by: test_uc15_invalid_profile_picture_should_be_rejected
     Marked as implementation_bug because the current implementation accepts an
     invalid .txt upload instead of showing a validation error.
+
+  - Extension 4b:
+    Unsaved profile changes are not applied if the citizen leaves/reloads the
+    profile page without clicking Save.
+    Covered by: test_uc15_unsaved_profile_changes_are_not_applied
 """
 
 
@@ -295,8 +301,9 @@ class TestCitizenReportSubmission:
     # more than 3 photos should block submission instead of silently truncating to 3.
     @pytest.mark.implementation_bug(
         reason=(
-            "BUG-UC03-01: selecting more than 3 photos is truncated to 3 and "
-            "the report can still be submitted instead of forcing manual correction."
+             "BUG-UC03-01: partial mismatch with UC-03 extension 6b. "
+             "When more than 3 photos are selected, the frontend automatically keeps "
+             "the first 3 instead of requiring the citizen to manually reduce the selection."
         )
     )
     def test_uc03_more_than_three_photos_should_block_submission(
@@ -537,6 +544,39 @@ class TestCitizenProfile:
 
             click_by_id(driver, wait, "profile-save")
             wait_for_visible_id(wait, "profile-success")
+    
+
+    # UC-15 Extension 4b:
+    # if the citizen leaves/reloads the profile page without saving,
+    # the temporary profile change must not be applied.
+    def test_uc15_unsaved_profile_changes_are_not_applied(
+        self,
+        driver,
+        base_url,
+        wait,
+        login_as_citizen,
+    ):
+        login_as_citizen()
+
+        driver.get(f"{base_url}/dashboard")
+
+        wait_for_visible_id(wait, "dashboard-page")
+        wait_for_visible_id(wait, "profile-form")
+
+        original_first_name = get_input_value(driver, "profile-first-name")
+        temporary_first_name = f"Temporary Selenium {uuid4().hex[:8]}"
+
+        fill_input(driver, "profile-first-name", temporary_first_name)
+        wait_for_input_value(wait, "profile-first-name", temporary_first_name)
+
+        # Simulates cancelling/leaving the edit: no Save click is performed.
+        driver.refresh()
+
+        wait_for_visible_id(wait, "dashboard-page")
+        wait_for_visible_id(wait, "profile-form")
+
+        assert get_input_value(driver, "profile-first-name") == original_first_name
+        
 
     # UC-15 Extension 4a / documented BUG-UC15-01:
     # invalid profile picture upload should show a validation error.

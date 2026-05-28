@@ -39,12 +39,18 @@ def driver(download_dir):
     chrome_options.add_argument("--start-maximized")
     chrome_options.add_argument("--disable-search-engine-choice-screen")
     chrome_options.add_argument("--log-level=3")
+    chrome_options.add_argument("--disable-features=PasswordLeakDetection,PasswordManagerOnboarding")
 
     prefs = {
         "download.default_directory": str(download_dir),
         "download.prompt_for_download": False,
         "download.directory_upgrade": True,
         "safebrowsing.enabled": True,
+
+        # Disable Chrome password manager / breach warning popups during Selenium tests.
+        "credentials_enable_service": False,
+        "profile.password_manager_enabled": False,
+        "profile.password_manager_leak_detection": False,
     }
     chrome_options.add_experimental_option("prefs", prefs)
 
@@ -53,7 +59,6 @@ def driver(download_dir):
     yield browser
 
     browser.quit()
-
 
 @pytest.fixture(scope="function")
 def wait(driver):
