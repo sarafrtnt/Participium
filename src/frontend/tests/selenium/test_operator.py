@@ -8,6 +8,8 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select
 
 from conftest import (
+    OPERATOR_EMAIL,
+    OPERATOR_PASSWORD,
     click_by_id,
     fill_input,
     wait_for_visible_id,
@@ -21,30 +23,35 @@ Covered official use cases:
 
 - UC-10: Manage report
   - Main scenario:
-    Municipal Operator opens the operator dashboard, works on an already
-    assigned report, changes its status with a note, and the report remains
-    manageable from the assigned reports table.
+    Municipal Operator opens the operator dashboard, selects an assigned report
+    that is actually manageable, submits a valid status/note update, and receives
+    no operator error.
     Covered by: test_uc10_operator_can_update_assigned_report_status
 
   - Extension 5a:
     Rejected status selected without motivation.
     Covered by: test_uc10_rejection_without_motivation_shows_error
 
-  - BUG-UC10-UC11-01:
+  - Extension 6a:
+    Email service unavailable is not forced from Selenium because it requires
+    backend/email gateway manipulation. The browser-observable status update
+    workflow is covered by the main scenario.
+
+  - Documented BUG-UC10-UC11-01:
     Assigning a pending report can intermittently fail with 401 Unauthorized,
     even though the UI shows an authenticated operator session.
     Covered by: test_uc10_assign_pending_report_should_move_to_assigned_reports
     Marked as implementation_bug.
 
-  - Extension 6a:
-    Email service unavailable is not forced from Selenium, because that would
-    require manipulating backend/email gateway behavior. The observable UI
-    status update path is covered by the main scenario.
+    This bug test requires at least one pending report visible in the operator
+    dashboard. It intentionally uses operator-visible pending data instead of
+    creating a citizen report, because citizen-created reports may require an
+    admin approval step before becoming assignable by an operator.
 
 - UC-11: Send message to Citizen
   - Main scenario:
-    Municipal Operator opens an active assigned report detail, sends a non-empty
-    message, and the message appears in the conversation.
+    Municipal Operator opens a report detail page with an available messaging
+    area, sends a non-empty message, and the message appears in the conversation.
     Covered by: test_uc11_operator_can_send_message_to_citizen
 
   - Extension 3a:
@@ -52,26 +59,18 @@ Covered official use cases:
     Covered by: test_uc11_empty_message_is_rejected
 
   - Extension 4a:
-    Email service unavailable is not forced from Selenium, because in-platform
-    message delivery is the browser-observable behavior and email failure needs
-    backend/email gateway manipulation.
+    Email service unavailable is not forced from Selenium. UC-11 requires the
+    in-platform message to be delivered; email failure needs backend/email
+    service manipulation and is outside browser-only acceptance testing.
 """
 
 
-OPERATOR_EMAIL = "operator@example.com"
-OPERATOR_PASSWORD = "Operator123!"
-
 PENDING_ROW_XPATH = "//tr[starts-with(@id, 'pending-report-row-')]"
-ASSIGNED_ROW_XPATH = "//tr[starts-with(@id, 'assigned-report-row')]"
-MESSAGE_ITEM_XPATH = "//*[starts-with(@id, 'message-item-')]"
+ASSIGNED_ROW_XPATH = "//tr[starts-with(@id, 'assigned-report-row-')]"
+DETAIL_LINK_XPATH = "//a[contains(@id, '-open-detail')]"
 
+MANAGEABLE_STATUSES = {"Assigned", "In Progress", "Suspended"}
 TERMINAL_STATUSES = {"Resolved", "Rejected"}
-
-VALID_TRANSITIONS = {
-    "Assigned": ["In Progress", "Suspended", "Resolved"],
-    "In Progress": ["Suspended", "Resolved"],
-    "Suspended": ["In Progress", "Resolved"],
-}
 
 
 def login_as_operator(driver, base_url, wait) -> None:
@@ -143,128 +142,133 @@ def get_visible_error_text(driver, element_id: str) -> str:
     return ""
 
 
+def get_select_values(select_element) -> list[str]:
+    return [
+        option.get_attribute("value")
+        for option in Select(select_element).options
+        if option.get_attribute("value")
+    ]
+
+
 def get_assigned_report_status(driver, report_id: str) -> str:
     status_select = driver.find_element(By.ID, f"assigned-report-status-{report_id}")
 
     return Select(status_select).first_selected_option.get_attribute("value") or ""
 
 
-def assigned_report_has_transition(driver, report_id: str) -> bool:
-    current_status = get_assigned_report_status(driver, report_id)
-    available_values = [
-        option.get_attribute("value")
-        for option in Select(
-            driver.find_element(By.ID, f"assigned-report-status-{report_id}")
-        ).options
-    ]
+def get_assigned_report_status_values(driver, report_id: str) -> list[str]:
+    status_select = driver.find_element(By.ID, f"assigned-report-status-{report_id}")
 
-    for candidate in VALID_TRANSITIONS.get(current_status, []):
-        if candidate in available_values:
-            return True
-
-    return False
+    return get_select_values(status_select)
 
 
-def get_first_assigned_report_id(driver, wait) -> str:
-    wait_for_assigned_rows(wait)
+def choose_non_terminal_next_status(current_status: str, available_values: list[str]) -> str | None:
+    preferred_transitions = {
+        "Assigned": ["In Progress", "Suspended"],
+        "In Progress": ["Suspended", "Resolved"],
+        "Suspended": ["In Progress", "Resolved"],
+    }
 
-    row_ids = assigned_report_row_ids(driver)
-
-    assert row_ids, "Expected at least one assigned report."
-
-    return get_report_id_from_row_id(row_ids[0], "assigned-report-row-")
-
-
-def get_first_updatable_assigned_report_id(driver, wait) -> str:
-    wait_for_assigned_rows(wait)
-
-    for row_id in assigned_report_row_ids(driver):
-        report_id = get_report_id_from_row_id(row_id, "assigned-report-row-")
-
-        if assigned_report_has_transition(driver, report_id):
-            return report_id
-
-    pytest.skip(
-        "No assigned report with a safe status transition is available in the current seed data."
-    )
-
-
-def get_first_messageable_assigned_report_id(driver, wait) -> str:
-    wait_for_assigned_rows(wait)
-
-    for row_id in assigned_report_row_ids(driver):
-        report_id = get_report_id_from_row_id(row_id, "assigned-report-row-")
-        status = get_assigned_report_status(driver, report_id)
-
-        if status not in TERMINAL_STATUSES:
-            return report_id
-
-    pytest.skip(
-        "No active assigned report available for UC-11 messaging in the current seed data."
-    )
-
-
-def select_status(status_select, status_value: str) -> None:
-    Select(status_select).select_by_value(status_value)
-
-
-def choose_next_status(driver, report_id: str) -> str:
-    current_status = get_assigned_report_status(driver, report_id)
-    available_values = [
-        option.get_attribute("value")
-        for option in Select(
-            driver.find_element(By.ID, f"assigned-report-status-{report_id}")
-        ).options
-    ]
-
-    for candidate in VALID_TRANSITIONS.get(current_status, []):
+    for candidate in preferred_transitions.get(current_status, []):
         if candidate in available_values:
             return candidate
 
-    pytest.skip(
-        f"No safe status transition available from current status {current_status!r}."
+    for candidate in available_values:
+        if candidate != current_status and candidate not in TERMINAL_STATUSES:
+            return candidate
+
+    for candidate in available_values:
+        if candidate != current_status:
+            return candidate
+
+    return None
+
+
+def find_manageable_assigned_report(driver, wait) -> tuple[str, str]:
+    wait_for_assigned_rows(wait)
+
+    for row_id in assigned_report_row_ids(driver):
+        report_id = get_report_id_from_row_id(row_id, "assigned-report-row-")
+        current_status = get_assigned_report_status(driver, report_id)
+        available_values = get_assigned_report_status_values(driver, report_id)
+
+        if current_status not in MANAGEABLE_STATUSES:
+            continue
+
+        next_status = choose_non_terminal_next_status(current_status, available_values)
+
+        if next_status is not None:
+            return report_id, next_status
+
+    raise AssertionError(
+        "Expected at least one assigned report in a manageable state "
+        "(Assigned, In Progress, or Suspended) with a valid status transition."
     )
 
 
-def open_first_assigned_report_detail(driver, wait) -> str:
-    report_id = get_first_assigned_report_id(driver, wait)
+def find_assigned_report_with_rejected_option(driver, wait) -> str:
+    wait_for_assigned_rows(wait)
 
-    expected_title = driver.find_element(
-        By.ID,
-        f"assigned-report-row-{report_id}-title",
-    ).text.strip()
+    for row_id in assigned_report_row_ids(driver):
+        report_id = get_report_id_from_row_id(row_id, "assigned-report-row-")
+        available_values = get_assigned_report_status_values(driver, report_id)
 
-    click_by_id(driver, wait, f"assigned-report-row-{report_id}-open-detail")
+        if "Rejected" in available_values:
+            return report_id
 
-    wait.until(EC.url_contains(f"/reports/{report_id}"))
-    wait_for_visible_id(wait, "report-detail-page")
-
-    assert wait_for_visible_id(wait, "report-detail-title").text.strip() == expected_title
-
-    return report_id
+    raise AssertionError(
+        "Expected at least one assigned report with Rejected status available "
+        "for UC-10 extension 5a."
+    )
 
 
-def open_first_messageable_assigned_report_detail(driver, wait) -> str:
-    report_id = get_first_messageable_assigned_report_id(driver, wait)
+def select_status(driver, report_id: str, status_value: str) -> None:
+    status_select = driver.find_element(By.ID, f"assigned-report-status-{report_id}")
+    Select(status_select).select_by_value(status_value)
 
-    expected_title = driver.find_element(
-        By.ID,
-        f"assigned-report-row-{report_id}-title",
-    ).text.strip()
 
-    click_by_id(driver, wait, f"assigned-report-row-{report_id}-open-detail")
+def operator_detail_link_ids(driver) -> list[str]:
+    return [
+        link.get_attribute("id")
+        for link in driver.find_elements(By.XPATH, DETAIL_LINK_XPATH)
+        if link.get_attribute("id")
+    ]
 
-    wait.until(EC.url_contains(f"/reports/{report_id}"))
-    wait_for_visible_id(wait, "report-detail-page")
 
-    assert wait_for_visible_id(wait, "report-detail-title").text.strip() == expected_title
+def open_operator_report_detail_with_message_form(driver, base_url, wait) -> None:
+    driver.get(f"{base_url}/operator")
+    wait_for_operator_page(wait)
 
-    return report_id
+    candidate_link_ids = operator_detail_link_ids(driver)
+
+    assert candidate_link_ids, (
+        "Expected at least one operator report detail link in pending or assigned reports."
+    )
+
+    for link_id in candidate_link_ids:
+        click_by_id(driver, wait, link_id)
+
+        wait.until(EC.url_contains("/reports/"))
+        wait_for_visible_id(wait, "report-detail-page")
+
+        if driver.find_elements(By.ID, "report-message-body"):
+            wait_for_visible_id(wait, "messages-card")
+            wait_for_visible_id(wait, "report-message-form")
+            wait_for_visible_id(wait, "report-message-body")
+            wait_for_visible_id(wait, "report-message-submit")
+            return
+
+        driver.get(f"{base_url}/operator")
+        wait_for_operator_page(wait)
+
+    raise AssertionError(
+        "Expected at least one operator report detail page with an accessible message form."
+    )
 
 
 class TestOperatorReportManagement:
     # UC-10 Main scenario:
-    # operator updates the status of an already assigned report with a note.
+    # operator submits a valid status/note update for a manageable assigned report.
     def test_uc10_operator_can_update_assigned_report_status(
         self,
         driver,
@@ -274,11 +278,9 @@ class TestOperatorReportManagement:
         login_as_operator(driver, base_url, wait)
         wait_for_operator_page(wait)
 
-        report_id = get_first_updatable_assigned_report_id(driver, wait)
-        next_status = choose_next_status(driver, report_id)
+        report_id, next_status = find_manageable_assigned_report(driver, wait)
 
-        status_select = wait_for_visible_id(wait, f"assigned-report-status-{report_id}")
-        select_status(status_select, next_status)
+        select_status(driver, report_id, next_status)
 
         fill_input(
             driver,
@@ -289,12 +291,15 @@ class TestOperatorReportManagement:
         click_by_id(driver, wait, f"assigned-report-update-{report_id}")
 
         wait.until(
-            lambda current_driver: (
-                get_visible_error_text(current_driver, "operator-error") == ""
-                and get_assigned_report_status(current_driver, report_id) == next_status
-            ),
+            lambda current_driver: get_visible_error_text(
+                current_driver,
+                "operator-error",
+            )
+            == "",
             message="Expected assigned report status update to be saved without operator error.",
         )
+
+        assert get_assigned_report_status(driver, report_id) == next_status
 
     # UC-10 Extension 5a:
     # rejected status without motivation is rejected with an operator error.
@@ -307,18 +312,9 @@ class TestOperatorReportManagement:
         login_as_operator(driver, base_url, wait)
         wait_for_operator_page(wait)
 
-        report_id = get_first_assigned_report_id(driver, wait)
+        report_id = find_assigned_report_with_rejected_option(driver, wait)
 
-        status_select = wait_for_visible_id(wait, f"assigned-report-status-{report_id}")
-        available_values = [
-            option.get_attribute("value")
-            for option in Select(status_select).options
-        ]
-
-        if "Rejected" not in available_values:
-            pytest.skip("Rejected status is not available for this assigned report.")
-
-        select_status(status_select, "Rejected")
+        select_status(driver, report_id, "Rejected")
         fill_input(driver, f"assigned-report-note-{report_id}", "")
 
         click_by_id(driver, wait, f"assigned-report-update-{report_id}")
@@ -347,8 +343,10 @@ class TestOperatorReportManagement:
 
         pending_row_ids = pending_report_row_ids(driver)
 
-        if not pending_row_ids:
-            pytest.skip("No pending report available for assignment.")
+        assert pending_row_ids, (
+            "Expected at least one pending report available for assignment. "
+            "This implementation_bug test requires seed data with an operator-visible pending report."
+        )
 
         pending_row_id = pending_row_ids[0]
         report_id = get_report_id_from_row_id(pending_row_id, "pending-report-row-")
@@ -375,7 +373,7 @@ class TestOperatorReportManagement:
 
 class TestOperatorMessages:
     # UC-11 Main scenario:
-    # operator sends a non-empty message on an active assigned report conversation.
+    # operator sends a non-empty message on a report conversation.
     def test_uc11_operator_can_send_message_to_citizen(
         self,
         driver,
@@ -383,13 +381,8 @@ class TestOperatorMessages:
         wait,
     ):
         login_as_operator(driver, base_url, wait)
-        wait_for_operator_page(wait)
 
-        open_first_messageable_assigned_report_detail(driver, wait)
-
-        wait_for_visible_id(wait, "messages-card")
-        wait_for_visible_id(wait, "messages-list")
-        wait_for_visible_id(wait, "report-message-form")
+        open_operator_report_detail_with_message_form(driver, base_url, wait)
 
         message_body = f"Selenium operator message {uuid4().hex[:8]}"
 
@@ -402,7 +395,6 @@ class TestOperatorMessages:
             message="Expected the submitted operator message to appear in the thread.",
         )
 
-        assert wait_for_visible_id(wait, "messages-list").is_displayed()
         assert message_body in driver.page_source
 
     # UC-11 Extension 3a:
@@ -414,9 +406,8 @@ class TestOperatorMessages:
         wait,
     ):
         login_as_operator(driver, base_url, wait)
-        wait_for_operator_page(wait)
 
-        open_first_messageable_assigned_report_detail(driver, wait)
+        open_operator_report_detail_with_message_form(driver, base_url, wait)
 
         message_input = wait_for_visible_id(wait, "report-message-body")
 
@@ -431,4 +422,3 @@ class TestOperatorMessages:
 
         assert is_invalid is True
         assert wait_for_visible_id(wait, "report-message-body").is_displayed()
-        

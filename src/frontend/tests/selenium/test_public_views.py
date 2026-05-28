@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 import pytest
+from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select
@@ -14,44 +15,66 @@ from conftest import (
     wait_for_visible_id,
 )
 
+
 """
+Selenium acceptance tests for public visitor flows.
+
+Covered official use cases:
+
 - UC-04: Browse reports on map
   - Main scenario:
-    Visitor opens the public portal, sees the public map, sees a report marker,
-    and opens the related report detail from the public report view.
+    Visitor opens the public portal, sees the public map, sees at least one
+    report marker, and opens the related report detail from the public report
+    view.
     Covered by: test_uc04_browse_reports_on_map_and_open_report
 
   - Note:
-    The Leaflet popup interaction is not asserted directly because it is
-    browser/Leaflet-event fragile in Selenium. The test verifies the stable
-    user-visible behavior: map rendered, marker present, and related report
-    detail accessible from the public view.
+    The Leaflet popup interaction is not asserted directly because it is fragile
+    in Selenium/browser automation. The test verifies the stable user-visible
+    behavior required by the use case: map rendered, marker present, and related
+    report detail accessible from the public view.
 
   - Extension 2a: Map tiles unavailable.
-    Not forced directly because Selenium acceptance tests must not manipulate
+    Not forced directly because Selenium acceptance tests should not manipulate
     external OpenStreetMap availability or network conditions. The test still
-    verifies that the map container is rendered and usable under normal runtime
-    conditions.
+    verifies that the map container is rendered under normal runtime conditions.
 
   - Extension 3a: No reports in the visible area.
     Not forced directly because the map visible-area state depends on runtime
     map interaction and seeded report coordinates. Empty report-list behavior is
-    covered at table/filter level by UC-05 Extension 4a.
+    exercised at table/filter level by UC-05 no-result scenarios.
 
-    - UC-05: Search and filter reports
+- UC-05: Search and filter reports
   - Main scenario:
-    Visitor applies category, status, date, and sorting filters; the visible
-    table reflects the selected filters.
+    Visitor applies category, status, date, and sorting filters. The public
+    table and export URL should reflect the selected filters.
     Covered by: test_uc05_filter_reports_by_category_status_date_and_sort
 
-  - Extension 4a: No reports match the selected filters.
+  - Main scenario, status-specific check:
+    Visitor applies a real status filter different from the currently visible
+    row status. The visible rows should either all match the selected status or
+    become empty if no report matches.
+    Covered by: test_uc05_filter_reports_by_status_updates_visible_rows
+
+  - Main scenario, category-specific check:
+    Visitor applies a real category filter different from the currently visible
+    row category. The visible rows should either all match the selected category
+    or become empty if no report matches.
+    Covered by: test_uc05_filter_reports_by_category_updates_visible_rows
+
+  - Extension 4a / documented BUG-UC05-01:
+    No reports match the selected filters.
+    Expected behavior: the system displays an empty result state and does not
+    show stale/global statistics for the filtered view.
     Covered by: test_uc05_no_matching_filters_should_clear_public_view
-    Marked as implementation_bug because this scenario is linked to the
-    documented stale public view/statistics behavior.
+    Marked as implementation_bug because the current public statistics value can
+    remain stale/global instead of becoming 0.
 
 - UC-06: View report details
   - Main scenario:
-    Visitor opens a public report detail page and sees public report data.
+    Visitor opens a public report detail page and sees complete public report
+    data: title, description, category, status, metadata, map, photos, and
+    status history.
     Covered by: test_uc06_open_report_detail_from_public_table
 
   - Extension 2a: Report no longer available.
@@ -78,9 +101,18 @@ from conftest import (
     no-result scenarios.
 """
 
+
 PUBLIC_ROW_XPATH = "//tr[starts-with(@id, 'public-report-row-')]"
 PUBLIC_CATEGORY_STAT_XPATH = "//li[starts-with(@id, 'public-category-stat-')]"
 PUBLIC_TREND_STAT_XPATH = "//li[starts-with(@id, 'public-trend-stat-')]"
+
+PLACEHOLDER_FILTER_OPTIONS = {
+    "",
+    "All",
+    "All public statuses",
+    "All statuses",
+    "All categories",
+}
 
 
 def public_report_rows(driver):
@@ -113,6 +145,22 @@ def select_option_by_visible_text(select_element, visible_text: str) -> None:
     )
 
 
+def select_first_different_option(select_element, current_text: str) -> str:
+    select = Select(select_element)
+
+    for option in select.options:
+        option_text = option.text.strip()
+
+        if option_text in PLACEHOLDER_FILTER_OPTIONS:
+            continue
+
+        if option_text != current_text:
+            select.select_by_visible_text(option_text)
+            return option_text
+
+    pytest.skip(f"No alternative real option available different from {current_text!r}.")
+
+
 def set_datetime_value(driver, element_id: str, value: str) -> None:
     field = driver.find_element(By.ID, element_id)
 
@@ -140,25 +188,75 @@ def wait_until_rows_match_filters(
     expected_status: str,
 ):
     def rows_are_filtered(driver):
-        rows = public_report_rows(driver)
+        try:
+            rows = public_report_rows(driver)
 
-        if not rows:
-            return False
-
-        for row in rows:
-            row_id = row.get_attribute("id")
-            category = get_cell_text(driver, row_id, "category")
-            status = get_cell_text(driver, row_id, "status")
-
-            if category != expected_category or status != expected_status:
+            if not rows:
                 return False
 
-        return rows
+            for row in rows:
+                row_id = row.get_attribute("id")
+                category = get_cell_text(driver, row_id, "category")
+                status = get_cell_text(driver, row_id, "status")
+
+                if category != expected_category or status != expected_status:
+                    return False
+
+            return rows
+
+        except StaleElementReferenceException:
+            return False
 
     return wait.until(
         rows_are_filtered,
         message="Expected visible public rows to match selected filters.",
     )
+
+
+def wait_until_rows_match_single_filter(
+    wait,
+    *,
+    cell_name: str,
+    expected_value: str,
+):
+    def rows_are_consistent_with_filter(driver):
+        try:
+            rows = public_report_rows(driver)
+
+            # Empty result is valid for a restrictive filter.
+            if not rows:
+                return True
+
+            for row in rows:
+                row_id = row.get_attribute("id")
+                actual_value = get_cell_text(driver, row_id, cell_name)
+
+                if actual_value != expected_value:
+                    return False
+
+            return True
+
+        except StaleElementReferenceException:
+            return False
+
+    return wait.until(
+        rows_are_consistent_with_filter,
+        message=(
+            f"Expected public table rows to match selected {cell_name} filter "
+            f"{expected_value!r}."
+        ),
+    )
+
+
+def assert_rows_match_single_filter(
+    driver,
+    *,
+    cell_name: str,
+    expected_value: str,
+) -> None:
+    for row in public_report_rows(driver):
+        row_id = row.get_attribute("id")
+        assert get_cell_text(driver, row_id, cell_name) == expected_value
 
 
 def csv_files(download_dir: Path) -> set[Path]:
@@ -233,7 +331,8 @@ class TestPublicReports:
         wait.until(
             lambda current_driver: len(
                 current_driver.find_elements(By.ID, marker_id)
-            ) > 0,
+            )
+            > 0,
             message="Expected a map marker for the first public report.",
         )
 
@@ -299,7 +398,7 @@ class TestPublicReports:
         assert error_message.text.strip() != ""
 
     # UC-05 Main scenario:
-    # category, status, date range, and sorting filters are applied to the table.
+    # combined filters should update the visible table and export URL.
     def test_uc05_filter_reports_by_category_status_date_and_sort(
         self,
         driver,
@@ -353,8 +452,76 @@ class TestPublicReports:
         assert "date_to=2999-12-31" in export_href
         assert "sort=asc" in export_href
 
+    # UC-05 Main scenario:
+    # after applying a status filter, the visible table should contain only matching rows
+    # or become empty.
+    def test_uc05_filter_reports_by_status_updates_visible_rows(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        driver.get(f"{base_url}/")
+
+        first_row = wait_for_public_rows(wait)[0]
+        first_row_id = first_row.get_attribute("id")
+        original_status = get_cell_text(driver, first_row_id, "status")
+
+        selected_status = select_first_different_option(
+            driver.find_element(By.ID, "public-filter-status"),
+            original_status,
+        )
+
+        click_by_id(driver, wait, "public-filter-submit")
+
+        wait_until_rows_match_single_filter(
+            wait,
+            cell_name="status",
+            expected_value=selected_status,
+        )
+
+        assert_rows_match_single_filter(
+            driver,
+            cell_name="status",
+            expected_value=selected_status,
+        )
+
+    # UC-05 Main scenario:
+    # after applying a category filter, the visible table should contain only matching rows
+    # or become empty.
+    def test_uc05_filter_reports_by_category_updates_visible_rows(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        driver.get(f"{base_url}/")
+
+        first_row = wait_for_public_rows(wait)[0]
+        first_row_id = first_row.get_attribute("id")
+        original_category = get_cell_text(driver, first_row_id, "category")
+
+        selected_category = select_first_different_option(
+            driver.find_element(By.ID, "public-filter-category"),
+            original_category,
+        )
+
+        click_by_id(driver, wait, "public-filter-submit")
+
+        wait_until_rows_match_single_filter(
+            wait,
+            cell_name="category",
+            expected_value=selected_category,
+        )
+
+        assert_rows_match_single_filter(
+            driver,
+            cell_name="category",
+            expected_value=selected_category,
+        )
+
     # UC-05 Extension 4a / documented BUG-UC05-01:
-    # no-match filters should clear the visible public view and avoid stale stats.
+    # no-match filters should clear the visible public view and avoid stale/global stats.
     @pytest.mark.implementation_bug(
         reason=(
             "BUG-UC05-01: after applying no-match filters, the public table is empty "
