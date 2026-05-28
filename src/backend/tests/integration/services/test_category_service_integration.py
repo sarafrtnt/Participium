@@ -9,17 +9,17 @@ from participium.services.category_service import CategoryService
 
 
 @pytest.mark.integration
-def test_create_category_persists_to_database(db_session):
-    repository = CategoryRepository(db_session)
+def test_create_category_persists_to_database(session):
+    repository = CategoryRepository(session)
 
     service = CategoryService(
-        db_session,
+        session,
         repository,
     )
 
     created = service.create_category("Roads")
 
-    db_category = db_session.get(Category, created.id)
+    db_category = session.get(Category, created.id)
 
     assert db_category is not None
     assert db_category.name == "Roads"
@@ -27,11 +27,11 @@ def test_create_category_persists_to_database(db_session):
 
 
 @pytest.mark.integration
-def test_create_category_duplicate_raises_validation_error(db_session):
-    repository = CategoryRepository(db_session)
+def test_create_category_duplicate_raises_validation_error(session):
+    repository = CategoryRepository(session)
 
     service = CategoryService(
-        db_session,
+        session,
         repository,
     )
 
@@ -43,6 +43,6 @@ def test_create_category_duplicate_raises_validation_error(db_session):
     ):
         service.create_category("Roads")
 
-    categories = db_session.query(Category).all()
+    categories = session.query(Category).all()
 
     assert len(categories) == 1
