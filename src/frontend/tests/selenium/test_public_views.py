@@ -9,6 +9,7 @@ from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select
+from urllib.parse import parse_qs, urlparse
 
 from conftest import (
     click_by_id,
@@ -85,20 +86,31 @@ Covered official use cases:
     Visitor exports the currently visible public report list as CSV.
     Covered by: test_uc08_export_visible_reports_csv
 
-  - Extension 2a: Empty result set.
-    Covered by: test_uc08_export_empty_filtered_result_is_not_misleading
+  - Extension 2a / documented BUG-UC08-01:
+    Result set is empty.
+    Expected behavior: the system informs the visitor that there are no reports
+    to export and does not create a misleading empty CSV.
+    Covered by: test_uc08_empty_result_export_should_not_create_csv
+    Marked as implementation_bug because the current implementation can download
+    a header-only CSV.
 
 - UC-09: View public statistics
   - Main scenario:
-    Visitor sees public category statistics and trend statistics and can change
-    trend granularity.
-    Covered by: test_uc09_view_public_statistics_and_change_granularity
+    Visitor sees public category statistics and trend statistics.
+    Covered by: test_uc09_view_public_statistics
 
-  - Extension 3a: No data for the selected period.
-    Not forced directly because the public statistics UI exposes trend
-    granularity selection, but no independent date-period filter for statistics.
-    Empty filtered public-data behavior is exercised through UC-05/UC-08
-    no-result scenarios.
+  - Main scenario / documented BUG-UC09-02:
+    Visitor changes trend granularity and the trend statistics should remain
+    consistent with existing public reports.
+    Covered by: test_uc09_trend_granularity_should_keep_trend_statistics
+    Marked as implementation_bug because after changing granularity the trend
+    list can intermittently become empty.
+
+  - Extension 3a / documented BUG-UC09-01:
+    No data for the selected period.
+    Not fully forced through Selenium because the public statistics UI exposes
+    trend granularity selection, but no independent date-period filter for
+    statistics and no dedicated empty-state message for this extension.
 """
 
 
@@ -284,6 +296,25 @@ def wait_for_new_csv_download(
     raise AssertionError("Expected a new CSV file to be downloaded.")
 
 
+def assert_no_new_csv_download(download_dir: Path, previous_files: set[Path]) -> None:
+    deadline = time.time() + 5
+
+    while time.time() < deadline:
+        if list(download_dir.glob("*.crdownload")):
+            raise AssertionError(
+                "A CSV download started even though the result set is empty."
+            )
+
+        new_files = csv_files(download_dir) - previous_files
+
+        if new_files:
+            raise AssertionError(
+                f"Expected no CSV download for an empty result set, got: {new_files}"
+            )
+
+        time.sleep(0.25)
+
+
 def read_csv_rows(csv_path: Path) -> tuple[list[str], list[dict[str, str]]]:
     with csv_path.open(newline="", encoding="utf-8-sig") as csv_file:
         reader = csv.DictReader(csv_file)
@@ -438,6 +469,7 @@ class TestPublicReports:
         export_href = driver.find_element(By.ID, "public-export-link").get_attribute(
             "href"
         )
+        export_query = parse_qs(urlparse(export_href).query)
 
         assert len(rows) >= 1
         assert (
@@ -446,11 +478,12 @@ class TestPublicReports:
             ).first_selected_option.get_attribute("value")
             == "asc"
         )
-        assert "category_id=" in export_href
-        assert f"status={expected_status}" in export_href
-        assert "date_from=2000-01-01" in export_href
-        assert "date_to=2999-12-31" in export_href
-        assert "sort=asc" in export_href
+
+        assert "category_id" in export_query
+        assert export_query.get("status") == [expected_status]
+        assert export_query.get("sort") == ["asc"]
+        assert export_query.get("date_from", [""])[0].startswith("2000-01-01")
+        assert export_query.get("date_to", [""])[0].startswith("2999-12-31")
 
     # UC-05 Main scenario:
     # after applying a status filter, the visible table should contain only matching rows
@@ -575,9 +608,16 @@ class TestPublicReports:
         assert_public_csv_header(fieldnames)
         assert len(rows) >= 1
 
-    # UC-08 Extension 2a:
-    # exporting an empty filtered result produces a non-misleading header-only CSV.
-    def test_uc08_export_empty_filtered_result_is_not_misleading(
+    # UC-08 Extension 2a / documented BUG-UC08-01:
+    # empty result set should not generate a misleading empty CSV.
+    @pytest.mark.implementation_bug(
+        reason=(
+            "BUG-UC08-01: when the filtered result set is empty, the application "
+            "downloads a header-only CSV instead of informing the visitor that "
+            "there are no reports to export."
+        )
+    )
+    def test_uc08_empty_result_export_should_not_create_csv(
         self,
         driver,
         base_url,
@@ -602,15 +642,11 @@ class TestPublicReports:
 
         click_by_id(driver, wait, "public-export-link")
 
-        csv_path = wait_for_new_csv_download(download_dir, previous_files)
-        fieldnames, rows = read_csv_rows(csv_path)
-
-        assert_public_csv_header(fieldnames)
-        assert rows == []
+        assert_no_new_csv_download(download_dir, previous_files)
 
     # UC-09 Main scenario:
-    # public statistics are visible and trend granularity can be changed.
-    def test_uc09_view_public_statistics_and_change_granularity(
+    # public statistics are visible.
+    def test_uc09_view_public_statistics(
         self,
         driver,
         base_url,
@@ -622,13 +658,37 @@ class TestPublicReports:
         category_stats = wait.until(
             EC.presence_of_all_elements_located((By.XPATH, PUBLIC_CATEGORY_STAT_XPATH))
         )
-        day_trends = wait.until(
+        trend_stats = wait.until(
             EC.presence_of_all_elements_located((By.XPATH, PUBLIC_TREND_STAT_XPATH))
         )
 
         assert total_reports.text.strip() != ""
         assert len(category_stats) > 0
-        assert len(day_trends) > 0
+        assert len(trend_stats) > 0
+
+    # UC-09 Main scenario / documented BUG-UC09-02:
+    # changing trend granularity can intermittently clear trend statistics.
+    @pytest.mark.implementation_bug(
+        reason=(
+            "BUG-UC09-02: after changing public trend granularity, the trend "
+            "statistics can intermittently become empty even though public reports exist."
+        )
+    )
+    def test_uc09_trend_granularity_should_keep_trend_statistics(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        driver.get(f"{base_url}/")
+
+        wait_for_visible_id(wait, "public-total-reports-value")
+
+        initial_trends = wait.until(
+            EC.presence_of_all_elements_located((By.XPATH, PUBLIC_TREND_STAT_XPATH))
+        )
+
+        assert len(initial_trends) > 0
 
         Select(driver.find_element(By.ID, "public-stat-granularity")).select_by_value(
             "month"
