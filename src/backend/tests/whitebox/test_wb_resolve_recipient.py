@@ -11,7 +11,6 @@ from participium.services.messaging_service import MessagingService
 
 pytestmark = pytest.mark.whitebox
 
-# Domain Helpers 
 
 def _user(*, user_id: int, role: Role) -> User:
     return User(id=user_id, role=role)
@@ -22,7 +21,6 @@ def _message(*, sender: User | None) -> Message:
 def _history_event(*, changed_by: User | None) -> ReportStatusHistory:
     return ReportStatusHistory(changed_by=changed_by)
 
-#  Fixture Base 
 
 @pytest.fixture
 def messaging_service_bundle() -> dict[str, object]:
@@ -36,7 +34,6 @@ def messaging_service_bundle() -> dict[str, object]:
         "message_repository": message_repository,
     }
 
-#  Fixtures di Scenario (Una per ogni Test T1-T7) 
 
 @pytest.fixture
 def t1_case(messaging_service_bundle) -> dict[str, object]:
@@ -96,10 +93,8 @@ def t7_case(messaging_service_bundle) -> dict[str, object]:
     messaging_service_bundle["expected"] = None
     return messaging_service_bundle
 
-
-# Test Functions (T1 - T7) 
+ 
 def test_resolve_recipient_t1_staff_sender(t1_case):
-    """Esercita il percorso P1: Mittente ADMIN/OPERATOR."""
     service = t1_case["service"]
     report = t1_case["report"]
     sender = t1_case["sender"]
@@ -111,7 +106,6 @@ def test_resolve_recipient_t1_staff_sender(t1_case):
 
 
 def test_resolve_recipient_t2_message_match(t2_case):
-    """Esercita il percorso P2: Match nel primo ciclo (messaggi)."""
     service = t2_case["service"]
     report = t2_case["report"]
     sender = t2_case["sender"]
@@ -123,7 +117,6 @@ def test_resolve_recipient_t2_message_match(t2_case):
 
 
 def test_resolve_recipient_t3_message_no_match_citizen(t3_case):
-    """Esercita C3b=F: Il messaggio è di un cittadino, si prosegue."""
     service = t3_case["service"]
     report = t3_case["report"]
     sender = t3_case["sender"]
@@ -135,7 +128,6 @@ def test_resolve_recipient_t3_message_no_match_citizen(t3_case):
 
 
 def test_resolve_recipient_t4_message_short_circuit(t4_case):
-    """Esercita C3a=F: Il messaggio non ha mittente (Short-circuit)."""
     service = t4_case["service"]
     report = t4_case["report"]
     sender = t4_case["sender"]
@@ -147,7 +139,6 @@ def test_resolve_recipient_t4_message_short_circuit(t4_case):
 
 
 def test_resolve_recipient_t5_history_match(t5_case):
-    """Esercita il percorso P3: Match nel secondo ciclo (cronologia)."""
     service = t5_case["service"]
     report = t5_case["report"]
     sender = t5_case["sender"]
@@ -159,7 +150,6 @@ def test_resolve_recipient_t5_history_match(t5_case):
 
 
 def test_resolve_recipient_t6_history_no_match_citizen(t6_case):
-    """Esercita C5b=F: L'autore del cambio stato è un cittadino."""
     service = t6_case["service"]
     report = t6_case["report"]
     sender = t6_case["sender"]
@@ -171,7 +161,6 @@ def test_resolve_recipient_t6_history_no_match_citizen(t6_case):
 
 
 def test_resolve_recipient_t7_history_short_circuit(t7_case):
-    """Esercita C5a=F: L'evento non ha autore (Short-circuit)."""
     service = t7_case["service"]
     report = t7_case["report"]
     sender = t7_case["sender"]

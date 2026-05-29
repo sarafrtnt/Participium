@@ -101,9 +101,6 @@ def test_create_report_raises_error_with_invalid_category(
     reporter = report_service_bundle["reporter"]
     report_repository = report_service_bundle["report_repository"]
 
-    # Simuliamo che il DB non trovi la categoria nel caso si utilizzi il metodo get_by_id
-    # con questi parametri accade solo con 999 che non essendo nel database dovrebbe ritornare
-    # errore
     report_service_bundle["category_repository"].get_by_id.return_value = None
 
     with pytest.raises(ValidationError, match="A valid active category is required."):
@@ -204,7 +201,7 @@ def test_create_report_raises_error_when_no_valid_photos_are_provided(
             description="Descrizione",
             latitude=45.0,
             longitude=9.0,
-            # Foto passata senza filename verrà filtrata lasciando la lista vuota
+            # Foto passata senza filename 
             photos=[_photo(filename=None)], 
         )
     
@@ -239,7 +236,7 @@ def test_create_report_raises_error_when_too_many_photos_are_provided(
     
     report_repository.add.assert_not_called()
 
-# Test di successo
+# Test x successo
 #@pytest.mark.skip(reason="Disabled.")
 def test_create_report_persists_successfully_with_single_photo(
     valid_single_photo_case: dict[str, object],
@@ -298,8 +295,6 @@ def test_create_report_filters_invalid_photos_and_processes_multiple_valid_ones(
     report_repository.add.assert_called_once_with(ANY)
     session.flush.assert_called_once_with()
 
-    # verifica che il salvataggio file sia avvenuto esattamente 2 volte sulle 3 foto totali (la seconda dovrebbe
-    # essere scartata perché non ha filename)
     assert storage_service.save.call_count == 2
     storage_service.save.assert_has_calls([
         call(photos[0]), 
