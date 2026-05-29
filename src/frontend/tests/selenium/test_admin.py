@@ -1,195 +1,412 @@
-import time, datetime
+from __future__ import annotations
+
+from uuid import uuid4
+
+import pytest
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.keys import Keys
-from selenium.common.exceptions import ElementClickInterceptedException
+
+from conftest import (
+    ADMIN_EMAIL,
+    ADMIN_PASSWORD,
+    CITIZEN_EMAIL,
+    CITIZEN_PASSWORD,
+    OPERATOR_EMAIL,
+    OPERATOR_PASSWORD,
+    click_by_id,
+    fill_input,
+    wait_for_visible_id,
+)
 
 
-def login_admin(driver, base_url, wait):
-    
+"""
+Selenium acceptance tests for Administrator flows.
+
+Covered official use cases:
+
+- UC-13: View private statistics
+  - Main scenario:
+    Administrator navigates to the private statistics/admin dashboard and sees
+    private analytics/metrics.
+    Covered by: test_uc13_admin_can_view_private_statistics
+
+  - Minimum guarantee:
+    Users without administrator privileges cannot access private statistics.
+    Covered by:
+      - test_uc13_citizen_cannot_access_admin_dashboard
+      - test_uc13_operator_cannot_access_admin_dashboard
+
+  - Extension 2a:
+    No data for a breakdown.
+    Not forced directly because the current admin UI exposes aggregated private
+    metrics, but the Selenium test suite does not control the database dataset
+    to create an empty private-statistics breakdown in a stable way.
+
+- UC-14: Manage categories and configuration
+  - Main scenario:
+    Administrator views current configuration, including categories and user
+    management options, performs a valid configuration change, and receives
+    confirmation.
+    Covered by:
+      - test_uc14_admin_can_create_category
+      - test_uc14_admin_can_view_user_management_fields
+      - test_uc14_admin_can_edit_user_and_restore_original_value
+
+  - Extension 4a:
+    Administrator attempts to delete a category still used by reports.
+    Not forced directly because the current admin UI does not expose a category
+    delete button/action. Since Selenium tests only browser-observable behavior,
+    this extension cannot be exercised without inventing a non-UI operation.
+
+  - Extension 4b:
+    Category name already exists.
+    Covered by: test_uc14_duplicate_category_name_shows_error
+"""
+
+
+ADMIN_CATEGORY_ROW_XPATH = "//*[starts-with(@id, 'admin-category-row-')]"
+ADMIN_USER_ROW_XPATH = "//*[starts-with(@id, 'admin-user-row-')]"
+ADMIN_METRIC_ITEM_XPATH = "//*[starts-with(@id, 'admin-metric-item-')]"
+
+
+def login_with_credentials(
+    driver,
+    base_url,
+    wait,
+    identifier: str,
+    password: str,
+    expected_url_part: str,
+) -> None:
     driver.get(f"{base_url}/login")
-    email_input = wait.until(EC.presence_of_element_located((By.ID, "login-identifier")))
-    email_input.send_keys(Keys.CONTROL + "a")
-    email_input.send_keys(Keys.DELETE)
-    email_input.send_keys("admin@example.com")
 
-    pwd_input = driver.find_element(By.ID, "login-password")
-    pwd_input.send_keys(Keys.CONTROL + "a")
-    pwd_input.send_keys(Keys.DELETE)
-    pwd_input.send_keys("Admin123!")
-    driver.find_element(By.ID, "login-submit").click()
-    wait.until(EC.url_contains("admin"))
+    wait.until(EC.presence_of_element_located((By.ID, "login-identifier")))
+
+    fill_input(driver, "login-identifier", identifier)
+    fill_input(driver, "login-password", password)
+
+    click_by_id(driver, wait, "login-submit")
+
+    wait.until(EC.url_contains(expected_url_part))
 
 
-def test_admin_private_statistics_and_config(driver, base_url):
-    """UC-13, UC-14"""
-    wait = WebDriverWait(driver, 15)
-    
-    login_admin(driver, base_url, wait)
-    
-    metrics = wait.until(EC.presence_of_all_elements_located((By.XPATH, "//*[starts-with(@id, 'admin-metric-item-')]")))
-    assert len(metrics) > 0
+def login_as_admin(driver, base_url, wait) -> None:
+    login_with_credentials(
+        driver=driver,
+        base_url=base_url,
+        wait=wait,
+        identifier=ADMIN_EMAIL,
+        password=ADMIN_PASSWORD,
+        expected_url_part="/admin",
+    )
 
-    metrics[0].click()
-    
-
-    #UC-14 x categories
-    rows = wait.until(EC.presence_of_all_elements_located((By.XPATH, "//*[starts-with(@id, 'admin-category-row-')]")))
-    assert len(rows) > 0
-
-    new_cat_input = driver.find_element(By.ID, "admin-new-category-name")
-    new_cat_input.send_keys(Keys.CONTROL + "a")
-    new_cat_input.send_keys(Keys.DELETE)
-    new_cat_input.send_keys(f"Category {int(time.time())}")
-    
-    driver.find_element(By.ID, "admin-new-category-submit").click()
-    
-    rows_after = wait.until(EC.presence_of_all_elements_located((By.XPATH, "//*[starts-with(@id, 'admin-category-row-')]")))
-    assert len(rows_after) > 0
+    wait_for_visible_id(wait, "admin-page")
 
 
-def test_citizen_cannot_access_admin_statistics(driver, base_url):
-    """UC-13 autorizzazioni x Minimum guarantees"""
-    wait = WebDriverWait(driver, 15)
-
-    driver.get(f"{base_url}/login")
-    
-    email_input = wait.until(EC.presence_of_element_located((By.ID, "login-identifier")))
-    email_input.send_keys(Keys.CONTROL + "a")
-    email_input.send_keys(Keys.DELETE)
-    email_input.send_keys("citizen@example.com")
-
-    pwd_input = driver.find_element(By.ID, "login-password")
-    pwd_input.send_keys(Keys.CONTROL + "a")
-    pwd_input.send_keys(Keys.DELETE)
-    pwd_input.send_keys("citizen123!")
-
-    driver.find_element(By.ID, "login-submit").click()
-
-    driver.get(f"{base_url}/admin")
-    wait.until(lambda d: "/admin" not in d.current_url)
-
-    assert "/admin" not in driver.current_url
-
-def test_operator_cannot_access_admin_statistics(driver, base_url):
-    """UC-13 autorizzazioni x Minimum guarantees"""
-    wait = WebDriverWait(driver, 15)
-
-    driver.get(f"{base_url}/login")
-    
-    email_input = wait.until(EC.presence_of_element_located((By.ID, "login-identifier")))
-    email_input.send_keys(Keys.CONTROL + "a")
-    email_input.send_keys(Keys.DELETE)
-    email_input.send_keys("operator@example.com")
-
-    pwd_input = driver.find_element(By.ID,"login-password",)
-    pwd_input.clear()
-    pwd_input.send_keys("operator123!")
-
-    driver.find_element(By.ID, "login-submit").click()
-
-    driver.get(f"{base_url}/admin")
-    wait.until(lambda d: "/admin" not in d.current_url)
-
-    assert "/admin" not in driver.current_url
+def login_as_citizen(driver, base_url, wait) -> None:
+    login_with_credentials(
+        driver=driver,
+        base_url=base_url,
+        wait=wait,
+        identifier=CITIZEN_EMAIL,
+        password=CITIZEN_PASSWORD,
+        expected_url_part="dashboard",
+    )
 
 
-def test_duplicate_category_name_shows_error(driver, base_url):
-    """UC-14 extension 4b."""
+def login_as_operator(driver, base_url, wait) -> None:
+    login_with_credentials(
+        driver=driver,
+        base_url=base_url,
+        wait=wait,
+        identifier=OPERATOR_EMAIL,
+        password=OPERATOR_PASSWORD,
+        expected_url_part="/operator",
+    )
 
-    wait = WebDriverWait(driver, 15)
-    login_admin(driver, base_url, wait)
-
-    rows = wait.until(EC.presence_of_all_elements_located((By.XPATH, "//*[starts-with(@id, 'admin-category-row-')]")))
-    assert len(rows) >= 1
-
-    row_id = rows[0].get_attribute("id").replace("admin-category-row-", "")
-    existing_name_text = driver.find_element(By.ID, f"admin-category-name-{row_id}").get_attribute("value")
-    assert existing_name_text, "Il nome della categoria esistente non deve essere vuoto"
-
-    wait.until(EC.invisibility_of_element_located((By.ID, "admin-error")))
-    input_field = wait.until(EC.element_to_be_clickable((By.ID, "admin-new-category-name")))
-    input_field.send_keys(Keys.CONTROL + "a")
-    input_field.send_keys(Keys.DELETE)
-    input_field.send_keys(existing_name_text)
-
-    submit_btn = wait.until(EC.element_to_be_clickable((By.ID, "admin-new-category-submit")))
-    #driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", submit_btn)
-    #try:
-    submit_btn.click()
-    #except ElementClickInterceptedException:
-        #driver.execute_script("arguments[0].click();", submit_btn)
-
-    error = wait.until(EC.visibility_of_element_located((By.ID, "admin-error")))
-    assert error.is_displayed()
+    wait_for_visible_id(wait, "operator-page")
 
 
-def test_admin_user_management_edit(driver, base_url):
-    """UC-14 user"""
+def admin_category_rows(driver):
+    return driver.find_elements(By.XPATH, ADMIN_CATEGORY_ROW_XPATH)
 
-    wait = WebDriverWait(driver, 15)
-    login_admin(driver, base_url, wait)
 
-    rows = wait.until(EC.presence_of_all_elements_located((By.XPATH, "//*[starts-with(@id, 'admin-user-row-')]")))
+def admin_user_rows(driver):
+    return driver.find_elements(By.XPATH, ADMIN_USER_ROW_XPATH)
 
-    assert len(rows) > 0
 
-    row_id = rows[0].get_attribute("id").replace("admin-user-row-","",)
+def admin_metric_items(driver):
+    return driver.find_elements(By.XPATH, ADMIN_METRIC_ITEM_XPATH)
 
-    wait.until(EC.presence_of_element_located((By.ID, f"admin-user-first-name-{row_id}")))
-    wait.until(EC.presence_of_element_located((By.ID, f"admin-user-last-name-{row_id}")))
-    wait.until(EC.presence_of_element_located((By.ID, f"admin-user-email-{row_id}")))
-    wait.until(EC.presence_of_element_located((By.ID, f"admin-user-save-{row_id}")))
 
-    assert True
+def wait_for_admin_dashboard(wait) -> None:
+    wait_for_visible_id(wait, "admin-page")
 
-def test_admin_can_edit_user(driver, base_url):
-    """UC-14 save"""
 
-    wait = WebDriverWait(driver, 15)
-    login_admin(driver, base_url, wait)
+def wait_for_admin_category_rows(wait):
+    return wait.until(
+        lambda driver: admin_category_rows(driver),
+        message="Expected at least one category row in the admin dashboard.",
+    )
 
-    rows = wait.until(EC.presence_of_all_elements_located((By.XPATH, "//*[starts-with(@id, 'admin-user-row-')]")))
-    assert len(rows) > 0
 
-    row_id = rows[0].get_attribute("id").replace("admin-user-row-","",)
+def wait_for_admin_user_rows(wait):
+    return wait.until(
+        lambda driver: admin_user_rows(driver),
+        message="Expected at least one user row in the admin dashboard.",
+    )
 
-    original_value = driver.find_element(By.ID, f"admin-user-last-name-{row_id}").get_attribute("value")
-    time_st = datetime.datetime.now().strftime("%d_%H%M")
-    new_value = f'time{time_st}'
 
-    field = driver.find_element(By.ID, f"admin-user-last-name-{row_id}")
-    field.click()
-    field.send_keys(Keys.CONTROL, "a")
-    field.send_keys(Keys.BACKSPACE)
-    wait.until(lambda d: field.get_attribute("value") == "")
+def wait_for_admin_metrics(wait):
+    return wait.until(
+        lambda driver: admin_metric_items(driver),
+        message="Expected at least one private metric item in the admin dashboard.",
+    )
 
-    driver.find_element(By.ID, f"admin-user-last-name-{row_id}").send_keys(new_value)
-    wait.until(lambda d: field.get_attribute("value") == new_value)
 
-    driver.find_element(By.ID, f"admin-user-save-{row_id}").click()
-    wait.until(EC.visibility_of_element_located((By.ID, "admin-success")))  
-    time.sleep(3)
+def get_id_suffix(element, prefix: str) -> str:
+    element_id = element.get_attribute("id") or ""
 
-    assert driver.find_element(
-            By.ID, f"admin-user-last-name-{row_id}"
-        ).get_attribute("value") == new_value
+    assert element_id.startswith(prefix)
 
-    wait = WebDriverWait(driver, 15)
+    return element_id.replace(prefix, "", 1)
 
-    #Inserito il Restore in un try in quanto spesso il doppio salvataggio crea il bug per cui l'admin non è loggato.
-    try: 
-        restore = driver.find_element(By.ID, f"admin-user-last-name-{row_id}")
-        restore.click()
-        restore.send_keys(Keys.CONTROL, "a")
-        restore.send_keys(Keys.BACKSPACE)
-        wait.until(lambda d: field.get_attribute("value") == "")
 
-        driver.find_element(By.ID, f"admin-user-last-name-{row_id}").send_keys(original_value)
-        wait.until(lambda d: field.get_attribute("value") == original_value)
+def get_input_value(driver, element_id: str) -> str:
+    return driver.find_element(By.ID, element_id).get_attribute("value") or ""
 
-        driver.find_element(By.ID, f"admin-user-save-{row_id}").click()
-    except:
-        pass
 
+def set_input_value(driver, wait, element_id: str, value: str) -> None:
+    fill_input(driver, element_id, value)
+
+    wait.until(
+        lambda current_driver: get_input_value(current_driver, element_id) == value,
+        message=f"Expected {element_id} value to become {value!r}.",
+    )
+
+
+def visible_error_text(driver) -> str:
+    errors = driver.find_elements(By.ID, "admin-error")
+
+    for error in errors:
+        if error.is_displayed():
+            return error.text.strip()
+
+    return ""
+
+
+def category_name_exists(driver, category_name: str) -> bool:
+    for row in admin_category_rows(driver):
+        row_id = get_id_suffix(row, "admin-category-row-")
+        name_fields = driver.find_elements(By.ID, f"admin-category-name-{row_id}")
+
+        if name_fields and name_fields[0].get_attribute("value") == category_name:
+            return True
+
+    return False
+
+
+class TestAdminPrivateStatistics:
+    # UC-13 Main scenario:
+    # administrator can view private analytics/metrics.
+    def test_uc13_admin_can_view_private_statistics(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        login_as_admin(driver, base_url, wait)
+        wait_for_admin_dashboard(wait)
+
+        metrics = wait_for_admin_metrics(wait)
+
+        assert len(metrics) > 0
+
+        for metric in metrics:
+            assert metric.is_displayed()
+            assert metric.text.strip() != ""
+
+    # UC-13 Minimum guarantee:
+    # citizen cannot access administrator-only private statistics/dashboard.
+    def test_uc13_citizen_cannot_access_admin_dashboard(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        login_as_citizen(driver, base_url, wait)
+
+        driver.get(f"{base_url}/admin")
+
+        wait.until(
+            lambda current_driver: (
+                "/admin" not in current_driver.current_url
+                or len(current_driver.find_elements(By.ID, "admin-page")) == 0
+            ),
+            message="Expected citizen not to access admin dashboard.",
+        )
+
+        assert driver.find_elements(By.ID, "admin-page") == []
+
+    # UC-13 Minimum guarantee:
+    # operator cannot access administrator-only private statistics/dashboard.
+    def test_uc13_operator_cannot_access_admin_dashboard(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        login_as_operator(driver, base_url, wait)
+
+        driver.get(f"{base_url}/admin")
+
+        wait.until(
+            lambda current_driver: (
+                "/admin" not in current_driver.current_url
+                or len(current_driver.find_elements(By.ID, "admin-page")) == 0
+            ),
+            message="Expected operator not to access admin dashboard.",
+        )
+
+        assert driver.find_elements(By.ID, "admin-page") == []
+
+
+class TestAdminSystemConfiguration:
+    # UC-14 Main scenario / documented BUG-UC14-02:
+    # creating a valid category can intermittently fail to update the admin table.
+    @pytest.mark.implementation_bug(
+        reason=(
+            "BUG-UC14-02: after submitting a valid new category, the admin dashboard "
+            "can intermittently fail to show the newly created category in the table."
+        )
+    )
+    def test_uc14_admin_can_create_category(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        login_as_admin(driver, base_url, wait)
+        wait_for_admin_dashboard(wait)
+        wait_for_admin_category_rows(wait)
+
+        category_name = f"Selenium Category {uuid4().hex[:8]}"
+
+        set_input_value(driver, wait, "admin-new-category-name", category_name)
+
+        click_by_id(driver, wait, "admin-new-category-submit")
+
+        wait.until(
+            lambda current_driver: category_name_exists(
+                current_driver,
+                category_name,
+            ),
+            message="Expected the newly created category to appear in the category table.",
+        )
+
+        assert visible_error_text(driver) == ""
+
+    # UC-14 Extension 4b:
+    # duplicate category name is rejected with an admin error.
+    def test_uc14_duplicate_category_name_shows_error(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        login_as_admin(driver, base_url, wait)
+        wait_for_admin_dashboard(wait)
+
+        rows = wait_for_admin_category_rows(wait)
+        first_row_id = get_id_suffix(rows[0], "admin-category-row-")
+
+        existing_name = get_input_value(
+            driver,
+            f"admin-category-name-{first_row_id}",
+        )
+
+        assert existing_name.strip() != ""
+
+        set_input_value(driver, wait, "admin-new-category-name", existing_name)
+
+        click_by_id(driver, wait, "admin-new-category-submit")
+
+        error = wait_for_visible_id(wait, "admin-error")
+
+        assert error.is_displayed()
+        assert error.text.strip() != ""
+
+    # UC-14 Main scenario:
+    # administrator can view current user management configuration fields.
+    def test_uc14_admin_can_view_user_management_fields(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        login_as_admin(driver, base_url, wait)
+        wait_for_admin_dashboard(wait)
+
+        rows = wait_for_admin_user_rows(wait)
+        first_row_id = get_id_suffix(rows[0], "admin-user-row-")
+
+        assert wait_for_visible_id(
+            wait,
+            f"admin-user-first-name-{first_row_id}",
+        ).is_displayed()
+        assert wait_for_visible_id(
+            wait,
+            f"admin-user-last-name-{first_row_id}",
+        ).is_displayed()
+        assert wait_for_visible_id(
+            wait,
+            f"admin-user-email-{first_row_id}",
+        ).is_displayed()
+        assert wait_for_visible_id(
+            wait,
+            f"admin-user-save-{first_row_id}",
+        ).is_displayed()
+
+    # UC-14 Main scenario / documented BUG-UC14-01:
+    # admin user editing can intermittently fail while editing or reloading admin data.
+    @pytest.mark.implementation_bug(
+        reason=(
+            "BUG-UC14-01: admin user editing can intermittently fail. The UI may "
+            "not apply the typed value to the user field, or after saving it may "
+            "show 'Unable to load admin data.'"
+        )
+    )
+    def test_uc14_admin_can_edit_user_and_restore_original_value(
+        self,
+        driver,
+        base_url,
+        wait,
+    ):
+        login_as_admin(driver, base_url, wait)
+        wait_for_admin_dashboard(wait)
+
+        rows = wait_for_admin_user_rows(wait)
+        first_row_id = get_id_suffix(rows[0], "admin-user-row-")
+
+        field_id = f"admin-user-last-name-{first_row_id}"
+        save_button_id = f"admin-user-save-{first_row_id}"
+
+        original_value = get_input_value(driver, field_id)
+        temporary_value = f"Selenium{uuid4().hex[:8]}"
+
+        try:
+            set_input_value(driver, wait, field_id, temporary_value)
+
+            click_by_id(driver, wait, save_button_id)
+
+            success = wait_for_visible_id(wait, "admin-success")
+
+            assert success.is_displayed()
+            assert get_input_value(driver, field_id) == temporary_value
+            assert visible_error_text(driver) == ""
+
+        finally:
+            set_input_value(driver, wait, field_id, original_value)
+
+            click_by_id(driver, wait, save_button_id)
+
+            wait_for_visible_id(wait, "admin-success")
