@@ -14,7 +14,7 @@ Per ogni bug automatizzabile viene indicato il **test Selenium di riferimento**.
 ---
 
 ## Criteri usati nel report
-
+s
 I casi sono classificati in tre categorie:
 
 - **Bug riproducibili / discrepanze funzionali**: il comportamento osservato non rispetta la documentazione e il test Selenium è marcato `implementation_bug`.
@@ -34,7 +34,7 @@ I casi sono classificati in tre categorie:
 | BUG-UC09-02 | UC-09 View public statistics | Bug intermittente/flaky | `test_uc09_trend_granularity_should_keep_trend_statistics` | Dopo il cambio di granularità, il trend può diventare vuoto anche se esistono report pubblici. | Non disponibile |
 | BUG-UC10-01 | UC-10 Manage report | Funzionalità mancante nel frontend | `test_uc10_pending_report_should_expose_reject_action_with_motivation` | Un report `Pending Approval` espone solo `Assign`, non il flusso per selezionare `Rejected` con motivazione obbligatoria. | Non disponibile |
 | BUG-UC10-UC11-01 | UC-10 Manage report / UC-11 Send message | Bug intermittente/flaky | `test_uc10_assign_pending_report_should_move_to_assigned_reports` | L’assegnazione di un pending report può fallire con `Authentication required` / `/assign -> 401 Unauthorized`. | `BUG_UC10_UC11_unauthorized_operator.png` |
-| BUG-UC14-01 | UC-14 Manage categories and configuration | Bug intermittente/flaky | `test_uc14_admin_can_edit_user_and_restore_original_value` | La modifica utente admin può fallire durante l’editing o dopo il salvataggio con `Unable to load admin data.` | Non disponibile |
+| BUG-UC14-01 | UC-14 Manage categories and configuration | Bug intermittente/flaky | `test_uc14_admin_can_edit_user_and_restore_original_value` | La modifica utente admin può fallire durante l’editing o dopo il salvataggio con `Unable to load admin data.`\ `Authentication required` | Non disponibile |
 | BUG-UC14-02 | UC-14 Manage categories and configuration | Bug intermittente/flaky | `test_uc14_admin_can_create_category` | Dopo il submit di una categoria valida, la nuova categoria può non comparire nella tabella entro il timeout. | Non disponibile |
 | BUG-UC15-01 | UC-15 Manage citizen profile | Bug di validazione | `test_uc15_invalid_profile_picture_should_be_rejected` | Una profile picture non valida, ad esempio `.txt`, viene accettata come aggiornamento riuscito. | `BUG_UC15.png` |
 
@@ -230,7 +230,7 @@ Durante il testing, dopo aver applicato un filtro che non produce righe, il puls
 ### Passi per riprodurre
 
 1. Aprire la home page pubblica.
-2. Impostare un filtro che non corrisponde a nessun report, ad esempio un intervallo futuro `2999-01-01` → `2999-12-31`.
+2. Impostare un filtro che non corrisponde a nessun report, ad esempio un intervallo futuro `2999-01-01` -> `2999-12-31`.
 3. Cliccare **Apply filters**.
 4. Verificare che la tabella sia vuota.
 5. Cliccare **Export CSV**.
@@ -474,10 +474,18 @@ In alcuni run il campo non arriva al valore digitato entro il timeout. In altri 
 ```text
 Unable to load admin data.
 ```
+oppure
+```text
+Authentication required.
+```
+
+### Evidenza
+
+![UC-14 aggiornamento profilo non autorizzato](../../data/img/09_bugs/BUG_UC14_manage_profile.png)
 
 ### Conclusione
 
-Il problema sembra legato a instabilità frontend/sessione nel flusso admin di modifica utenti. Poiché l’errore non si manifesta sempre, il test è trattato come bug intermittente.
+In particolare l'immagine mostra un primo aggiornamento avvenuto con successo e un secondo, durante la stessa sessione che viene negato. Il problema sembra quindi legato a instabilità frontend/sessione nel flusso admin di modifica utenti. Poiché l’errore non si manifesta sempre, il test è trattato come bug intermittente.
 
 ---
 
@@ -522,8 +530,8 @@ Il problema sembra legato a un aggiornamento intermittente della dashboard admin
 
 **Use case:** UC-15 - Manage citizen profile  
 **Estensione collegata:** 4a - Uploaded profile picture is invalid  
-**Tipo:** Bug di validazione  
-**Severità:** Media  
+**Tipo:** Bug di coerenza backend/ implementazione fragile  
+**Severità:** Bassa  
 **Test Selenium:** `test_uc15_invalid_profile_picture_should_be_rejected`  
 **Marker:** `implementation_bug`
 
@@ -538,6 +546,8 @@ invalid_profile_picture.txt
 ```
 
 Dopo il click su **Save profile**, l’applicazione non mostra un errore. Al contrario, mostra un messaggio di successo.
+
+Questo comportamento evidenzia che la validazione del tipo di file non è implementata o non è robusta a lato backend. Per assicurarsi che il formato possa essere solo un immagine si fa completo affidamento al file picker del browser, che può essere facilmente aggirato da strumenti automatici o richieste HTTP dirette ed è dipendente dal browser.
 
 ### Passi per riprodurre
 
@@ -566,7 +576,7 @@ L’errore atteso nella dashboard non viene mostrato.
 
 ### Conclusione
 
-UC-15 estensione 4a non è implementata correttamente. Il caricamento di una profile picture non valida viene accettato, oppure viene ignorato come aggiornamento riuscito, invece di essere rifiutato con un errore visibile.
+Il fallimento del test non è dovuto a un limite di Selenium, ma al fatto che il backend accetta il file ricevuto senza effettuare una validazione adeguata del contenuto. La presenza di eventuali controlli lato client non è sufficiente a garantire il rispetto del UC-15 estensione 4a, poiché tali controlli possono essere bypassati.
 
 ---
 
@@ -631,7 +641,7 @@ Questo scenario è documentato come `BUG-UC09-01`, cioè copertura incompleta/di
 
 UC-10 prevede che, se il servizio email non è disponibile, il sistema logghi il fallimento e consegni comunque le notifiche in-platform. Questo scenario non viene forzato tramite Selenium perché richiederebbe manipolare il gateway email o il backend.
 
-La suite Selenium verifica il workflow browser-observable di aggiornamento stato; la verifica del fallback email/in-platform richiede test di integrazione o backend.
+La suite Selenium verifica il workflow osservabile da browser rispetto l'aggiornamento stato; la verifica del fallback email/in-platform richiede test di integrazione o backend.
 
 **Test collegato al flusso principale:** `test_uc10_operator_can_update_assigned_report_status`
 
@@ -671,14 +681,7 @@ La documentazione prevede che, quando l’amministratore tenta di eliminare una 
 
 L’attuale frontend admin non espone alcun pulsante o flusso di eliminazione categoria. Sono presenti controlli per modificare il nome, modificare il flag `Active` e salvare, ma non un controllo per avviare la delete. Di conseguenza, Selenium non può raggiungere il caso previsto dall’estensione.
 
-Questo scenario viene documentato come discrepanza funzionale/non implementazione del flusso previsto, anche se non esiste un test automatico rosso che clicchi il delete, perché il controllo manca.
-
-**Test collegati alla configurazione admin:**
-
-- `test_uc14_duplicate_category_name_shows_error`
-- `test_uc14_admin_can_view_user_management_fields`
-- `test_uc14_admin_can_create_category`
-- `test_uc14_admin_can_edit_user_and_restore_original_value`
+Questo scenario viene documentato come discrepanza funzionale/non implementazione del flusso previsto.
 
 ---
 
