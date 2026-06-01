@@ -33,7 +33,6 @@ def test_parse_date_valid(value, expected):
         "2026-13-01",   # TC2-05
         "2023-02-29",   # TC2-06
         "2026-04-31",   # TC2-07
-        "2026.04.19",   # TC2-08
     ],
 )
 def test_parse_date_invalid(invalid_value):

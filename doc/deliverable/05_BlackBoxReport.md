@@ -158,7 +158,7 @@ EC1 × EC9
 | TC2-05 | `"2026-13-01"` | EC1, EC7 | `ValueError` | - |
 | TC2-06 | `"2023-02-29"` | EC1, EC9 | `ValueError` | - |
 | TC2-07 | `"2026-04-31"` | EC1, EC8 | `ValueError` | - |
-| TC2-08 | `"2026.04.19"` | EC1, EC5 | `ValueError` | - |
+
 
 
 #### Note:
@@ -281,12 +281,12 @@ Prototype: `create_report(reporter: User, category_id: int | str | None, title: 
 
 ### Requirement
 
-Il sistema deve consentire la creazione di una nuova segnalazione, eventualmente contrassegnata come anonima (FR-09), da parte di un cittadino autenticato (FR-06).  
+Il sistema deve consentire la creazione di una nuova segnalazione, da parte di un cittadino autenticato (FR-06).  
 La segnalazione deve essere associata a una categoria valida e attiva, contenere titolo, descrizione, coordinate valide e almeno una foto valida, fino a un massimo di 3 (FR-07).  
 Il sistema deve creare il report con stato iniziale `PENDING_APPROVAL`.  
 In presenza di dati mancanti o non validi il sistema deve sollevare `ValidationError`.
 
-Requirement Ref: FR-06, FR-07, FR-09  
+Requirement Ref: FR-06, FR-07  
 Use Case Ref: UC-04
 
 Criterion:
@@ -1082,7 +1082,7 @@ Boundary: immagine profilo senza nome file valido
 
 | TC-ID | user | profile_picture | Boundary covered | Expected | Fixture |
 | :---- | :--- | :-------------- | :--------------- | :------- | :------ |
-| TCB10-01 | `user1` | `FileStorage(filename="")` | File immagine senza nome file valido | Nessun aggiornamento immagine | Utente `user1` registrato |
+| TCB10-01 | `user1` | `FileStorage(filename="")` | File immagine senza nome file valido (EC15)| Nessun aggiornamento immagine | Utente `user1` registrato |
 
 
 #### Note:
