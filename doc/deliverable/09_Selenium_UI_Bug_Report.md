@@ -14,7 +14,6 @@ Per ogni bug automatizzabile viene indicato il **test Selenium di riferimento**.
 ---
 
 ## Criteri usati nel report
-s
 I casi sono classificati in tre categorie:
 
 - **Bug riproducibili / discrepanze funzionali**: il comportamento osservato non rispetta la documentazione e il test Selenium è marcato `implementation_bug`.
@@ -30,12 +29,12 @@ I casi sono classificati in tre categorie:
 | BUG-UC03-01 | UC-03 Submit report | Discrepanza parziale rispetto alla specifica | `test_uc03_more_than_three_photos_should_block_submission` | Con più di tre foto il frontend conserva automaticamente le prime tre invece di chiedere all’utente di ridurre manualmente la selezione. | `Discrepanza_implementazione_documentazione_submit_report_4foto.png` |
 | BUG-UC05-01 | UC-05 Search and filter reports | Bug di coerenza vista pubblica | `test_uc05_no_matching_filters_should_clear_public_view` | Con filtri senza risultati la tabella si svuota, ma le statistiche pubbliche restano globali/stale. | `BUG_UC05_filtro_su_data*.png`, `BUG_UC05_filtro_su_category*.png` |
 | BUG-UC07-01 | UC-07 Follow report | Bug di sincronizzazione frontend | `test_uc07_citizen_can_follow_and_unfollow_report` | Il follow viene salvato lato backend, ma bottone e follower count possono non aggiornarsi subito. | `BUG_UC07_*.png` |
-| BUG-UC08-01 | UC-08 Export CSV | Discrepanza rispetto all’estensione 2a | `test_uc08_empty_result_export_should_not_create_csv` | Con result set vuoto viene comunque avviato il download CSV invece di informare l’utente. | Non disponibile |
-| BUG-UC09-02 | UC-09 View public statistics | Bug intermittente/flaky | `test_uc09_trend_granularity_should_keep_trend_statistics` | Dopo il cambio di granularità, il trend può diventare vuoto anche se esistono report pubblici. | Non disponibile |
-| BUG-UC10-01 | UC-10 Manage report | Funzionalità mancante nel frontend | `test_uc10_pending_report_should_expose_reject_action_with_motivation` | Un report `Pending Approval` espone solo `Assign`, non il flusso per selezionare `Rejected` con motivazione obbligatoria. | Non disponibile |
+| BUG-UC08-01 | UC-08 Export CSV | Discrepanza rispetto all’estensione 2a | `test_uc08_empty_result_export_should_not_create_csv` | Con result set vuoto viene comunque avviato il download CSV invece di informare l’utente. | - |
+| BUG-UC09-02 | UC-09 View public statistics | Bug intermittente/flaky | `test_uc09_trend_granularity_should_keep_trend_statistics` | Dopo il cambio di granularità, il trend può diventare vuoto anche se esistono report pubblici. | - |
+| BUG-UC10-01 | UC-10 Manage report | Funzionalità mancante nel frontend | `test_uc10_pending_report_should_expose_reject_action_with_motivation` | Un report `Pending Approval` espone solo `Assign`, non il flusso per selezionare `Rejected` con motivazione obbligatoria. | - |
 | BUG-UC10-UC11-01 | UC-10 Manage report / UC-11 Send message | Bug intermittente/flaky | `test_uc10_assign_pending_report_should_move_to_assigned_reports` | L’assegnazione di un pending report può fallire con `Authentication required` / `/assign -> 401 Unauthorized`. | `BUG_UC10_UC11_unauthorized_operator.png` |
-| BUG-UC14-01 | UC-14 Manage categories and configuration | Bug intermittente/flaky | `test_uc14_admin_can_edit_user_and_restore_original_value` | La modifica utente admin può fallire durante l’editing o dopo il salvataggio con `Unable to load admin data.`\ `Authentication required` | Non disponibile |
-| BUG-UC14-02 | UC-14 Manage categories and configuration | Bug intermittente/flaky | `test_uc14_admin_can_create_category` | Dopo il submit di una categoria valida, la nuova categoria può non comparire nella tabella entro il timeout. | Non disponibile |
+| BUG-UC14-01 | UC-14 Manage categories and configuration | Bug intermittente/flaky | `test_uc14_admin_can_edit_user_and_restore_original_value` | La modifica utente admin può fallire durante l’editing o dopo il salvataggio con `Unable to load admin data.`\ `Authentication required` | `BUG_UC14_manage_profile.png` |
+| BUG-UC14-02 | UC-14 Manage categories and configuration | Bug intermittente/flaky | `test_uc14_admin_can_create_category` | Dopo il submit di una categoria valida, la nuova categoria può non comparire nella tabella entro il timeout. | - |
 | BUG-UC15-01 | UC-15 Manage citizen profile | Bug di validazione | `test_uc15_invalid_profile_picture_should_be_rejected` | Una profile picture non valida, ad esempio `.txt`, viene accettata come aggiornamento riuscito. | `BUG_UC15.png` |
 
 ---
@@ -281,7 +280,7 @@ La UI permette di cambiare solo la granularità temporale del trend. Non è pres
 
 ### Conclusione
 
-UC-09 estensione 3a risulta solo parzialmente coperta dall’implementazione attuale. Non è un test Selenium rosso stabile, ma una discrepanza/carenza della UI rispetto alla documentazione.
+L’UC-09 (estensione 3a) presenta una copertura parziale nell’implementazione corrente. L’anomalia osservata non deriva da un’instabilità dei test Selenium, ma da una carenza dell’interfaccia utente rispetto a quanto specificato nella documentazione.
 
 ---
 
