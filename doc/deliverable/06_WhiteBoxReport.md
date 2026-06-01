@@ -412,7 +412,7 @@ C'è sola condizione C1, basata sul report_id. Come in precedenza, un test che c
 | :---- | :------- | :------- | :----------- |
 |L0 | [] | 0 | Uscita Immediata
 |L1 | [01] | 1 | Corpo eseguito una volta
-|L2| [None, 01, 02] | 2 | tre iterazioni
+|L2| [None, 01, 02] | 3 | Tre iterazioni
 
 ### Path Coverage
 Potenzialmente infiniti, equivalenti alla lunghezza della lista di notification. copriamo i casi di ciclo non iniziato, 1 iterazione, 2+ iterazioni
@@ -424,7 +424,7 @@ Potenzialmente infiniti, equivalenti alla lunghezza della lista di notification.
 | :---- | :----- |
 |Node |1
 |Edge |1
-|Condition | 2
+|Condition | 1
 |Path |∞ (Approssimati a 3 dai test per loop coverage)
 |Loop |3 (0, 1, 2+)
 
