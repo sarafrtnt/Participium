@@ -85,7 +85,7 @@ def test_verify_email_invalid_token(seed_verify_email_data: None) -> None:
 @pytest.mark.skip(reason="Disabled.")
 def test_verify_email_expired_token(seed_verify_email_data: None) -> None:
     auth_service = AuthService()
-    token_value = EXPIRED_TOKEN
+    token_value = EXPIRED_TOKEN 
 
     with pytest.raises(ValidationError):
         auth_service.verify_email(token_value)
